@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { UsersService } from '../users/services/users.service.js';
 import { MaintenanceModule } from './maintenance.module.js';
@@ -63,6 +64,16 @@ class DbInitializer {
     }
   }
 
+  /** Stage and production get one administrator with a random password. */
+  public async initAdmin() {
+    const userName = UserRoleEnum.Admin;
+    const password = randomBytes(18).toString('base64url');
+
+    await this.users.create({ userName, password, role: UserRoleEnum.Admin });
+    console.log(`Created user ${userName} with pass: ${password}`);
+    console.log('Save the password now, it is not shown again.');
+  }
+
   public async initTasks() {
     for (const def of TasksDefinition) {
       await this.tasks.create(def);
@@ -70,7 +81,14 @@ class DbInitializer {
   }
 
   public async initDb() {
-    await this.initUsers();
+    const env = process.env.NODE_ENV;
+    // Demo accounts have known passwords, so servers never get them
+    if (env === 'stage' || env === 'production') {
+      await this.initAdmin();
+    } else {
+      await this.initUsers();
+    }
+
     await this.initTasks();
   }
 }

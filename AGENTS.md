@@ -1,6 +1,6 @@
 # Agent Instructions
 
-**Last updated:** 2026-10-24
+**Last updated:** 2026-12-10
 
 Before building new features, consult the project catalog. After building, update it.
 
@@ -14,6 +14,7 @@ Before building new features, consult the project catalog. After building, updat
 | [docs/shared-infrastructure.md](docs/shared-infrastructure.md) | **Check first** — reusable base classes, services, and "do not duplicate" list |
 | [docs/testing.md](docs/testing.md) | Backend test pyramid, conventions, templates, and run instructions |
 | [docs/mongodb-replica-set.md](docs/mongodb-replica-set.md) | Convert standalone MongoDB to single-node replica set `rs0` (required for transactions) |
+| [docs/deployment/backend-deployment.md](docs/deployment/backend-deployment.md) | Deploy the API to Ubuntu: MongoDB, PM2, nginx, SSL, Cloudflare, prepare scripts |
 
 ## Workflow
 

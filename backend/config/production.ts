@@ -8,6 +8,8 @@ const config: IConfig = {
     // Set your deployed admin-ui and user-ui origins before going live
     corsOrigins: [],
     port: 8200,
+    // nginx. See docs/deployment/backend-deployment.md
+    trustProxyHops: 1,
     enableTasks: true,
     uploadsDir: join(process.cwd(), '/uploads'),
   },

@@ -5,6 +5,8 @@ export interface IAppConfig {
   enableCors: boolean;
   corsOrigins?: string[];
   port?: number;
+  /** Number of reverse proxies in front of the API. Leave unset when exposed directly. */
+  trustProxyHops?: number;
   enableSwagger?: boolean;
   enableTasks?: boolean;
   uploadsDir: string;

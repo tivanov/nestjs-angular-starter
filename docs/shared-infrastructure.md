@@ -158,7 +158,7 @@ Avatar subdirectory creation remains in the existing upload handler.
 Startup functions in `backend/src/bootstrap/` are orchestrated through `main.ts`:
 
 - `setup-cors.ts`: configured origins, methods, headers, and credentials, gated by `enableCors`.
-- `setup-http.ts`: JSON body limit, CORS, validation, cache headers, logging, and versioning.
+- `setup-http.ts`: proxy trust (`app.trustProxyHops`), JSON body limit, CORS, validation, cache headers, logging, and versioning.
 - `setup-logging.ts`: request timing and completion logging, excluding OPTIONS.
 - `bootstrap-server.ts`: creates the app, sets the extended query parser, runs setup, and starts listening.
 - `run-cluster.ts`: forks workers and restarts them with their original worker numbers.
@@ -168,4 +168,4 @@ See [features-backend.md](./features-backend.md#startup).
 
 ## Last updated
 
-2026-10-23
+2026-12-10

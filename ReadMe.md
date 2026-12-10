@@ -109,6 +109,7 @@ A production-ready starter template for building full-stack web applications wit
 - `npm run start:dev` - Development with watch mode
 - `npm run start:debug` - Development with debugger
 - `npm run init-db:dev` - Initialize and seed database
+- `npm run init-db:stage` / `npm run init-db:prod` - On the server: seed only an admin and the default tasks ([deployment](docs/deployment/backend-deployment.md#9-first-start-set-up-the-database))
 
 **Frontend:**
 
@@ -124,6 +125,7 @@ A production-ready starter template for building full-stack web applications wit
 - [Frontend features](docs/features-frontend.md) — admin/user UI catalog
 - [Shared infrastructure](docs/shared-infrastructure.md) — reusable building blocks (check before adding new utils/modules)
 - [MongoDB replica set](docs/mongodb-replica-set.md) — convert a standalone node to `rs0` for transactions
+- [Backend deployment](docs/deployment/backend-deployment.md) — deploy the API to an Ubuntu server
 - [AGENTS.md](AGENTS.md) — agent workflow for consulting and updating the catalog
 
 ## License

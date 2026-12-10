@@ -7,6 +7,8 @@ const config: IConfig = {
     enableCors: true,
     corsOrigins: ['http://localhost:5100', 'http://localhost:5200'],
     port: 8200,
+    // nginx. See docs/deployment/backend-deployment.md
+    trustProxyHops: 1,
     enableTasks: true,
     uploadsDir: join(process.cwd(), '/uploads'),
   },

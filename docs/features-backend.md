@@ -20,7 +20,7 @@ Catalog of NestJS modules and API surface. Before adding a new module, check [sh
 
 | Module          | Path                       | Description                                                 | Status               |
 | --------------- | -------------------------- | ----------------------------------------------------------- | -------------------- |
-| **Maintenance** | `backend/src/maintenance/` | DB seed script (`npm run init-db:dev`); seeds users + tasks | Standalone bootstrap |
+| **Maintenance** | `backend/src/maintenance/` | DB seed script `db-setup.ts`: `init-db:dev` seeds demo users + tasks; `init-db:stage` / `init-db:prod` seed only an admin (random password) + tasks | Standalone bootstrap |
 
 ## API Routes
 
@@ -145,4 +145,4 @@ responses, request logging, and URI versioning.
 
 ## Last updated
 
-2026-11-19
+2026-12-10
