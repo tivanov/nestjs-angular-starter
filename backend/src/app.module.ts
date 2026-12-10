@@ -15,6 +15,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { UtilsModule } from './utils/utils.module.js';
 import { SystemModule } from './system/system.module.js';
 import { MeModule } from './me/me.module.js';
+import { MigrationsModule } from './migrations/migrations.module.js';
 
 @Module({
   imports: [
@@ -64,6 +65,7 @@ import { MeModule } from './me/me.module.js';
     UtilsModule,
     SystemModule,
     MeModule,
+    MigrationsModule,
   ],
   controllers: [],
   providers: [

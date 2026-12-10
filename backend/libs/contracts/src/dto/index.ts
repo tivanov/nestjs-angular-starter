@@ -14,3 +14,6 @@ export * from './system-config.dto.js';
 export * from './health-check.dto.js';
 export * from './users-tiles.dto.js';
 export * from './login-records-summary.dto.js';
+export * from './migration.dto.js';
+export * from './migration-plan.dto.js';
+export * from './migration-run-result.dto.js';

@@ -25,6 +25,10 @@ const config: IConfig = {
     userBlockTime: 86400000,
     loginAttempts: 10,
   },
+  migrations: {
+    runOnStartup: true,
+    startupLockTimeoutMs: 300000,
+  },
 };
 
 export default config;

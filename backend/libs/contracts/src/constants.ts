@@ -7,3 +7,6 @@ export class Constants {
 
   public static readonly StartOfTime = new Date(Constants.StartOfTimeStr);
 }
+
+/** Migration target that reverts every applied migration. */
+export const MIGRATIONS_INITIAL_TARGET = '0';

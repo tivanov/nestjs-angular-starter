@@ -3,15 +3,36 @@ import cluster from 'cluster';
 import os from 'os';
 
 // Preserve environment-based sizing and worker numbers across restarts.
-export function runCluster(startWorker: () => Promise<void>) {
+export function runCluster(
+  startWorker: () => Promise<void>,
+  beforeFork?: () => Promise<void>,
+) {
   let numCPUs = os.cpus().length;
 
   if (process.env.NODE_ENV === 'development') {
     numCPUs = 2;
   }
 
-  if (cluster.isPrimary) {
+  if (!cluster.isPrimary) {
+    Logger.log(`Cluster server started on ${process.pid}`);
+    startWorker();
+    return;
+  }
+
+  void (async () => {
     Logger.log(`Master server started on ${process.pid}`);
+
+    try {
+      await beforeFork?.();
+    } catch (error) {
+      const { message, stack } = error as Error;
+      Logger.error(
+        `Startup failed, no workers were started: ${message}`,
+        stack,
+      );
+      process.exit(1);
+    }
+
     const workerNumbers = new Map<number, number>();
 
     const forkWorker = (workerNumber: number) => {
@@ -41,8 +62,5 @@ export function runCluster(startWorker: () => Promise<void>) {
       );
       forkWorker(workerNumber);
     });
-  } else {
-    Logger.log(`Cluster server started on ${process.pid}`);
-    startWorker();
-  }
+  })();
 }

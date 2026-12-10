@@ -9,6 +9,7 @@ import {
   faChartLine,
   faChevronDown,
   faClipboardList,
+  faDatabase,
   faEnvelope,
   faGear,
   faGears,
@@ -41,7 +42,8 @@ export class AppComponent {
       faEnvelope,
       faGear,
       faBolt,
-      faHeartPulse
+      faHeartPulse,
+      faDatabase
     );
   }
 }

@@ -7,3 +7,4 @@ export * from './get-tasks.query.js';
 export * from './get-identities.query.js';
 export * from './get-contact-request.query.js';
 export * from './get-circuit-breakers.query.js';
+export * from './get-migration-plan.query.js';

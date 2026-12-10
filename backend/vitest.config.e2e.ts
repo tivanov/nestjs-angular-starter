@@ -8,6 +8,8 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['test/**/*.e2e-spec.ts'],
+    // Spec files share one test database and clear it.
+    fileParallelism: false,
     env: {
       NODE_ENV: 'test',
     },
