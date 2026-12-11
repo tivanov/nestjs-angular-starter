@@ -59,6 +59,7 @@ flowchart LR
 - Global `ValidationPipe` (whitelist unknown properties, `transform: true` for query coercion)
 - Global `ThrottlerGuard` (20 requests / 10 seconds)
 - Node cluster mode in production; worker `0` runs scheduled tasks
+- Database migrations run in the cluster primary before workers are forked; a failure stops startup (see [migrations.md](./migrations.md))
 - Static file serving for uploads at `/v1/uploads`
 
 ### Module Organization
@@ -78,7 +79,7 @@ Reference implementation: `backend/src/users/`.
 
 ### Registered Modules (`AppModule`)
 
-Auth, Users, Me, Dashboard, Notifications, Tasks, Utils, System — plus global Config, Mongoose, Throttler, and static uploads.
+Auth, Users, Me, Dashboard, Notifications, Tasks, Utils, System, Migrations — plus global Config, Mongoose, Throttler, and static uploads.
 
 ### Background Jobs
 
@@ -93,6 +94,7 @@ To add new background work, extend `TaskTypeEnum` and register an implementation
 ### Configuration
 
 Deployment-time config in `backend/config/{development,stage,production}.ts`, loaded via `registerAs` and accessed through NestJS `ConfigService`. Values that change at runtime belong in MongoDB (e.g. `SystemModule`), not config files. MongoDB URIs include `replicaSet=rs0` — see [mongodb-replica-set.md](./mongodb-replica-set.md).
+The `migrations` section holds `runOnStartup` (on everywhere except `test`) and `startupLockTimeoutMs`.
 
 ## Contracts Library
 
@@ -178,6 +180,7 @@ These Cursor rules cover *how* to implement; the docs in this folder cover *what
 | Config lifecycle | `.cursor/rules/backend/configuration-lifecycle.mdc` |
 | Runtime vs deployment settings | `.cursor/rules/backend/runtime-settings.mdc` |
 | API conventions | `.cursor/rules/backend/api-conventions.mdc` |
+| Database migrations | `.cursor/rules/backend/migrations.mdc` |
 | Backend testing | `.cursor/rules/backend/testing.mdc` |
 | Angular standards | `.cursor/rules/angular-20.mdc` |
 | Admin CRUD template | `.cursor/rules/frontend/admin-ui-entity-features.mdc` |
@@ -190,4 +193,4 @@ These Cursor rules cover *how* to implement; the docs in this folder cover *what
 
 ## Last updated
 
-2026-09-10
+2026-12-10

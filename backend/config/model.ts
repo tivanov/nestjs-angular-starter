@@ -33,8 +33,16 @@ export interface IAuthConfig {
   statePublicKey?: string;
 }
 
+export interface IMigrationsConfig {
+  /** Apply pending migrations in the cluster primary before workers start. */
+  runOnStartup: boolean;
+  /** How long startup waits for another process holding the migrations lock. Default 300000. */
+  startupLockTimeoutMs?: number;
+}
+
 export interface IConfig {
   app: IAppConfig;
   db: IDbConfig;
   auth: IAuthConfig;
+  migrations: IMigrationsConfig;
 }

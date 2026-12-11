@@ -24,6 +24,7 @@ Top-level routes defined in `frontend/projects/admin-ui/src/app/app.routes.ts`. 
 | **System Settings** | `/system-settings` | Admin | `features/system-settings/system-settings.routes.ts` | `SystemConfigService` | Read-only system config view |
 | **System Health** | `/system-health` | Admin | `features/system-health/system-health.routes.ts` | `HealthService` | Application health check status |
 | **Circuit Breakers** | `/circuit-breakers` | Admin | `features/circuit-breaker/circuit-breaker.routes.ts` | `CircuitBreakersService` | List and detail with reset action |
+| **Migrations** | `/migrations` | Admin | `features/migrations/migrations.routes.ts` | `MigrationsService` | Database migrations: status, apply pending, roll back to a target |
 
 ### Route Details
 
@@ -77,6 +78,11 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 | `/circuit-breakers/list` | `CircuitBreakersListComponent` | Filterable circuit breaker list |
 | `/circuit-breakers/:id` | `CircuitBreakerComponent` | View and reset breaker |
 
+#### Migrations
+| Route | Component | Description |
+|-------|-----------|-------------|
+| `/migrations` | `MigrationsListComponent` | Unpaged list with "Migrate to here", "Apply all pending" and "Revert all"; each opens `MigrationPlanDialogComponent` to confirm the steps |
+
 ### admin-ui Core Components (not feature routes)
 
 | Component | Path | Description |
@@ -117,6 +123,7 @@ All extend `BaseApiService` and call `${env.apiUrl}/...`. Located in `frontend/p
 | `DashboardService` | `GET /dashboard/*` | admin-ui dashboard |
 | `SystemConfigService` | `GET /system-config` | admin-ui system-settings |
 | `HealthService` | `GET /health` | admin-ui system-health |
+| `MigrationsService` | `GET /migrations`, `GET /migrations/plan`, `POST /migrations/migrate` | admin-ui migrations |
 | `EnvironmentService` | — (reads `window.__env`) | Both apps |
 | `MeService` | `GET /me` | **Stub** — backend endpoint active; service not wired |
 | `GlobalWipService` | — (localStorage drafts) | **Unused** |
@@ -164,4 +171,4 @@ See `.cursor/rules/frontend/admin-ui-entity-features.mdc` for detailed patterns.
 
 ## Last updated
 
-2026-10-23
+2026-12-10

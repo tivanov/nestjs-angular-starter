@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>Run {{ plan.steps.length }} migration step(s)?</h2>
+
+<mat-dialog-content>
+  @if (hasReverts) {
+    <div
+      role="alert"
+      class="flex items-start gap-2 mb-3 p-3 rounded bg-[var(--mat-sys-error-container)] text-[var(--mat-sys-on-error-container)]">
+      <mat-icon aria-hidden="true" class="shrink-0">warning</mat-icon>
+      <span>
+        Rolling back while the API is running on newer code can break requests.
+      </span>
+    </div>
+  }
+
+  <ol class="flex flex-col gap-2 m-0 p-0 list-none">
+    @for (step of plan.steps; track step.name + step.direction) {
+      <li class="flex items-center gap-2">
+        @if (step.direction === Direction.Down) {
+          <mat-icon aria-hidden="true" class="shrink-0 text-yellow-500">
+            arrow_downward
+          </mat-icon>
+          <span class="w-14 shrink-0">Revert</span>
+        } @else {
+          <mat-icon aria-hidden="true" class="shrink-0 text-green-500">
+            arrow_upward
+          </mat-icon>
+          <span class="w-14 shrink-0">Apply</span>
+        }
+        <span class="font-mono text-sm break-all">{{ step.name }}</span>
+        @if (!step.transactional) {
+          <span class="text-xs opacity-70">(no transaction)</span>
+        }
+      </li>
+    }
+  </ol>
+</mat-dialog-content>
+
+<mat-dialog-actions class="flex justify-end">
+  <button type="button" matButton [mat-dialog-close]="false">Cancel</button>
+  <button
+    type="button"
+    matButton="filled"
+    [color]="hasReverts ? 'warn' : 'primary'"
+    [mat-dialog-close]="true">
+    Run
+  </button>
+</mat-dialog-actions>

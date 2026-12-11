@@ -1,0 +1,158 @@
+<div class="flex flex-row flex-wrap items-center justify-end gap-2 pb-2">
+  <button
+    type="button"
+    matButton
+    [disabled]="loading() || running()"
+    (click)="load()">
+    <mat-icon>refresh</mat-icon>
+    Refresh
+  </button>
+  <button
+    type="button"
+    matButton="filled"
+    color="primary"
+    [disabled]="loading() || running() || !hasPending()"
+    (click)="migrateTo(null)">
+    <mat-icon>arrow_upward</mat-icon>
+    Apply all pending
+  </button>
+  <button
+    type="button"
+    matButton="filled"
+    color="warn"
+    [disabled]="loading() || running() || !canRevertAll()"
+    (click)="migrateTo(initialTarget)">
+    <mat-icon>arrow_downward</mat-icon>
+    Revert all
+  </button>
+</div>
+
+@if (failedStep(); as step) {
+  <app-card titleText="Migration failed" [collapsible]="false">
+    <div role="alert" class="text-[color:var(--mat-sys-error)]">
+      <div class="font-mono text-sm break-all">
+        {{ step.name }} ({{ step.direction }})
+      </div>
+      <div class="whitespace-pre-wrap break-words">{{ step.error }}</div>
+    </div>
+  </app-card>
+}
+
+@if (loading() || running()) {
+  <app-spinner />
+}
+
+<div class="w-full overflow-x-auto">
+  <table mat-table class="w-full" [dataSource]="migrations()">
+    <ng-container matColumnDef="status">
+      <th *matHeaderCellDef mat-header-cell>Status</th>
+      <td *matCellDef="let row" mat-cell>
+        <span
+          [class.text-green-500]="row.status === Status.Applied"
+          [class.text-red-500]="row.status === Status.Failed"
+          [class.text-yellow-500]="row.status === Status.Missing">
+          {{ row.status }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th *matHeaderCellDef mat-header-cell>Name</th>
+      <td *matCellDef="let row" mat-cell class="whitespace-nowrap">
+        <span
+          class="font-mono text-sm"
+          [class.font-bold]="row.name === currentName()">
+          {{ row.name }}
+        </span>
+        @if (row.name === currentName()) {
+          <span
+            class="ml-2 px-2 py-0.5 rounded-full text-xs bg-[var(--mat-sys-secondary-container)] text-[var(--mat-sys-on-secondary-container)]">
+            current
+          </span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="description">
+      <th *matHeaderCellDef mat-header-cell>Description</th>
+      <td *matCellDef="let row" mat-cell>{{ row.description }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="appliedAt">
+      <th *matHeaderCellDef mat-header-cell>Applied At</th>
+      <td *matCellDef="let row" mat-cell>
+        {{ row.appliedAt | date: fullDateFormat }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="lastDurationMs">
+      <th *matHeaderCellDef mat-header-cell>Duration</th>
+      <td *matCellDef="let row" mat-cell>
+        @if (row.lastDurationMs !== undefined) {
+          {{ row.lastDurationMs }} ms
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="flags">
+      <th *matHeaderCellDef mat-header-cell>Flags</th>
+      <td *matCellDef="let row" mat-cell>
+        <div class="flex gap-1">
+          @if (!row.transactional) {
+            <mat-icon
+              tabindex="0"
+              role="img"
+              aria-hidden="false"
+              aria-label="Runs without a transaction"
+              matTooltip="Runs without a transaction">
+              sync_disabled
+            </mat-icon>
+          }
+          @if (!row.reversible) {
+            <mat-icon
+              tabindex="0"
+              role="img"
+              aria-hidden="false"
+              aria-label="Irreversible"
+              matTooltip="Irreversible">
+              lock
+            </mat-icon>
+          }
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="lastError">
+      <th *matHeaderCellDef mat-header-cell>Last Error</th>
+      <td *matCellDef="let row" mat-cell>
+        @if (row.lastError) {
+          <div
+            tabindex="0"
+            class="max-w-64 truncate text-[color:var(--mat-sys-error)]"
+            [matTooltip]="row.lastError">
+            {{ firstLine(row.lastError) }}
+          </div>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th *matHeaderCellDef mat-header-cell class="text-end">Actions</th>
+      <td *matCellDef="let row" mat-cell class="text-end">
+        @if (row.name !== currentName() && row.status !== Status.Missing) {
+          <button
+            type="button"
+            matButton
+            class="whitespace-nowrap"
+            [disabled]="loading() || running() || isRevertBlocked(row.name)"
+            (click)="migrateTo(row.name)">
+            Migrate to here
+          </button>
+        }
+      </td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="displayedColumns()" mat-header-row></tr>
+    <tr *matRowDef="let row; columns: displayedColumns()" mat-row></tr>
+  </table>
+</div>

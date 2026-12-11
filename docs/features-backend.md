@@ -15,6 +15,7 @@ Catalog of NestJS modules and API surface. Before adding a new module, check [sh
 | **Dashboard**     | `backend/src/dashboard/`     | Admin dashboard aggregate stats (users, login analytics)                             | Active |
 | **Shared**        | `backend/src/shared/`        | Uploads directory lifecycle initialization; base classes imported directly                             | Active |
 | **Me**            | `backend/src/me/`            | Current-user profile and activity tracking (`GET /v1/me`)                            | Active |
+| **Migrations**    | `backend/src/migrations/`    | Ordered MongoDB migrations: startup apply, CLI, migrate/rollback to a target. See [migrations.md](./migrations.md) | Active |
 
 ## Standalone / Unregistered Modules
 
@@ -99,6 +100,20 @@ All routes prefixed `/v1/`. Auth column: **Public**, **Admin**, **Manager**, or 
 | GET    | `/dashboard/login-records-by-device`  | Admin, Manager | Login stats by device  |
 | GET    | `/dashboard/login-records-by-country` | Admin, Manager | Login stats by country |
 
+### Migrations (`/v1/migrations`)
+
+| Method | Route                  | Auth  | Description                                                                    |
+| ------ | ---------------------- | ----- | ------------------------------------------------------------------------------ |
+| GET    | `/migrations`          | Admin | All migrations ordered by name                                                 |
+| GET    | `/migrations/plan`     | Admin | Steps needed to reach `?target=` (omit for latest, `0` for none); runs nothing |
+| POST   | `/migrations/migrate`  | Admin | Migrate to `{ target }` synchronously. `200` even if a step failed (`success`) |
+
+`GET /migrations` is deliberately **not paged** (an exception to the `ShapeableQuery` list
+convention): the list is small and the UI needs all of it to choose a target.
+
+Errors: `MIGRATION_NOT_FOUND`, `MIGRATION_IRREVERSIBLE`, `MIGRATION_MISSING`, and `MUTEX_LOCKED`
+while another run holds the lock.
+
 ## Contracts per Module
 
 Shared types live in `backend/libs/contracts/src/`. Key exports:
@@ -112,6 +127,7 @@ Shared types live in `backend/libs/contracts/src/`. Key exports:
 | Utils         | `CircuitBreakerDto`                            | `GetCircuitBreakersQuery`                  | —                                                                                                      | `CircuitBreakerOperation`                                      |
 | System        | `SystemConfigDto`, `HealthCheckResultDto`      | —                                          | —                                                                                                      | —                                                              |
 | Dashboard     | `UsersTilesDto`, `LoginRecordsSummaryDto`      | —                                          | —                                                                                                      | —                                                              |
+| Migrations    | `MigrationDto`, `MigrationPlanDto`, `MigrationRunResultDto` | `GetMigrationPlanQuery` (not paged) | `MigrateCommand`                                                  | `MigrationStatusEnum`, `MigrationRunSourceEnum`, `MigrationDirectionEnum` |
 
 ## Reference Implementations
 
@@ -136,6 +152,11 @@ Include API routes in the routes section and contracts in the contracts table. I
 
 `backend/src/main.ts` delegates to focused helpers in `backend/src/bootstrap/`.
 `run-cluster.ts` manages worker counts, stable worker numbers, and restarts.
+Before forking, the cluster primary runs `run-startup-migrations.ts`: with
+`migrations.runOnStartup` it applies pending migrations (waiting up to
+`migrations.startupLockTimeoutMs` for another process holding the lock), otherwise it only
+syncs the `migrations` collection. If that fails, the process exits with code `1` and no
+worker starts.
 `bootstrap-server.ts` creates the Nest app, sets the extended query parser,
 configures HTTP, and listens on the configured port (default `8200`).
 `SharedModule` prepares the uploads directory through `UploadsDirectoryService.onModuleInit()`

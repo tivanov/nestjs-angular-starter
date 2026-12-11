@@ -96,6 +96,17 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'migrations',
+    component: LayoutComponent,
+    data: {
+      roles: [UserRoleEnum.Admin],
+    },
+    canActivate: [isLoggedIn, hasRole],
+    canActivateChild: [isLoggedIn, hasRole],
+    loadChildren: () =>
+      import('./features/migrations/migrations.routes').then((m) => m.routes),
+  },
+  {
     path: '**',
     redirectTo: 'auth/login',
   },

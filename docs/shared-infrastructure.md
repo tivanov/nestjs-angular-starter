@@ -23,6 +23,7 @@
 | Operational alerts | `AlertsService` | Separate notification/logging module |
 | Domain HTTP errors | Custom exceptions in `shared/exceptions/` | Raw `HttpException` or generic errors |
 | External HTTP client base | `BaseApiService` (backend) | New Axios wrapper (note: currently unused; prefer extending it) |
+| Schema/data migrations | `MigrationsModule` + `npm run migration:create` ([migrations.md](./migrations.md)) | One-off scripts, ad-hoc startup fixups |
 
 ## Backend — Base Classes
 
@@ -89,6 +90,15 @@
 |---------|------|------|
 | `AlertsService` | `backend/src/notifications/services/alerts.service.ts` | Operational error/rate-limit notifications |
 | `ContactRequestService` | `backend/src/notifications/services/contact-request.service.ts` | Contact form inbox |
+
+## Backend — Migrations
+
+| Service | Path | Role |
+|---------|------|------|
+| `MigrationRunnerService` | `backend/src/migrations/services/migration-runner.service.ts` | `status()`, `plan(target)`, `migrate(target, source, userId?)`, `runOnStartup()`; holds the `migrations` mutex and alerts on failure |
+| `MigrationsService` | `backend/src/migrations/services/migrations.service.ts` | The `migrations` collection: registry sync and run bookkeeping |
+
+New migrations go in `backend/src/migrations/scripts/` via the generator. See [migrations.md](./migrations.md).
 
 ## Frontend — Base Classes
 
@@ -161,7 +171,8 @@ Startup functions in `backend/src/bootstrap/` are orchestrated through `main.ts`
 - `setup-http.ts`: proxy trust (`app.trustProxyHops`), JSON body limit, CORS, validation, cache headers, logging, and versioning.
 - `setup-logging.ts`: request timing and completion logging, excluding OPTIONS.
 - `bootstrap-server.ts`: creates the app, sets the extended query parser, runs setup, and starts listening.
-- `run-cluster.ts`: forks workers and restarts them with their original worker numbers.
+- `run-cluster.ts`: runs an optional `beforeFork` step in the primary (exiting on failure), then forks workers and restarts them with their original worker numbers.
+- `run-startup-migrations.ts`: the `beforeFork` step; applies pending migrations from a short-lived application context.
 
 Extend these functions for bootstrap concerns; they are not injectable utilities.
 See [features-backend.md](./features-backend.md#startup).

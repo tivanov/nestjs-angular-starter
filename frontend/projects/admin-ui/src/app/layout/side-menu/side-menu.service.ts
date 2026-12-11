@@ -71,6 +71,7 @@ export class SideMenuService {
           link: '/circuit-breakers/list',
           icon: 'bolt',
         },
+        { label: 'Migrations', link: '/migrations', icon: 'database' },
       ],
     },
     // Add more menu items here as needed

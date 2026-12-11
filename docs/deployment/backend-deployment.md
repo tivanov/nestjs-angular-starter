@@ -509,6 +509,35 @@ Logs:
 pm2 logs
 ```
 
+### Database migrations
+
+With `migrations.runOnStartup` set (the default for stage and production), pending
+[migrations](../migrations.md) run on every start, before any worker accepts requests. If one
+fails, the process exits and PM2 keeps restarting it, so the API stays down. Check `pm2 logs`
+for the migration name and error, then deploy a fix. The failed step is retried on the next
+start. A transactional migration leaves no partial writes behind.
+
+Back up the database (`mongodump`) before deploying a migration that changes or deletes data.
+
+To run them by hand, in `~/<project>`:
+
+```bash
+npm run migrations:status:prod
+```
+
+```bash
+npm run migrations:up:prod
+```
+
+Roll back to a migration (`0` reverts everything). Without `--yes` it only prints the plan:
+
+```bash
+npm run migrations:down:prod -- --to=<name> --yes
+```
+
+Use the `:stage` variants on stage. Rolling back is for deploying older code: with
+`runOnStartup` on, a restart of the current build applies the migrations again.
+
 Uploaded files are stored in `~/<project>/uploads`. They are not in git, so include them in your
 backups, together with the database (`mongodump`).
 

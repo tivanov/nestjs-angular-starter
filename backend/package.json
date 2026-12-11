@@ -24,7 +24,17 @@
     "init-db:dev": "cross-env NODE_ENV=development nest start --entryFile maintenance/db-setup",
     "init-db:test": "cross-env NODE_ENV=test nest start --entryFile maintenance/db-setup",
     "init-db:stage": "NODE_ENV=stage node src/maintenance/db-setup.js",
-    "init-db:prod": "NODE_ENV=production node src/maintenance/db-setup.js"
+    "init-db:prod": "NODE_ENV=production node src/maintenance/db-setup.js",
+    "migrations:status": "cross-env NODE_ENV=development nest start --entryFile migrations/cli -- status",
+    "migrations:up": "cross-env NODE_ENV=development nest start --entryFile migrations/cli -- up",
+    "migrations:down": "cross-env NODE_ENV=development nest start --entryFile migrations/cli -- down",
+    "migrations:status:stage": "NODE_ENV=stage node src/migrations/cli.js status",
+    "migrations:up:stage": "NODE_ENV=stage node src/migrations/cli.js up",
+    "migrations:down:stage": "NODE_ENV=stage node src/migrations/cli.js down",
+    "migrations:status:prod": "NODE_ENV=production node src/migrations/cli.js status",
+    "migrations:up:prod": "NODE_ENV=production node src/migrations/cli.js up",
+    "migrations:down:prod": "NODE_ENV=production node src/migrations/cli.js down",
+    "migration:create": "node scripts/create-migration.mjs"
   },
   "dependencies": {
     "@nestjs/axios": "12.0.1",
