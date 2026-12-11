@@ -1,6 +1,6 @@
 # Database Migrations
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-11
 
 Ordered schema and data changes for MongoDB, in the style of Entity Framework migrations. Each
 migration is a class with `up` and an optional `down`. The `migrations` collection records which
@@ -124,8 +124,11 @@ row (`lastError`), and an error alert is created.
 | `down` | stays `applied` | Retries it on the next rollback |
 
 A row shows `missing` when it was applied (or failed) but its class is no longer in the code,
-for example after deploying an older build. Startup carries on, but you cannot roll back past a
-missing migration that was applied (`MIGRATION_MISSING`).
+for example after deploying an older build. If any applied migration is missing, every run is
+refused with `MIGRATION_MISSING`, so startup with `runOnStartup: true` exits with code 1. To go back
+to older code, first roll the migrations back with the build that contains them (admin UI or
+`migrations:down`), then deploy the older build. A missing row that was never applied (it only
+failed) does not block anything.
 
 Only one run happens at a time, across all servers (`MutexService`, key `migrations`). Startup
 waits for the lock; the admin UI and CLI return `MUTEX_LOCKED`.

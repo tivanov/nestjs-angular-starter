@@ -198,9 +198,10 @@ export class MigrationRunnerService {
       );
     }
 
-    // "Latest" only moves forward, so older code can start against a database
-    // that a newer release has already migrated.
-    const reverts = isLatest ? [] : this.buildReverts(rows, resolved);
+    this.expectNoAppliedMissing(rows);
+
+    // With target "latest" nothing registered is newer than the target, so this is empty.
+    const reverts = this.buildReverts(rows, resolved);
 
     const statusByName = new Map(rows.map((row) => [row.name, row.status]));
     const applies = this.registry
@@ -215,6 +216,29 @@ export class MigrationRunnerService {
       .map((entry) => this.toStep(entry, MigrationDirectionEnum.Up));
 
     return { target: resolved, steps: [...reverts, ...applies] };
+  }
+
+  /**
+   * The database is ahead of this build when a migration it applied is no longer in the code.
+   * Refuse every run, startup included: roll migrations back with the build that has them
+   * before deploying older code.
+   */
+  private expectNoAppliedMissing(rows: Migration[]): void {
+    const names = rows
+      .filter(
+        (row) =>
+          // A missing row without `appliedAt` only ever failed to apply.
+          row.status === MigrationStatusEnum.Missing && !!row.appliedAt,
+      )
+      .map((row) => row.name);
+
+    if (names.length > 0) {
+      throw new AppBadRequestException(
+        ErrorCode.MIGRATION_MISSING,
+        `Applied migrations are missing from this build: ${names.join(', ')}. ` +
+          'Roll them back with the build that contains them before deploying this one.',
+      );
+    }
   }
 
   /** Throws before anything runs if any of the reverts is impossible. */

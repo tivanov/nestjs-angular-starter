@@ -217,15 +217,30 @@ describe('MigrationRunnerService', () => {
       expect(toSummary(actual.steps)).toEqual([`down ${FIRST}`]);
     });
 
-    it('never reverts when the target is latest', async () => {
+    it('refuses to migrate to latest when an applied migration is missing', async () => {
       givenRows(
         pending(FIRST),
         row(SECOND, MigrationStatusEnum.Missing, new Date()),
       );
 
-      const actual = await createRunner([First]).plan(null);
+      const actual = createRunner([First]).plan(null);
 
-      expect(toSummary(actual.steps)).toEqual([`up ${FIRST}`]);
+      await expect(actual).rejects.toMatchObject({
+        response: { code: ErrorCode.MIGRATION_MISSING },
+      });
+    });
+
+    it('refuses any target when an applied migration is missing', async () => {
+      givenRows(
+        row(FIRST, MigrationStatusEnum.Missing, new Date()),
+        applied(SECOND),
+      );
+
+      const actual = createRunner([Second]).plan(SECOND);
+
+      await expect(actual).rejects.toMatchObject({
+        response: { code: ErrorCode.MIGRATION_MISSING },
+      });
     });
 
     it('includes an older pending migration merged after newer ones were applied', async () => {
