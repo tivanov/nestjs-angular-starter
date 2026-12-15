@@ -2,7 +2,7 @@ import { MigrationDirectionEnum, MigrationStatusEnum, UserRoleEnum } from '@app/
 import { buildMigration, buildMigrationPlan, buildMigrationRunResult } from '../support/builders-system';
 import { exactly } from '../support/ui-shell';
 
-const rows = 'table tr.mat-mdc-row';
+const rows = 'tbody [role="row"]';
 const first = '20260101000000-first';
 const second = '20260102000000-second';
 
@@ -46,9 +46,9 @@ describe('Migrations (UI)', () => {
     cy.visit('/migrations');
     cy.contains(rows, second).should('contain', MigrationStatusEnum.Pending);
     cy.contains('button', 'Apply all pending').click();
-    cy.get('mat-dialog-container').should('contain', second).and('contain', 'Apply');
+    cy.get('[role="dialog"]').should('contain', second).and('contain', 'Apply');
     cy.checkSeriousA11y();
-    cy.contains('mat-dialog-container button', 'Run').click();
+    cy.contains('[role="dialog"] button', 'Run').click();
 
     cy.wait('@migrate').its('request.body').should('deep.equal', { target: null });
     cy.contains(rows, second).should('contain', MigrationStatusEnum.Applied);
@@ -72,8 +72,8 @@ describe('Migrations (UI)', () => {
 
     cy.visit('/migrations');
     cy.contains('button', 'Revert all').click();
-    cy.get('mat-dialog-container [role="alert"]').should('contain', 'Rolling back');
-    cy.contains('mat-dialog-container button', 'Run').click();
+    cy.get('[role="dialog"] [role="alert"]').should('contain', 'Rolling back');
+    cy.contains('[role="dialog"] button', 'Run').click();
 
     cy.wait('@migrate').its('request.body').should('deep.equal', { target: '0' });
   });
@@ -86,9 +86,9 @@ describe('Migrations (UI)', () => {
 
     cy.visit('/migrations');
     cy.contains('button', 'Apply all pending').click();
-    cy.contains('mat-dialog-container button', 'Cancel').click();
+    cy.contains('[role="dialog"] button', 'Cancel').click();
 
-    cy.get('mat-dialog-container').should('not.exist');
+    cy.get('[role="dialog"]').should('not.exist');
   });
 
   it('shows the failed step of a run', () => {
@@ -106,7 +106,7 @@ describe('Migrations (UI)', () => {
 
     cy.visit('/migrations');
     cy.contains('button', 'Apply all pending').click();
-    cy.contains('mat-dialog-container button', 'Run').click();
+    cy.contains('[role="dialog"] button', 'Run').click();
 
     cy.get('[role="alert"]').should('contain', 'Duplicate key');
   });
@@ -119,6 +119,6 @@ describe('Migrations (UI)', () => {
 
     cy.visit('/migrations');
 
-    cy.get('simple-snack-bar').should('contain', 'Migrations are unavailable');
+    cy.contains('Migrations are unavailable').should('be.visible');
   });
 });

@@ -12,8 +12,8 @@ describe('System health (UI)', () => {
 
     cy.visit('/system-health');
 
-    cy.contains('app-text', 'Overall Status').should('contain', 'ok');
-    cy.contains('app-text', 'mongodb').should('contain', 'up');
+    cy.contains('[data-testid="app-text"]', 'Overall Status').should('contain', 'ok');
+    cy.contains('[data-testid="app-text"]', 'mongodb').should('contain', 'up');
     cy.checkSeriousA11y();
   });
 
@@ -28,9 +28,9 @@ describe('System health (UI)', () => {
 
     cy.visit('/system-health');
 
-    cy.contains('app-text', 'Overall Status').should('contain', 'error');
-    cy.contains('app-text', 'mongodb').should('contain', 'down');
-    cy.contains('app-text', 'cache').should('contain', 'up');
+    cy.contains('[data-testid="app-text"]', 'Overall Status').should('contain', 'error');
+    cy.contains('[data-testid="app-text"]', 'mongodb').should('contain', 'down');
+    cy.contains('[data-testid="app-text"]', 'cache').should('contain', 'up');
   });
 
   it('shows the error when the health check itself fails', () => {
@@ -41,7 +41,7 @@ describe('System health (UI)', () => {
 
     cy.visit('/system-health');
 
-    cy.get('simple-snack-bar').should('contain', 'Service Unavailable');
+    cy.contains('Service Unavailable').should('be.visible');
   });
 
   it('reads the health again when Refresh is clicked', () => {
@@ -52,9 +52,9 @@ describe('System health (UI)', () => {
     });
 
     cy.visit('/system-health');
-    cy.contains('app-text', 'Overall Status').should('contain', 'ok');
+    cy.contains('[data-testid="app-text"]', 'Overall Status').should('contain', 'ok');
     cy.contains('button', 'Refresh').click();
 
-    cy.contains('app-text', 'Overall Status').should('contain', 'error');
+    cy.contains('[data-testid="app-text"]', 'Overall Status').should('contain', 'error');
   });
 });

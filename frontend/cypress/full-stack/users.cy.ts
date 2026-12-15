@@ -10,13 +10,13 @@ describe('Users (full-stack)', () => {
   it('lists the seeded users in pages', () => {
     cy.visit('/users/list');
 
-    cy.get('table tr.mat-mdc-row').should('have.length', 10);
-    cy.get('.mat-mdc-paginator-range-label').should('contain', '1 – 10 of');
-    cy.get('table tr.mat-mdc-row').first().invoke('text').then((firstPage) => {
-      cy.get('button.mat-mdc-paginator-navigation-next').click();
+    cy.get('tbody [role="row"]').should('have.length', 10);
+    cy.contains('1 – 10 of').should('be.visible');
+    cy.get('tbody [role="row"]').first().invoke('text').then((firstPage) => {
+      cy.get('[aria-label="Next page"]').click();
 
-      cy.get('.mat-mdc-paginator-range-label').should('contain', '11 – 20 of');
-      cy.get('table tr.mat-mdc-row').first().invoke('text').should('not.eq', firstPage);
+      cy.contains('11 – 20 of').should('be.visible');
+      cy.get('tbody [role="row"]').first().invoke('text').should('not.eq', firstPage);
     });
     cy.checkSeriousA11y();
   });
@@ -24,9 +24,11 @@ describe('Users (full-stack)', () => {
   it('searches the seeded users', () => {
     cy.visit('/users/list');
 
+    // focus() first: an empty Material field shows its label over the input, and type() refuses to click through it.
+    // A user's click lands on the <label for> and focuses the input, so this is a Cypress actionability rule, not a layout bug.
     cy.get('[data-testid="users-search"]').focus().type('torvalds{enter}');
 
-    cy.get('table tr.mat-mdc-row').should('have.length', 1).and('contain', 'linus.torvalds');
+    cy.get('tbody [role="row"]').should('have.length', 1).and('contain', 'linus.torvalds');
   });
 
   it('filters by user name', () => {
@@ -35,7 +37,7 @@ describe('Users (full-stack)', () => {
     cy.get('[data-testid="users-username-filter"]').focus().type('grace.hopper');
     cy.get('[data-testid="users-refresh"]').click();
 
-    cy.get('table tr.mat-mdc-row').should('have.length', 1).and('contain', 'grace.hopper');
+    cy.get('tbody [role="row"]').should('have.length', 1).and('contain', 'grace.hopper');
   });
 
   it('creates a user through the form and reads it back from the server', () => {
@@ -45,7 +47,7 @@ describe('Users (full-stack)', () => {
     cy.get('[data-testid="user-username"]').type(userName);
     cy.get('[data-testid="user-password"]').type('created-pass-1');
     cy.get('[data-testid="user-role"]').click();
-    cy.contains('mat-option', 'manager').click();
+    cy.contains('[role="option"]', 'manager').click();
     cy.get('[data-testid="user-firstname"]').type('Created');
     cy.get('[data-testid="user-email"]').type(`${userName}@example.com`);
     cy.get('[data-testid="user-save"]').click();
@@ -92,11 +94,11 @@ describe('Users (full-stack)', () => {
       cy.visit('/users/list');
       cy.get('[data-testid="users-username-filter"]').focus().type(userName);
       cy.get('[data-testid="users-refresh"]').click();
-      cy.get('table tr.mat-mdc-row').should('have.length', 1).and('contain', userName);
+      cy.get('tbody [role="row"]').should('have.length', 1).and('contain', userName);
 
       cy.get('[data-testid="user-delete"]').click();
 
-      cy.get('table tr.mat-mdc-row').should('have.length', 0);
+      cy.get('tbody [role="row"]').should('have.length', 0);
       findUser(userName).should('equal', null);
     });
   });
@@ -113,7 +115,7 @@ describe('Users (full-stack)', () => {
   it('shows the error of a user that does not exist', () => {
     cy.visit('/users/000000000000000000000000');
 
-    cy.get('simple-snack-bar').should('contain', 'USER_NOT_FOUND');
+    cy.contains('USER_NOT_FOUND').should('be.visible');
   });
 
   it('shows validation messages under the fields', () => {
@@ -122,8 +124,8 @@ describe('Users (full-stack)', () => {
     cy.get('[data-testid="user-username"]').focus().type('abc').blur();
     cy.get('[data-testid="user-password"]').focus().type('123').blur();
 
-    cy.contains('mat-error', 'Minimum 5 characters').should('be.visible');
-    cy.contains('mat-error', 'Minimum 6 characters').should('be.visible');
+    cy.contains('Minimum 5 characters').should('be.visible');
+    cy.contains('Minimum 6 characters').should('be.visible');
     cy.get('[data-testid="user-save"]').should('be.disabled');
   });
 
@@ -131,9 +133,9 @@ describe('Users (full-stack)', () => {
     createUser().then(({ user, userName }) => {
       cy.visit(`/users/${user.id}`);
       cy.get('[data-testid="user-role-select"]').click();
-      cy.contains('mat-option', 'manager').click();
+      cy.contains('[role="option"]', 'manager').click();
 
-      cy.get('simple-snack-bar').should('contain', 'Role updated');
+      cy.contains('Role updated').should('be.visible');
       findUser(userName).its('role').should('eq', UserRoleEnum.Manager);
     });
   });

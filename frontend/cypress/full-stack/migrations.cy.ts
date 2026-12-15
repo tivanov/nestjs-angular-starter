@@ -10,7 +10,7 @@ describe('Migrations (full-stack)', () => {
       expect(migrations.length, 'registered migrations').to.be.greaterThan(0);
       cy.visit('/migrations');
       for (const migration of migrations) {
-        cy.contains('table tr.mat-mdc-row', migration.name).should('contain', migration.status);
+        cy.contains('tbody [role="row"]', migration.name).should('contain', migration.status);
       }
 
       // The API starts on a fully migrated database.

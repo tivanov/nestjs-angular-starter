@@ -31,8 +31,9 @@ describe('Every page opens (full-stack)', () => {
 
       cy.visit(path);
 
-      cy.get('mat-toolbar').should('contain', title);
-      cy.get('simple-snack-bar').should('not.exist');
+      cy.get('[data-testid="page-toolbar"]').should('contain', title);
+      // Every error snack bar of the app has a Dismiss action.
+      cy.contains('Dismiss').should('not.exist');
       cy.checkSeriousA11y().then(() => {
         expect(failed, 'failed API calls').to.deep.equal([]);
       });

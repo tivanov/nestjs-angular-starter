@@ -36,16 +36,18 @@ describe('System settings (UI)', () => {
       maintenanceMode: true,
       announcement: 'Planned downtime',
     });
-    cy.get('simple-snack-bar').should('contain', 'Settings saved');
+    cy.contains('Settings saved').should('be.visible');
   });
 
   it('blocks saving an announcement that is too long', () => {
     cy.intercept('GET', exactly('/system-config'), { body: buildSystemConfig() });
 
     cy.visit('/system-settings');
+    // focus() first: an empty Material field shows its label over the input, and type() refuses to click through it.
+    // A user's click lands on the <label for> and focuses the input, so this is a Cypress actionability rule, not a layout bug.
     cy.get('[data-testid="system-announcement"]').focus().invoke('val', 'x'.repeat(501)).trigger('input').blur();
 
-    cy.contains('mat-error', 'Maximum 500 characters').should('be.visible');
+    cy.contains('Maximum 500 characters').should('be.visible');
     cy.get('[data-testid="system-save"]').should('be.disabled');
   });
 
@@ -57,6 +59,6 @@ describe('System settings (UI)', () => {
 
     cy.visit('/system-settings');
 
-    cy.get('simple-snack-bar').should('contain', 'Configuration is unavailable');
+    cy.contains('Configuration is unavailable').should('be.visible');
   });
 });

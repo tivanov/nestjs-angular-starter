@@ -7,9 +7,9 @@ describe('Contact requests (full-stack)', () => {
 
     cy.visit('/contact-requests/list');
 
-    cy.get('mat-toolbar').should('contain', 'Contact Requests');
+    cy.get('[data-testid="page-toolbar"]').should('contain', 'Contact Requests');
     cy.get('table').should('be.visible');
-    cy.get('table tr.mat-mdc-row').should('not.exist');
+    cy.get('tbody [role="row"]').should('not.exist');
     cy.checkSeriousA11y();
   });
 });

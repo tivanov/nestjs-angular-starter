@@ -3,7 +3,7 @@ import { buildPagedList } from '../support/builders-common';
 import { buildContactRequest } from '../support/builders-notifications';
 import { exactly } from '../support/ui-shell';
 
-const rows = 'table tr.mat-mdc-row';
+const rows = 'tbody [role="row"]';
 
 describe('Contact requests (UI)', () => {
   beforeEach(() => {
@@ -39,7 +39,7 @@ describe('Contact requests (UI)', () => {
 
     cy.visit('/contact-requests/list');
     cy.contains(rows, 'First page').should('be.visible');
-    cy.get('button.mat-mdc-paginator-navigation-next').click();
+    cy.get('[aria-label="Next page"]').click();
 
     cy.contains(rows, 'Second page').should('be.visible');
   });
@@ -61,7 +61,7 @@ describe('Contact requests (UI)', () => {
 
     cy.visit('/contact-requests/list');
 
-    cy.get('simple-snack-bar').should('contain', 'Requests could not be read');
+    cy.contains('Requests could not be read').should('be.visible');
   });
 
   it('shows a request and marks it as read', () => {
@@ -72,7 +72,7 @@ describe('Contact requests (UI)', () => {
     }).as('markAsRead');
 
     cy.visit(`/contact-requests/${request.id}`);
-    cy.contains('app-text', 'Please call me back').should('be.visible');
+    cy.contains('[data-testid="app-text"]', 'Please call me back').should('be.visible');
     cy.get('[data-testid="contact-mark-read"]').click();
 
     cy.wait('@markAsRead');

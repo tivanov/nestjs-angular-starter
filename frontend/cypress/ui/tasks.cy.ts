@@ -3,7 +3,7 @@ import { buildPagedList } from '../support/builders-common';
 import { buildTask } from '../support/builders-tasks';
 import { exactly } from '../support/ui-shell';
 
-const rows = 'table tr.mat-mdc-row';
+const rows = 'tbody [role="row"]';
 
 describe('Tasks list (UI)', () => {
   beforeEach(() => {
@@ -55,7 +55,7 @@ describe('Tasks list (UI)', () => {
     cy.visit('/tasks/list');
     cy.get('[data-testid="task-active-toggle"] button').click();
 
-    cy.get('simple-snack-bar').should('contain', 'The task could not be started');
+    cy.contains('The task could not be started').should('be.visible');
   });
 
   it('shows an empty table and the error of a failed read', () => {
@@ -73,7 +73,7 @@ describe('Tasks list (UI)', () => {
 
     cy.visit('/tasks/list');
 
-    cy.get('simple-snack-bar').should('contain', 'Tasks could not be read');
+    cy.contains('Tasks could not be read').should('be.visible');
   });
 
   it('sends the changed settings when a task is saved', () => {

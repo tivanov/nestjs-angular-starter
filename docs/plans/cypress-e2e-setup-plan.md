@@ -1,7 +1,7 @@
 # Cypress browser tests — implementation plan
 
 **Last updated:** 2026-12-15
-**Status:** Phases 1-6 implemented and verified locally 2026-12-15 (uncommitted, awaiting review). No CI job (decision 3).
+**Status:** Phases 1-6 implemented and verified locally 2026-12-15, on master. No CI job (decision 3).
 
 Browser tests for `admin-ui` and `user-ui`, modelled on the Cypress setup agrion merged on 2026-12-13
 (`agrion/docs/agriculture-platform/cypress-test-setup-plan.md`), with the lessons from it applied up front.
@@ -18,17 +18,19 @@ on the frontend).
 | 1. Backend Cypress environment | Done |
 | 2. Frontend plumbing | Done |
 | 3. Shared helpers and rules file | Done |
-| 4. Admin specs | Done: 51 UI + 39 full-stack cases (see Findings for rows that could not be covered as planned) |
+| 4. Admin specs | Done: 58 UI + 49 full-stack cases (see Findings for rows that could not be covered as planned) |
 | 5. user-ui suite | Done: 5 cases |
 | 6. Finish | Done: docs updated, three green runs below |
 
-### Runs (2026-12-15, `E2E_BROWSER` unset: runner picked Chromium, Chrome is not installed; dev servers running meanwhile)
+### Runs (2026-12-15 after the follow-up fixes, `E2E_BROWSER` unset: runner picked Chromium, Chrome is not installed; nothing changed between runs)
 
 | Run | UI | Full-stack | User | Wall time |
 | --- | --- | --- | --- | --- |
-| 1 | 51/51, 22 s | 39/39, 25 s | 5/5, 1 s | 91 s |
-| 2 | 51/51, 21 s | 39/39, 26 s | 5/5, 1 s | 86 s |
-| 3 | 51/51, 22 s | 39/39, 26 s | 5/5, 1 s | 88 s |
+| 1 | 58/58, 24 s | 49/49, 30 s | 5/5, 1 s | 94 s |
+| 2 | 58/58, 25 s | 49/49, 33 s | 5/5, 1 s | 97 s |
+| 3 | 58/58, 24 s | 49/49, 30 s | 5/5, 1 s | 94 s |
+
+Also green: backend `npm test` 89/89, `npm run test:e2e` 22/22, `npm run lint:e2e`, `npm run typecheck:e2e`. Finding 6 proof: `npm run e2e:ui -- --spec cypress/ui/dashboard.cy.ts` 10 times in a row, 10/10 passing (before the fix it failed in about 5 of 6 runs).
 
 Wall time includes typecheck, building the API, resetting and seeding the database and starting both servers. No process was left on 5111, 5211 or 8211 after any run.
 
@@ -248,16 +250,16 @@ the templates rather than excluding rules.
 
 ## Findings from writing the specs
 
-Product behaviour found while writing Phase 4/5 specs. Status after the follow-up fixes (the specs were tightened with each fix):
+Product behaviour found while writing Phase 4/5 specs. Status after the follow-up fixes and the selector cleanup (specs use `data-testid`, ARIA roles for rows, dialogs and options, or visible text; none use CSS classes or component tags) (the specs were tightened with each fix):
 
 1. Users: role change and block/unblock — **fixed**. `PATCH /users/:id/role`, `POST /users/:id/block|unblock`, an "Access" card on the user page. An admin cannot change or block their own account.
 2. System settings — **fixed**. `SystemConfigDto` has `maintenanceMode` and `announcement`; `PUT /system-config` and a working form. The values are stored and read back; nothing in the API enforces maintenance mode yet.
 3. Validation messages in the user form — **fixed**. `HasErrorRootDirective` finds the control through `NgControl`. The username message now says 5 characters.
 4. Circuit breakers — **fixed**. `POST :id/open` and `POST :id/set-next-attempt-time` exist, `CircuitBreakerOperation.ExternalApi` was added, the detail page reloads after every action, and demo breakers are seeded (`CircuitBreakersDefinition`) for the full-stack suite.
 5. `GET /users/:id` for a deleted or malformed id — **fixed**, returns 404 `USER_NOT_FOUND`.
-6. Login-records-by-device chart — **open**. The old `chart.updateOptions()` call never ran (the template has no `#chart`), so removing it changed nothing. The chart still draws nothing in the Cypress browser; the UI dashboard spec asserts the legend labels and fails until the cause is found.
+6. Login-records-by-device chart — **fixed**. Root cause: the widgets kept the response in a plain `chartOptions` property read by an `@if` in the template, and nothing marked the view dirty when the response arrived, so the chart was only created if some other change detection pass happened to run afterwards (the card then stayed with just its title; the Countries card had the same bug). `chartOptions` is now a signal in both widgets, so the view refreshes whenever the data arrives. The dead `chart.updateOptions()` call in the country widget was removed. The spec assertion is unchanged.
 7. Deep link without the role — **fixed**. A manager goes to `/dashboard`, any other role is signed out to `/auth/login`.
-8. In Chromium the `mat-label` covers the inputs of the users list filters and the change-password field, so Cypress `type()` needs `focus()` first — **open**, not a product bug in the sense of this change.
+8. In Chromium the `mat-label` covers the inputs of the users list filters and the change-password field, so Cypress `type()` needs `focus()` first — **not a product bug**. An empty Material field shows its label over the input by design; the label is a `<label for>`, so a user's click focuses the input (verified: clicking the label gives the input focus and the label floats). Cypress refuses to type through a covering element, so the specs keep `focus()` with a comment, and the rule file says so.
 9. Contact requests have no public create route, so the full-stack list is always empty — **open** (missing feature).
 
 Also fixed in templates for accessibility: icon buttons without names (users, tasks, task logs, circuit breakers, alerts, logout), empty header cells, the migrations scroll region, toolbar text contrast.

@@ -17,7 +17,7 @@ Top-level routes defined in `frontend/projects/admin-ui/src/app/app.routes.ts`. 
 | Feature | Route prefix | Roles | Routes file | API service(s) | Description |
 |---------|-------------|-------|-------------|----------------|-------------|
 | **Auth** | `/auth` | Public | `features/auth/auth.routes.ts` | `AuthService` | Login page; redirects by role after login |
-| **Dashboard** | `/dashboard` | Admin, Manager | `features/dashboard/dashboard.routes.ts` | `DashboardService`, `AlertsService` | Widgets: user tiles, login charts, alerts |
+| **Dashboard** | `/dashboard` | Admin, Manager | `features/dashboard/dashboard.routes.ts` | `DashboardService`, `AlertsService` | Widgets: user tiles, login charts (options held in a signal so a late response redraws), alerts |
 | **Users** | `/users` | Admin | `features/users/users.routes.ts` | `UsersService`, `LoginRecordsService` | User list, create/edit, password, avatar, embedded login records |
 | **Tasks** | `/tasks` | Admin | `features/tasks/tasks.routes.ts` | `TasksService`, `TaskLogsService` | Task list, create/edit, start/stop, global and embedded task logs |
 | **Contact Requests** | `/contact-requests` | Admin | `features/contact-requests/contact-requests.routes.ts` | `ContactRequestsService` | Inbound contact form list and detail |

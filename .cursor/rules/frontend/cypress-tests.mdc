@@ -43,6 +43,7 @@ Run them from `frontend/` with `npm run e2e`, `e2e:ui`, `e2e:full-stack`, `e2e:u
 
 - Tests do not depend on each other or on their order.
 - Find elements by `data-testid`, by ARIA role, or by visible text when the text is what is being tested. No component tags, form control names or CSS classes. Add the `data-testid` to the template.
+- `type()` into a Material field needs `focus()` first. An empty field shows its label over the input and Cypress refuses to click through it; a user's click hits the `<label for>` and focuses the input, so this is no layout bug. Rows are `tbody [role="row"]`, dialogs `[role="dialog"]`, options `[role="option"]`. Snack bars and field errors have no role in Chromium: find them by their visible text.
 - No fixed waits. Wait for an element or an aliased request.
 - Do not skip a test or weaken a check to make it pass. Accessibility rules stay on: `cy.checkSeriousA11y()`.
 - `npm run typecheck:e2e` must pass. Cypress does not type-check what it runs.

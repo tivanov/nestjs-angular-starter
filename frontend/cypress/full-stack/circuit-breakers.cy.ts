@@ -23,10 +23,11 @@ describe('Circuit breakers (full-stack)', () => {
   it('lists the seeded breakers', () => {
     cy.visit('/circuit-breakers/list');
 
-    cy.get('mat-toolbar').should('contain', 'Circuit Breakers');
+    cy.get('[data-testid="page-toolbar"]').should('contain', 'Circuit Breakers');
     for (const resourceId of [closed, openToReset]) {
-      cy.contains('table tr.mat-mdc-row', resourceId).should('be.visible');
+      cy.contains('tbody [role="row"]', resourceId).should('be.visible');
     }
+
     cy.checkSeriousA11y();
   });
 
@@ -36,8 +37,8 @@ describe('Circuit breakers (full-stack)', () => {
       cy.visit(`/circuit-breakers/${id}`);
       cy.get('[data-testid="circuit-breaker-reset"]').click();
 
-      cy.get('simple-snack-bar').should('contain', 'Item resetted');
-      cy.contains('app-text', 'State').should('contain', 'closed');
+      cy.contains('Item resetted').should('be.visible');
+      cy.contains('[data-testid="app-text"]', 'State').should('contain', 'closed');
       breaker(openToReset).its('state').should('eq', 'closed');
     });
   });
@@ -45,10 +46,12 @@ describe('Circuit breakers (full-stack)', () => {
   it('moves the next attempt time of an open breaker', () => {
     breaker(openToSchedule).then(({ id }) => {
       cy.visit(`/circuit-breakers/${id}`);
+      // focus() first: an empty Material field shows its label over the input, and type() refuses to click through it.
+      // A user's click lands on the <label for> and focuses the input, so this is a Cypress actionability rule, not a layout bug.
       cy.get('[data-testid="circuit-breaker-next-attempt-time"]').focus().type('2031-01-02T03:04');
       cy.get('[data-testid="circuit-breaker-set-next-attempt-time"]').click();
 
-      cy.get('simple-snack-bar').should('contain', 'Next attempt time set');
+      cy.contains('Next attempt time set').should('be.visible');
       breaker(openToSchedule)
         .its('nextAttemptTime')
         .then((stored) => {
@@ -63,8 +66,8 @@ describe('Circuit breakers (full-stack)', () => {
       cy.visit(`/circuit-breakers/${id}`);
       cy.get('[data-testid="circuit-breaker-open"]').click();
 
-      cy.get('simple-snack-bar').should('contain', 'Circuit breaker opened');
-      cy.contains('app-text', 'State').should('contain', 'open');
+      cy.contains('Circuit breaker opened').should('be.visible');
+      cy.contains('[data-testid="app-text"]', 'State').should('contain', 'open');
       breaker(closedToOpen).its('state').should('eq', 'open');
     });
   });

@@ -28,7 +28,7 @@ describe('Dashboard (UI)', () => {
     cy.visit('/dashboard');
 
     cy.get('[data-testid="tile-total-users"]').should('contain', '0');
-    cy.get('app-alerts-widget table tr.mat-mdc-row').should('not.exist');
+    cy.get('[data-testid="widget-alerts"] tbody [role="row"]').should('not.exist');
   });
 
   it('asks for the login records by device and by country', () => {
@@ -48,9 +48,9 @@ describe('Dashboard (UI)', () => {
 
     cy.wait(['@byDevice', '@byCountry']);
     // The donut's legend is drawn from the response, so the labels show the chart rendered.
-    cy.get('app-login-records-by-device-widget').should('contain', 'Devices').and('contain', 'Firefox').and('contain', 'Safari');
-    cy.get('app-login-records-by-device-widget').should('contain', 'Devices');
-    cy.get('app-login-records-by-country-widget').should('contain', 'Countries');
+    cy.get('[data-testid="widget-login-records-by-device"]').should('contain', 'Devices').and('contain', 'Firefox').and('contain', 'Safari');
+    cy.get('[data-testid="widget-login-records-by-device"]').should('contain', 'Devices');
+    cy.get('[data-testid="widget-login-records-by-country"]').should('contain', 'Countries');
   });
 
   it('lists the unread alerts', () => {
@@ -62,7 +62,7 @@ describe('Dashboard (UI)', () => {
 
     cy.visit('/dashboard');
 
-    cy.get('app-alerts-widget').should('contain', 'Disk almost full');
+    cy.get('[data-testid="widget-alerts"]').should('contain', 'Disk almost full');
     cy.checkSeriousA11y();
   });
 
@@ -76,6 +76,6 @@ describe('Dashboard (UI)', () => {
 
     cy.visit('/dashboard');
 
-    cy.get('simple-snack-bar').should('contain', 'Alerts are unavailable');
+    cy.contains('Alerts are unavailable').should('be.visible');
   });
 });

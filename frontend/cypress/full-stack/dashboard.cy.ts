@@ -22,7 +22,7 @@ describe('Dashboard (full-stack)', () => {
     cy.visit('/dashboard');
 
     cy.get('[data-testid="tile-total-users"]').should('be.visible');
-    cy.get('app-alerts-widget').should('not.exist');
+    cy.get('[data-testid="widget-alerts"]').should('not.exist');
     cy.checkSeriousA11y();
   });
 });

@@ -1,9 +1,12 @@
 <mat-sidenav-container class="h-full">
   <mat-sidenav #drawer [mode]="this.sidenavMode()" [opened]="!this.isMobile()">
-    <app-side-menu />
+    <app-side-menu data-testid="side-menu" />
   </mat-sidenav>
   <mat-sidenav-content>
-    <mat-toolbar color="primary" class="flex flex-row">
+    <mat-toolbar
+      color="primary"
+      class="flex flex-row"
+      data-testid="page-toolbar">
       <button
         type="button"
         aria-label="Toggle sidenav"

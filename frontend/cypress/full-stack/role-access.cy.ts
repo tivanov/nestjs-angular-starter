@@ -21,7 +21,7 @@ describe('Role access (full-stack)', () => {
 
     cy.location('pathname').should('eq', '/dashboard');
     cy.get('[data-testid="dashboard-welcome"]').should('be.visible');
-    cy.get('app-users-list').should('not.exist');
+    cy.get('[data-testid="users-create"]').should('not.exist');
   });
 
   it('signs a regular user out and sends them to the login page', () => {
@@ -41,7 +41,7 @@ describe('Role access (full-stack)', () => {
     cy.visit('/tasks/list');
 
     cy.location('pathname').should('eq', '/auth/login');
-    cy.get('app-tasks-list').should('not.exist');
+    cy.get('[data-testid="tasks-refresh"]').should('not.exist');
   });
 
   it('is refused by the API too: the manager reads the dashboard but not the users', () => {

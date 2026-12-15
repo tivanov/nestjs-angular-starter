@@ -1,10 +1,10 @@
 <mat-card class="p-4 md:h-80 lg:h-96">
   <mat-card-title>Countries</mat-card-title>
-  @if (this.chartOptions) {
+  @if (chartOptions(); as options) {
     <apx-chart
-      [series]="chartOptions.series"
-      [chart]="chartOptions.chart"
-      [labels]="chartOptions.labels"
-    [title]="chartOptions.title"></apx-chart>
+      [series]="options.series"
+      [chart]="options.chart"
+      [labels]="options.labels"
+      [title]="options.title"></apx-chart>
   }
 </mat-card>

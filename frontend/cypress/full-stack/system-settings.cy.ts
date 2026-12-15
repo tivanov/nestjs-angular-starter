@@ -19,7 +19,7 @@ describe('System settings (full-stack)', () => {
     cy.get('[data-testid="system-announcement"]').clear();
     cy.get('[data-testid="system-announcement"]').type('Back at 10:00');
     cy.get('[data-testid="system-save"]').click();
-    cy.get('simple-snack-bar').should('contain', 'Settings saved');
+    cy.contains('Settings saved').should('be.visible');
 
     cy.reload();
 

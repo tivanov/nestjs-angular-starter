@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 
 import { BaseComponent } from '../../../../../../common-ui/base/base.component';
 import { MatCardModule } from '@angular/material/card';
@@ -6,7 +6,6 @@ import {
   ApexChart,
   ApexNonAxisChartSeries,
   ApexTitleSubtitle,
-  ChartComponent,
   NgApexchartsModule,
 } from 'ng-apexcharts';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -29,9 +28,8 @@ export class LoginRecordsByCountryWidgetComponent
   extends BaseComponent
   implements OnInit
 {
-  public chartOptions: Partial<ChartOptions> = null;
-
-  @ViewChild('chart') chart: ChartComponent;
+  /** A signal, so the view re-renders when the response arrives, however change detection is triggered. */
+  public readonly chartOptions = signal<Partial<ChartOptions> | null>(null);
 
   private readonly dashboardService = inject(DashboardService);
 
@@ -45,7 +43,7 @@ export class LoginRecordsByCountryWidgetComponent
     this.dataLoaded.set(false);
     this.dashboardService.getLoginRecordsByCountry().subscribe({
       next: (data) => {
-        this.chartOptions = {
+        this.chartOptions.set({
           chart: {
             id: 'countries-chart',
             type: 'donut',
@@ -56,10 +54,7 @@ export class LoginRecordsByCountryWidgetComponent
           },
           series: data.map((item) => item.count),
           labels: data.map((item) => item.label?.substring(0, 20) || 'Unknown'),
-        };
-        if (this.chart) {
-          this.chart.updateOptions(this.chartOptions);
-        }
+        });
 
         this.dataLoaded.set(true);
       },

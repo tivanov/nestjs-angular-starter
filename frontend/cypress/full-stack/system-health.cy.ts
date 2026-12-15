@@ -6,10 +6,10 @@ describe('System health (full-stack)', () => {
 
     cy.visit('/system-health');
 
-    cy.contains('app-text', 'Overall Status').should('contain', 'ok');
-    cy.contains('app-text', 'database').should('contain', 'up');
+    cy.contains('[data-testid="app-text"]', 'Overall Status').should('contain', 'ok');
+    cy.contains('[data-testid="app-text"]', 'database').should('contain', 'up');
     cy.contains('button', 'Refresh').click();
-    cy.contains('app-text', 'Overall Status').should('contain', 'ok');
+    cy.contains('[data-testid="app-text"]', 'Overall Status').should('contain', 'ok');
     cy.checkSeriousA11y();
   });
 });

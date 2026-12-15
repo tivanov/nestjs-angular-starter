@@ -3,7 +3,7 @@ import { buildPagedList } from '../support/builders-common';
 import { buildUser } from '../support/builders-users';
 import { exactly } from '../support/ui-shell';
 
-const rows = 'table tr.mat-mdc-row';
+const rows = 'tbody [role="row"]';
 
 describe('Users list (UI)', () => {
   beforeEach(() => {
@@ -30,6 +30,8 @@ describe('Users list (UI)', () => {
     cy.visit('/users/list');
     cy.wait('@users');
 
+    // focus() first: an empty Material field shows its label over the input, and type() refuses to click through it.
+    // A user's click lands on the <label for> and focuses the input, so this is a Cypress actionability rule, not a layout bug.
     cy.get('[data-testid="users-search"]').focus().type('lovelace{enter}');
 
     cy.wait('@users').its('request.query').should('deep.include', { searchQuery: 'lovelace' });
@@ -42,7 +44,7 @@ describe('Users list (UI)', () => {
 
     cy.get('table').should('be.visible');
     cy.get(rows).should('not.exist');
-    cy.get('.mat-mdc-paginator-range-label').should('contain', '0 of 0');
+    cy.contains('0 of 0').should('be.visible');
   });
 
   it('shows the error of a failed list request', () => {
@@ -53,7 +55,7 @@ describe('Users list (UI)', () => {
 
     cy.visit('/users/list');
 
-    cy.get('simple-snack-bar').should('contain', 'Users could not be read');
+    cy.contains('Users could not be read').should('be.visible');
   });
 
   it('deletes a user after the confirmation and reloads the list', () => {
@@ -88,9 +90,9 @@ describe('User form (UI)', () => {
     cy.get('[data-testid="user-password"]').focus().type('123').blur();
     cy.get('[data-testid="user-email"]').focus().type('not-an-email').blur();
 
-    cy.contains('mat-error', 'Minimum 5 characters').should('be.visible');
-    cy.contains('mat-error', 'Minimum 6 characters').should('be.visible');
-    cy.contains('mat-error', 'Enter a valid e-mail address').should('be.visible');
+    cy.contains('Minimum 5 characters').should('be.visible');
+    cy.contains('Minimum 6 characters').should('be.visible');
+    cy.contains('Enter a valid e-mail address').should('be.visible');
     for (const field of ['username', 'password', 'email']) {
       cy.get(`[data-testid="user-${field}"]`).should('have.attr', 'aria-invalid', 'true');
     }
@@ -110,7 +112,7 @@ describe('User form (UI)', () => {
     cy.get('[data-testid="user-username"]').type('brand.new');
     cy.get('[data-testid="user-password"]').type('secret-pass');
     cy.get('[data-testid="user-role"]').click();
-    cy.contains('mat-option', 'regular').click();
+    cy.contains('[role="option"]', 'regular').click();
     cy.get('[data-testid="user-save"]').click();
 
     cy.wait('@create').its('request.body').should('include', {
@@ -131,10 +133,10 @@ describe('User form (UI)', () => {
     cy.get('[data-testid="user-username"]').type('taken.name');
     cy.get('[data-testid="user-password"]').type('secret-pass');
     cy.get('[data-testid="user-role"]').click();
-    cy.contains('mat-option', 'regular').click();
+    cy.contains('[role="option"]', 'regular').click();
     cy.get('[data-testid="user-save"]').click();
 
-    cy.get('simple-snack-bar').should('contain', 'userName is already taken');
+    cy.contains('userName is already taken').should('be.visible');
     cy.location('pathname').should('eq', '/users/create');
   });
 
@@ -170,10 +172,10 @@ describe('User access (UI)', () => {
     openUser(user);
 
     cy.get('[data-testid="user-role-select"]').click();
-    cy.contains('mat-option', 'manager').click();
+    cy.contains('[role="option"]', 'manager').click();
 
     cy.wait('@role').its('request.body').should('deep.equal', { role: UserRoleEnum.Manager });
-    cy.get('simple-snack-bar').should('contain', 'Role updated');
+    cy.contains('Role updated').should('be.visible');
     cy.get('[data-testid="user-role-select"]').should('contain', 'manager');
   });
 
@@ -186,9 +188,9 @@ describe('User access (UI)', () => {
     openUser(user);
 
     cy.get('[data-testid="user-role-select"]').click();
-    cy.contains('mat-option', 'admin').click();
+    cy.contains('[role="option"]', 'admin').click();
 
-    cy.get('simple-snack-bar').should('contain', 'CANNOT_MODIFY_SELF');
+    cy.contains('CANNOT_MODIFY_SELF').should('be.visible');
     cy.get('[data-testid="user-role-select"]').should('contain', 'regular');
   });
 

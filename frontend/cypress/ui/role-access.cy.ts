@@ -9,7 +9,7 @@ describe('Menu entries per role (UI)', () => {
     cy.visit('/dashboard');
 
     for (const entry of ['Dashboard', 'Contact Requests', 'Users', 'System']) {
-      cy.get('app-side-menu').should('contain', entry);
+      cy.get('[data-testid="side-menu"]').should('contain', entry);
     }
 
     cy.checkSeriousA11y();
@@ -21,9 +21,9 @@ describe('Menu entries per role (UI)', () => {
 
     cy.visit('/dashboard');
 
-    cy.get('app-side-menu').should('contain', 'Dashboard');
+    cy.get('[data-testid="side-menu"]').should('contain', 'Dashboard');
     for (const entry of ['Contact Requests', 'Users', 'System']) {
-      cy.get('app-side-menu').should('not.contain', entry);
+      cy.get('[data-testid="side-menu"]').should('not.contain', entry);
     }
   });
 
@@ -34,6 +34,6 @@ describe('Menu entries per role (UI)', () => {
     cy.visit('/dashboard');
 
     cy.get('[data-testid="dashboard-welcome"]').should('be.visible');
-    cy.get('app-alerts-widget').should('not.exist');
+    cy.get('[data-testid="widget-alerts"]').should('not.exist');
   });
 });

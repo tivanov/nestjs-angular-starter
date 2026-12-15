@@ -9,7 +9,7 @@ describe('Tasks (full-stack)', () => {
   it('lists the seeded task, which is not running', () => {
     cy.visit('/tasks/list');
 
-    cy.contains('table tr.mat-mdc-row', 'Clean Alerts').should('contain', 'Clean Alerts');
+    cy.contains('tbody [role="row"]', 'Clean Alerts').should('contain', 'Clean Alerts');
     cy.get('[data-testid="task-active-toggle"]').first().should('be.visible');
     cy.checkSeriousA11y();
   });

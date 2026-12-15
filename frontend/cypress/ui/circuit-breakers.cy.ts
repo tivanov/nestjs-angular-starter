@@ -3,7 +3,7 @@ import { buildPagedList } from '../support/builders-common';
 import { buildCircuitBreaker } from '../support/builders-system';
 import { exactly } from '../support/ui-shell';
 
-const rows = 'table tr.mat-mdc-row';
+const rows = 'tbody [role="row"]';
 
 describe('Circuit breakers (UI)', () => {
   beforeEach(() => {
@@ -35,7 +35,7 @@ describe('Circuit breakers (UI)', () => {
 
     cy.visit('/circuit-breakers/list');
 
-    cy.get('simple-snack-bar').should('contain', 'Breakers could not be read');
+    cy.contains('Breakers could not be read').should('be.visible');
     cy.get(rows).should('not.exist');
   });
 
@@ -52,12 +52,12 @@ describe('Circuit breakers (UI)', () => {
     }).as('reset');
 
     cy.visit(`/circuit-breakers/${open.id}`);
-    cy.contains('app-text', 'State').should('contain', 'open');
+    cy.contains('[data-testid="app-text"]', 'State').should('contain', 'open');
     cy.get('[data-testid="circuit-breaker-reset"]').click();
 
     cy.wait('@reset');
-    cy.get('simple-snack-bar').should('contain', 'Item resetted');
-    cy.contains('app-text', 'State').should('contain', 'closed');
+    cy.contains('Item resetted').should('be.visible');
+    cy.contains('[data-testid="app-text"]', 'State').should('contain', 'closed');
     cy.get('[data-testid="circuit-breaker-reset"]').should('not.exist');
     cy.checkSeriousA11y();
   });
@@ -78,8 +78,8 @@ describe('Circuit breakers (UI)', () => {
     cy.get('[data-testid="circuit-breaker-open"]').click();
 
     cy.wait('@open');
-    cy.get('simple-snack-bar').should('contain', 'Circuit breaker opened');
-    cy.contains('app-text', 'State').should('contain', 'open');
+    cy.contains('Circuit breaker opened').should('be.visible');
+    cy.contains('[data-testid="app-text"]', 'State').should('contain', 'open');
     cy.get('[data-testid="circuit-breaker-reset"]').should('be.visible');
   });
 
@@ -92,6 +92,8 @@ describe('Circuit breakers (UI)', () => {
     }).as('schedule');
 
     cy.visit(`/circuit-breakers/${open.id}`);
+    // focus() first: an empty Material field shows its label over the input, and type() refuses to click through it.
+    // A user's click lands on the <label for> and focuses the input, so this is a Cypress actionability rule, not a layout bug.
     cy.get('[data-testid="circuit-breaker-next-attempt-time"]').focus().type('2030-05-06T07:08');
     cy.get('[data-testid="circuit-breaker-set-next-attempt-time"]').click();
 
@@ -100,7 +102,7 @@ describe('Circuit breakers (UI)', () => {
       .then((sent) => {
         expect(new Date(sent as string).getTime()).to.eq(new Date('2030-05-06T07:08').getTime());
       });
-    cy.get('simple-snack-bar').should('contain', 'Next attempt time set');
+    cy.contains('Next attempt time set').should('be.visible');
   });
 
   it('offers no reset for a closed breaker', () => {
@@ -109,7 +111,7 @@ describe('Circuit breakers (UI)', () => {
 
     cy.visit(`/circuit-breakers/${breaker.id}`);
 
-    cy.contains('app-text', 'State').should('contain', 'closed');
+    cy.contains('[data-testid="app-text"]', 'State').should('contain', 'closed');
     cy.get('[data-testid="circuit-breaker-reset"]').should('not.exist');
     cy.get('[data-testid="circuit-breaker-open"]').should('be.visible');
   });
@@ -125,6 +127,6 @@ describe('Circuit breakers (UI)', () => {
     cy.visit(`/circuit-breakers/${breaker.id}`);
     cy.get('[data-testid="circuit-breaker-reset"]').click();
 
-    cy.get('simple-snack-bar').should('contain', 'Reset refused');
+    cy.contains('Reset refused').should('be.visible');
   });
 });
