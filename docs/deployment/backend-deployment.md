@@ -1,6 +1,6 @@
-# Backend Deployment on Ubuntu 24.04
+# Backend Deployment on Ubuntu 26.04
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-12
 
 Deploys the NestJS API to one server: MongoDB, Node, PM2 and nginx with SSL, optionally behind
 Cloudflare.
@@ -76,12 +76,12 @@ sudo apt-get install gnupg curl
 ```
 
 ```bash
-curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc | \
-  sudo gpg -o /usr/share/keyrings/mongodb-server-8.0.gpg --dearmor
+curl -fsSL https://pgp.mongodb.com/server-9.asc | \
+  sudo gpg -o /usr/share/keyrings/mongodb-server-9.gpg --dearmor
 ```
 
 ```bash
-echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-8.0.list
+echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-9.gpg ] https://repo.mongodb.org/apt/ubuntu resolute/mongodb-org/9.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-9.0.list
 ```
 
 ```bash
@@ -159,7 +159,7 @@ Restart `mongod`, put the user and password in `mongoUri` (with `authSource=admi
 Install nvm:
 
 ```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 ```
 
 Open a new shell, then install Node (the project needs 24 or later):
@@ -298,9 +298,7 @@ shared adapter, such as the Redis adapter.
 First add an A DNS record for `<api-domain>` pointing at the server.
 
 ```bash
-sudo apt install snapd
 sudo snap install --classic certbot
-sudo ln -s /snap/bin/certbot /usr/bin/certbot
 sudo certbot --nginx
 ```
 
@@ -402,10 +400,12 @@ sudo apt install git
 Install the GitHub CLI:
 
 ```bash
-(type -p wget >/dev/null || (sudo apt update && sudo apt-get install wget -y)) \
+(type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
   && sudo mkdir -p -m 755 /etc/apt/keyrings \
-  && wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
+  && out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+  && cat $out | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
   && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+  && sudo mkdir -p -m 755 /etc/apt/sources.list.d \
   && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
   && sudo apt update \
   && sudo apt install gh -y

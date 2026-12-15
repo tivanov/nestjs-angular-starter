@@ -33,7 +33,7 @@ jobs:
       - name: Start MongoDB Replica Set
         uses: supercharge/mongodb-github-action@1.12.1
         with:
-          mongodb-version: 8.0
+          mongodb-version: "9.0"
           mongodb-replica-set: rs0
 
       - name: Seed database
