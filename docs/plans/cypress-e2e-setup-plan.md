@@ -248,17 +248,17 @@ the templates rather than excluding rules.
 
 ## Findings from writing the specs
 
-Product behaviour found while writing Phase 4/5 specs. No product code was changed for these; the owner decides on fixes.
+Product behaviour found while writing Phase 4/5 specs. Status after the follow-up fixes (the specs were tightened with each fix):
 
-1. Users: no role change or block/unblock exists in the UI (`user.component.ts` disables `role`; no block control), so those plan rows are not covered.
-2. System settings is a placeholder: empty form, `save()` is a TODO (`system-settings.component.ts`), `SystemConfigDto` is empty. "Change a setting and read it back" is impossible.
-3. Validation messages in the user form never render: `HasErrorRootDirective` (`common-ui/directives/has-error-root.directive.ts`) uses `ContentChild(FormControlDirective)` but templates use `formControlName`. Also `user.component.html` says "Minimum 6 characters" for a username whose validator is 5.
-4. Circuit breakers: frontend `CircuitBreakersService.open` and `setNextAttemptTime` call routes that `circuit-breakers.controller.ts` does not have; `CircuitBreakerOperation` is an empty enum; after reset `circuit-breaker.component.ts` does not reload the state; nothing can create a breaker for the full-stack suite.
-5. `GET /users/:id` after a delete returns 200 with an empty body instead of 404 (`UsersController.getOne`, `UsersService.getById`).
-6. The login-records-by-device chart (`login-records-by-device-widget.component.ts`, `chartOptions` vs `chart.updateOptions`) intermittently draws nothing in the test browser.
-7. A deep link by a role without access (`hasRole` in `common-ui/auth/has-role.guard.ts`) cancels navigation with no redirect, leaving a blank page.
-8. In Chromium the `mat-label` covers the inputs of the users list filters and the change-password field, so Cypress `type()` needs `focus()` first (`users-list.component.html`, `user.component.html`).
-9. Contact requests have no public create route (`contact-request.controller.ts`), so the full-stack list is always empty.
+1. Users: role change and block/unblock — **fixed**. `PATCH /users/:id/role`, `POST /users/:id/block|unblock`, an "Access" card on the user page. An admin cannot change or block their own account.
+2. System settings — **fixed**. `SystemConfigDto` has `maintenanceMode` and `announcement`; `PUT /system-config` and a working form. The values are stored and read back; nothing in the API enforces maintenance mode yet.
+3. Validation messages in the user form — **fixed**. `HasErrorRootDirective` finds the control through `NgControl`. The username message now says 5 characters.
+4. Circuit breakers — **fixed**. `POST :id/open` and `POST :id/set-next-attempt-time` exist, `CircuitBreakerOperation.ExternalApi` was added, the detail page reloads after every action, and demo breakers are seeded (`CircuitBreakersDefinition`) for the full-stack suite.
+5. `GET /users/:id` for a deleted or malformed id — **fixed**, returns 404 `USER_NOT_FOUND`.
+6. Login-records-by-device chart — **open**. The old `chart.updateOptions()` call never ran (the template has no `#chart`), so removing it changed nothing. The chart still draws nothing in the Cypress browser; the UI dashboard spec asserts the legend labels and fails until the cause is found.
+7. Deep link without the role — **fixed**. A manager goes to `/dashboard`, any other role is signed out to `/auth/login`.
+8. In Chromium the `mat-label` covers the inputs of the users list filters and the change-password field, so Cypress `type()` needs `focus()` first — **open**, not a product bug in the sense of this change.
+9. Contact requests have no public create route, so the full-stack list is always empty — **open** (missing feature).
 
 Also fixed in templates for accessibility: icon buttons without names (users, tasks, task logs, circuit breakers, alerts, logout), empty header cells, the migrations scroll region, toolbar text contrast.
 

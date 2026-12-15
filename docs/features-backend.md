@@ -21,7 +21,7 @@ Catalog of NestJS modules and API surface. Before adding a new module, check [sh
 
 | Module          | Path                       | Description                                                 | Status               |
 | --------------- | -------------------------- | ----------------------------------------------------------- | -------------------- |
-| **Maintenance** | `backend/src/maintenance/` | DB seed script `db-setup.ts`: `init-db:dev` / `init-db:test` / `init-db:cypress` seed demo users from `definitions/users.ts` (`UsersDefinition`: one account per role with password = role name, plus 25 fixed regular users) + tasks; `init-db:cypress` first drops the `nest-angular-starter-cypress` database via `cypress-reset.ts` (refuses any other environment or database); `init-db:stage` / `init-db:prod` seed only an admin (random password) + tasks | Standalone bootstrap |
+| **Maintenance** | `backend/src/maintenance/` | DB seed script `db-setup.ts`: `init-db:dev` / `init-db:test` / `init-db:cypress` seed demo users from `definitions/users.ts` (`UsersDefinition`: one account per role with password = role name, plus 25 fixed regular users), demo circuit breakers from `definitions/circuit-breakers.ts` (`CircuitBreakersDefinition`) + tasks; `init-db:cypress` first drops the `nest-angular-starter-cypress` database via `cypress-reset.ts` (refuses any other environment or database); `init-db:stage` / `init-db:prod` seed only an admin (random password) + tasks | Standalone bootstrap |
 
 ## API Routes
 
@@ -47,10 +47,13 @@ All routes prefixed `/v1/`. Auth column: **Public**, **Admin**, **Manager**, or 
 | ------ | --------------------- | ----- | ---------------------- |
 | POST   | `/users`              | Admin | Create user            |
 | GET    | `/users`              | Admin | List users (paginated) |
-| GET    | `/users/:id`          | Admin | Get user by ID         |
+| GET    | `/users/:id`          | Admin | Get user by ID (404 `USER_NOT_FOUND` for an unknown, deleted or malformed id) |
 | PUT    | `/users/:id`          | Admin | Update user data       |
 | PATCH  | `/users/:id/password` | Admin | Change password        |
 | PUT    | `/users/:id/avatar`   | Admin | Upload avatar          |
+| PATCH  | `/users/:id/role`     | Admin | Change role (`UpdateUserRoleCommand`); not your own account (`CANNOT_MODIFY_SELF`) |
+| POST   | `/users/:id/block`    | Admin | Block logins indefinitely (`blockExpires` = end of time); not your own account |
+| POST   | `/users/:id/unblock`  | Admin | Lift the block and reset login attempts |
 | DELETE | `/users/:id`          | Admin | Delete user            |
 | GET    | `/login-records`      | Admin | List login records     |
 
@@ -86,11 +89,14 @@ All routes prefixed `/v1/`. Auth column: **Public**, **Admin**, **Manager**, or 
 
 | Method | Route                         | Auth  | Description              |
 | ------ | ----------------------------- | ----- | ------------------------ |
-| GET    | `/system-config`              | Admin | Get system configuration |
+| GET    | `/system-config`              | Admin | Get system configuration (created with defaults on first read) |
+| PUT    | `/system-config`              | Admin | Update `maintenanceMode` / `announcement` (`UpdateSystemConfigCommand`) |
 | GET    | `/health`                     | Admin | Application health check |
 | GET    | `/circuit-breakers`           | Admin | List circuit breakers    |
 | GET    | `/circuit-breakers/:id`       | Admin | Get circuit breaker      |
 | POST   | `/circuit-breakers/:id/reset` | Admin | Reset circuit breaker    |
+| POST   | `/circuit-breakers/:id/open` | Admin | Force the breaker open for its reset timeout |
+| POST   | `/circuit-breakers/:id/set-next-attempt-time` | Admin | Set when an open breaker may be tried again (`SetNextAttemptTimeCommand`) |
 
 ### Dashboard (`/v1/dashboard`)
 
@@ -121,11 +127,11 @@ Shared types live in `backend/libs/contracts/src/`. Key exports:
 | Module        | DTOs                                           | Queries                                    | Commands                                                                                               | Enums                                                          |
 | ------------- | ---------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
 | Auth          | `IdentityDto`                                  | `GetIdentitiesQuery`                       | `CreateIdentityCommand`, `CreateRefreshTokenCommand`                                                   | `IdentityProviderEnum`                                         |
-| Users         | `UserDto`, `UserSettingsDto`, `LoginRecordDto` | `GetUsersQuery`, `GetLoginRecordsQuery`    | `CreateUserCommand`, `UpdateUserDataCommand`, `UpdateUserPasswordCommand`, `CreateUserSettingsCommand` | `UserRoleEnum`                                                 |
+| Users         | `UserDto`, `UserSettingsDto`, `LoginRecordDto` | `GetUsersQuery`, `GetLoginRecordsQuery`    | `CreateUserCommand`, `UpdateUserDataCommand`, `UpdateUserPasswordCommand`, `UpdateUserRoleCommand`, `CreateUserSettingsCommand` | `UserRoleEnum`                                                 |
 | Tasks         | `TaskDto`, `TaskLogDto`                        | `GetTasksQuery`, `GetTaskLogsQuery`        | `CreateTaskCommand`, `UpdateTaskCommand`                                                               | `TaskTypeEnum`, `TaskLogTypeEnum`                              |
 | Notifications | `AlertDto`, `ContactRequestDto`                | `GetAlertsQuery`, `GetContactRequestQuery` | `ContactRequestCommand`                                                                                | `AlertTypeEnum`, `ContactRequestStatusEnum`, `ContactTypeEnum`, `CryptoNetworkEnum` |
-| Utils         | `CircuitBreakerDto`                            | `GetCircuitBreakersQuery`                  | —                                                                                                      | `CircuitBreakerOperation`                                      |
-| System        | `SystemConfigDto`, `HealthCheckResultDto`      | —                                          | —                                                                                                      | —                                                              |
+| Utils         | `CircuitBreakerDto`                            | `GetCircuitBreakersQuery`                  | `SetNextAttemptTimeCommand`                                                                                                    | `CircuitBreakerOperation`                                      |
+| System        | `SystemConfigDto`, `HealthCheckResultDto`      | —                                          | `UpdateSystemConfigCommand`                                                                                                    | —                                                              |
 | Dashboard     | `UsersTilesDto`, `LoginRecordsSummaryDto`      | —                                          | —                                                                                                      | —                                                              |
 | Migrations    | `MigrationDto`, `MigrationPlanDto`, `MigrationRunResultDto` | `GetMigrationPlanQuery` (not paged) | `MigrateCommand`                                                  | `MigrationStatusEnum`, `MigrationRunSourceEnum`, `MigrationDirectionEnum` |
 

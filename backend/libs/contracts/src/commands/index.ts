@@ -8,3 +8,6 @@ export * from './create-identity.command.js';
 export * from './create-refresh-token.command.js';
 export * from './contact-request.command.js';
 export * from './migrate.command.js';
+export * from './update-user-role.command.js';
+export * from './set-next-attempt-time.command.js';
+export * from './update-system-config.command.js';

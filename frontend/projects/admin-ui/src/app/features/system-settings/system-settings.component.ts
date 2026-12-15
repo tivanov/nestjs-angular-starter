@@ -1,9 +1,12 @@
 
 import { AfterViewInit, Component, inject } from '@angular/core';
-import {  ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { HasErrorDirective } from '../../../../../common-ui/directives/has-error.directive';
+import { HasErrorRootDirective } from '../../../../../common-ui/directives/has-error-root.directive';
 import { SystemConfigDto } from '@app/contracts';
 import { BaseEditComponent } from '../../../../../common-ui/base/base-edit.component';
 import { CardComponent } from '../../core/components/card/card.component';
@@ -16,8 +19,11 @@ import { SystemConfigService } from '../../../../../common-ui/services/system-co
     MatFormFieldModule,
     ReactiveFormsModule,
     MatInputModule,
-    MatButtonModule
-],
+    MatButtonModule,
+    MatSlideToggleModule,
+    HasErrorDirective,
+    HasErrorRootDirective,
+  ],
   templateUrl: './system-settings.component.html',
   styleUrl: './system-settings.component.scss',
 })
@@ -35,7 +41,10 @@ export class SystemSettingsComponent
   }
 
   override buildForm(): void {
-    this.form = this.formBuilder.group({});
+    this.form = this.formBuilder.group({
+      maintenanceMode: [false],
+      announcement: ['', [Validators.maxLength(500)]],
+    });
   }
 
   override ngAfterViewInit(): void {
@@ -47,7 +56,14 @@ export class SystemSettingsComponent
     if (!this.form.valid) {
       return;
     }
-    // TODO: Implement save
+
+    this.systemConfigService.update(this.form.getRawValue()).subscribe({
+      next: (response) => {
+        this.onEntityLoaded(response);
+        this.snackBar.open('Settings saved', 'Close', { duration: 2000 });
+      },
+      error: this.onFetchError.bind(this),
+    });
   }
 
   private onEntityLoaded(response: SystemConfigDto): void {

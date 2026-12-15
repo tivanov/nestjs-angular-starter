@@ -3,6 +3,7 @@ import {
   CircuitBreakerDto,
   GetCircuitBreakersQuery,
   PagedListDto,
+  SetNextAttemptTimeCommand,
 } from '@app/contracts';
 import { Observable } from 'rxjs';
 import { BaseApiService } from '../base/base-api.service';
@@ -33,17 +34,23 @@ export class CircuitBreakersService extends BaseApiService {
     );
   }
 
-  open(id: string): Observable<void> {
-    return this.http.post<void>(
+  open(id: string): Observable<CircuitBreakerDto> {
+    return this.http.post<CircuitBreakerDto>(
       `${this.env.apiUrl}/circuit-breakers/${id}/open`,
       {},
     );
   }
 
-  setNextAttemptTime(id: string, nextAttemptTime: Date): Observable<void> {
-    return this.http.post<void>(
+  setNextAttemptTime(
+    id: string,
+    nextAttemptTime: Date,
+  ): Observable<CircuitBreakerDto> {
+    const command: SetNextAttemptTimeCommand = {
+      nextAttemptTime: nextAttemptTime.toISOString(),
+    };
+    return this.http.post<CircuitBreakerDto>(
       `${this.env.apiUrl}/circuit-breakers/${id}/set-next-attempt-time`,
-      { nextAttemptTime },
+      command,
     );
   }
 }

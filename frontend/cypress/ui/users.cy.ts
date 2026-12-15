@@ -88,8 +88,9 @@ describe('User form (UI)', () => {
     cy.get('[data-testid="user-password"]').focus().type('123').blur();
     cy.get('[data-testid="user-email"]').focus().type('not-an-email').blur();
 
-    // The messages under the fields are not rendered today (see the plan's open questions),
-    // so the invalid state and the disabled button are what a user can see.
+    cy.contains('mat-error', 'Minimum 5 characters').should('be.visible');
+    cy.contains('mat-error', 'Minimum 6 characters').should('be.visible');
+    cy.contains('mat-error', 'Enter a valid e-mail address').should('be.visible');
     for (const field of ['username', 'password', 'email']) {
       cy.get(`[data-testid="user-${field}"]`).should('have.attr', 'aria-invalid', 'true');
     }
@@ -147,5 +148,69 @@ describe('User form (UI)', () => {
     cy.get('[data-testid="user-firstname"]').should('have.value', 'Locked');
     cy.get('[data-testid="user-username"]').should('have.value', 'locked.user').and('be.disabled');
     cy.get('[data-testid="user-save"]').should('contain', 'Save');
+  });
+});
+
+describe('User access (UI)', () => {
+  beforeEach(() => {
+    cy.loginAs(UserRoleEnum.Admin);
+  });
+
+  function openUser(user: ReturnType<typeof buildUser>) {
+    cy.intercept('GET', exactly(`/users/${user.id}`), { body: user });
+    cy.intercept('GET', exactly('/login-records'), { body: buildPagedList([]) });
+    cy.visit(`/users/${user.id}`);
+  }
+
+  it('changes the role and shows the saved one', () => {
+    const user = buildUser(UserRoleEnum.Regular, { userName: 'promoted.user' });
+    cy.intercept('PATCH', exactly(`/users/${user.id}/role`), (req) => {
+      req.reply({ body: { ...user, role: req.body.role } });
+    }).as('role');
+    openUser(user);
+
+    cy.get('[data-testid="user-role-select"]').click();
+    cy.contains('mat-option', 'manager').click();
+
+    cy.wait('@role').its('request.body').should('deep.equal', { role: UserRoleEnum.Manager });
+    cy.get('simple-snack-bar').should('contain', 'Role updated');
+    cy.get('[data-testid="user-role-select"]').should('contain', 'manager');
+  });
+
+  it('shows the error when the role change is refused', () => {
+    const user = buildUser(UserRoleEnum.Regular);
+    cy.intercept('PATCH', exactly(`/users/${user.id}/role`), {
+      statusCode: 400,
+      body: { code: 'CANNOT_MODIFY_SELF' },
+    });
+    openUser(user);
+
+    cy.get('[data-testid="user-role-select"]').click();
+    cy.contains('mat-option', 'admin').click();
+
+    cy.get('simple-snack-bar').should('contain', 'CANNOT_MODIFY_SELF');
+    cy.get('[data-testid="user-role-select"]').should('contain', 'regular');
+  });
+
+  it('blocks and unblocks a user', () => {
+    const user = buildUser(UserRoleEnum.Regular, { isBlocked: false });
+    cy.intercept('POST', exactly(`/users/${user.id}/block`), {
+      statusCode: 200,
+      body: { ...user, isBlocked: true },
+    }).as('block');
+    cy.intercept('POST', exactly(`/users/${user.id}/unblock`), {
+      statusCode: 200,
+      body: { ...user, isBlocked: false },
+    }).as('unblock');
+    openUser(user);
+
+    cy.get('[data-testid="user-block-status"]').should('contain', 'Active');
+    cy.get('[data-testid="user-toggle-block"]').click();
+    cy.wait('@block');
+    cy.get('[data-testid="user-block-status"]').should('contain', 'Blocked');
+
+    cy.get('[data-testid="user-toggle-block"]').should('contain', 'Unblock').click();
+    cy.wait('@unblock');
+    cy.get('[data-testid="user-block-status"]').should('contain', 'Active');
   });
 });

@@ -122,6 +122,41 @@ export class UserComponent extends BaseEditComponent<UserDto> {
     });
   }
 
+  changeRole(role: UserRoleEnum) {
+    if (!this.entity || role === this.entity.role) {
+      return;
+    }
+
+    this.usersService.updateRole(this.entity.id, { role }).subscribe({
+      next: (user) => {
+        this.snackBar.open('Role updated', 'Close', { duration: 2000 });
+        this.onUserLoaded(user);
+      },
+      error: (error) => {
+        // Put the select back on the stored role.
+        this.entity = { ...this.entity };
+        this.onFetchError(error);
+      },
+    });
+  }
+
+  toggleBlocked() {
+    if (!this.entity) {
+      return;
+    }
+
+    const blocked = !this.entity.isBlocked;
+    this.usersService.setBlocked(this.entity.id, blocked).subscribe({
+      next: (user) => {
+        this.snackBar.open(blocked ? 'User blocked' : 'User unblocked', 'Close', {
+          duration: 2000,
+        });
+        this.onUserLoaded(user);
+      },
+      error: this.onFetchError.bind(this),
+    });
+  }
+
   changePassword() {
     if (!this.entity || !this.changePasswordForm.valid) {
       return;

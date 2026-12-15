@@ -5,6 +5,7 @@ import {
   UserDto,
   UpdateUserDataCommand,
   UpdateUserPasswordCommand,
+  UpdateUserRoleCommand,
 } from '@app/contracts';
 import { HttpEvent } from '@angular/common/http';
 import { Injectable } from '@angular/core';
@@ -48,6 +49,23 @@ export class UsersService extends BaseApiService {
     return this.http.patch<UserDto>(
       `${this.env.apiUrl}/users/${userId}/password`,
       command
+    );
+  }
+
+  public updateRole(
+    userId: string,
+    command: UpdateUserRoleCommand
+  ): Observable<UserDto> {
+    return this.http.patch<UserDto>(
+      `${this.env.apiUrl}/users/${userId}/role`,
+      command
+    );
+  }
+
+  public setBlocked(userId: string, blocked: boolean): Observable<UserDto> {
+    return this.http.post<UserDto>(
+      `${this.env.apiUrl}/users/${userId}/${blocked ? 'block' : 'unblock'}`,
+      {}
     );
   }
 

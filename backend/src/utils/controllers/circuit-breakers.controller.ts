@@ -1,6 +1,18 @@
-import { Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { CircuitBreakersService } from '../services/circuit-breakers.service.js';
-import { GetCircuitBreakersQuery, UserRoleEnum } from '@app/contracts';
+import {
+  GetCircuitBreakersQuery,
+  SetNextAttemptTimeCommand,
+  UserRoleEnum,
+} from '@app/contracts';
 import { Roles } from 'src/auth/decorators/roles.decorator.js';
 import { JwtGuard } from 'src/auth/guards/jwt.guard.js';
 import { RolesGuard } from 'src/auth/guards/roles-guard.js';
@@ -35,6 +47,26 @@ export class CircuitBreakersController {
     await this.circuitBreakersService.reset(
       circuitBreaker.operation,
       circuitBreaker.resourceId,
+    );
+  }
+
+  @Post(':id/open')
+  async open(@Param('id') id: string) {
+    return CircuitBreakerMappers.toDto(
+      await this.circuitBreakersService.open(id),
+    );
+  }
+
+  @Post(':id/set-next-attempt-time')
+  async setNextAttemptTime(
+    @Param('id') id: string,
+    @Body() command: SetNextAttemptTimeCommand,
+  ) {
+    return CircuitBreakerMappers.toDto(
+      await this.circuitBreakersService.setNextAttemptTime(
+        id,
+        new Date(command.nextAttemptTime),
+      ),
     );
   }
 }

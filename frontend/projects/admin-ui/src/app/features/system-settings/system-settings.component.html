@@ -1,11 +1,30 @@
 <app-card titleText="System Settings">
   <form [formGroup]="this.form" class="flex flex-row w-full flex-wrap mb-4">
+    <div class="w-full p-2">
+      <mat-slide-toggle
+        formControlName="maintenanceMode"
+        data-testid="system-maintenance-mode">
+        Maintenance mode
+      </mat-slide-toggle>
+    </div>
+
+    <mat-form-field class="w-full p-2">
+      <mat-label>Announcement</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        formControlName="announcement"
+        data-testid="system-announcement"></textarea>
+      <mat-error *hasError="'maxlength'">Maximum 500 characters</mat-error>
+    </mat-form-field>
+
     <div class="w-full flex flex-row-reverse p-2">
       <button
         type="button"
         matButton="filled"
         color="primary"
         class="ml-2 font-bold rounded"
+        data-testid="system-save"
         [disabled]="this.form.invalid"
         (click)="this.save()">
         Save

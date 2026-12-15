@@ -6,6 +6,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module.js';
 import config from '../../config/index.js';
 import { IDbConfig } from '../../config/model.js';
+import { UtilsModule } from '../utils/utils.module.js';
 import { TasksModule } from 'src/tasks/tasks.module.js';
 
 @Module({
@@ -31,6 +32,7 @@ import { TasksModule } from 'src/tasks/tasks.module.js';
     forwardRef(() => AuthModule),
     forwardRef(() => UsersModule),
     forwardRef(() => TasksModule),
+    forwardRef(() => UtilsModule),
   ],
 })
 export class MaintenanceModule {}

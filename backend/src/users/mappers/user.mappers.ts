@@ -49,6 +49,8 @@ export class UserMappers extends BaseMapper {
       createdAt: user.createdAt?.toISOString(),
       updatedAt: user.updatedAt?.toISOString(),
       lastLogin: user.lastLogin?.toISOString(),
+      isBlocked: !!user.blockExpires && user.blockExpires > new Date(),
+      blockExpires: user.blockExpires?.toISOString(),
       firstName: user.firstName,
       lastName: user.lastName,
       userName: user.userName,

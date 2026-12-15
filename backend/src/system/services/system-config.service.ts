@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { SystemConfig } from '../model/system-config.model.js';
 import { BaseService } from 'src/shared/base/base-service.js';
+import { UpdateSystemConfigCommand } from '@app/contracts';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
@@ -22,7 +23,20 @@ export class SystemConfigService extends BaseService<SystemConfig> {
     }
   }
 
+  /** Returns the single config document, creating it with defaults on first read. */
   async get(): Promise<SystemConfig> {
-    return this.objectModel.findOne({}).lean();
+    return this.objectModel
+      .findOneAndUpdate(
+        {},
+        { $setOnInsert: { maintenanceMode: false, announcement: '' } },
+        { upsert: true, new: true },
+      )
+      .lean();
+  }
+
+  async update(command: UpdateSystemConfigCommand): Promise<SystemConfig> {
+    return this.objectModel
+      .findOneAndUpdate({}, { $set: command }, { upsert: true, new: true })
+      .lean();
   }
 }

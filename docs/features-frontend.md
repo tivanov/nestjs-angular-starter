@@ -21,9 +21,9 @@ Top-level routes defined in `frontend/projects/admin-ui/src/app/app.routes.ts`. 
 | **Users** | `/users` | Admin | `features/users/users.routes.ts` | `UsersService`, `LoginRecordsService` | User list, create/edit, password, avatar, embedded login records |
 | **Tasks** | `/tasks` | Admin | `features/tasks/tasks.routes.ts` | `TasksService`, `TaskLogsService` | Task list, create/edit, start/stop, global and embedded task logs |
 | **Contact Requests** | `/contact-requests` | Admin | `features/contact-requests/contact-requests.routes.ts` | `ContactRequestsService` | Inbound contact form list and detail |
-| **System Settings** | `/system-settings` | Admin | `features/system-settings/system-settings.routes.ts` | `SystemConfigService` | Read-only system config view |
+| **System Settings** | `/system-settings` | Admin | `features/system-settings/system-settings.routes.ts` | `SystemConfigService` | Edit `maintenanceMode` and `announcement`, saved with `PUT /system-config` |
 | **System Health** | `/system-health` | Admin | `features/system-health/system-health.routes.ts` | `HealthService` | Application health check status |
-| **Circuit Breakers** | `/circuit-breakers` | Admin | `features/circuit-breaker/circuit-breaker.routes.ts` | `CircuitBreakersService` | List and detail with reset action |
+| **Circuit Breakers** | `/circuit-breakers` | Admin | `features/circuit-breaker/circuit-breaker.routes.ts` | `CircuitBreakersService` | List and detail with reset / open / set next attempt time actions (detail reloads after each) |
 | **Migrations** | `/migrations` | Admin | `features/migrations/migrations.routes.ts` | `MigrationsService` | Database migrations: status, apply pending, roll back to a target |
 
 ### Route Details
@@ -45,7 +45,7 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 |-------|-----------|-------------|
 | `/users/list` | `UsersListComponent` | Filterable paginated user table |
 | `/users/create` | `UserComponent` | Create user form |
-| `/users/:id` | `UserComponent` | Edit user, change password, login records |
+| `/users/:id` | `UserComponent` | Edit user, change role, block / unblock, change password, login records |
 
 #### Tasks
 | Route | Component | Description |
@@ -65,7 +65,7 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 #### System Settings
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/system-settings` | `SystemSettingsComponent` | Read-only system config |
+| `/system-settings` | `SystemSettingsComponent` | Maintenance-mode toggle and announcement text, saved with `PUT /system-config` |
 
 #### System Health
 | Route | Component | Description |
@@ -76,7 +76,7 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 | Route | Component | Description |
 |-------|-----------|-------------|
 | `/circuit-breakers/list` | `CircuitBreakersListComponent` | Filterable circuit breaker list |
-| `/circuit-breakers/:id` | `CircuitBreakerComponent` | View and reset breaker |
+| `/circuit-breakers/:id` | `CircuitBreakerComponent` | View breaker; reset (not closed), open (closed), set next attempt time (open) |
 
 #### Migrations
 | Route | Component | Description |
@@ -117,15 +117,15 @@ All extend `BaseApiService` and call `${env.apiUrl}/...`. Located in `frontend/p
 | Service | Backend endpoints | Used by |
 |---------|-------------------|---------|
 | `AuthService` | `POST /auth/login`, `POST /auth/refresh` | admin-ui auth |
-| `UsersService` | CRUD `/users`, password, avatar | admin-ui users |
+| `UsersService` | CRUD `/users`, password, role, block / unblock, avatar | admin-ui users |
 | `TasksService` | CRUD `/tasks`, start/stop/status | admin-ui tasks |
 | `TaskLogsService` | `GET /task-logs`, `GET /task-logs/:id` | admin-ui tasks |
 | `LoginRecordsService` | `GET /login-records` | admin-ui users |
 | `AlertsService` | `GET /alerts`, dismiss actions | admin-ui dashboard |
 | `ContactRequestsService` | `GET /contact-request`, mark-as-read | admin-ui contact-requests |
-| `CircuitBreakersService` | `GET /circuit-breakers`, reset | admin-ui circuit-breakers |
+| `CircuitBreakersService` | `GET /circuit-breakers`, reset, open, set next attempt time | admin-ui circuit-breakers |
 | `DashboardService` | `GET /dashboard/*` | admin-ui dashboard |
-| `SystemConfigService` | `GET /system-config` | admin-ui system-settings |
+| `SystemConfigService` | `GET` / `PUT /system-config` | admin-ui system-settings |
 | `HealthService` | `GET /health` | admin-ui system-health |
 | `MigrationsService` | `GET /migrations`, `GET /migrations/plan`, `POST /migrations/migrate` | admin-ui migrations |
 | `EnvironmentService` | — (reads `window.__env`) | Both apps |

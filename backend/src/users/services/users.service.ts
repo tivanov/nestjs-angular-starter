@@ -174,6 +174,43 @@ export class UsersService extends BaseService<User> {
     );
   }
 
+  /** Loads a user or throws 404. Unlike `getById` it never returns null. */
+  async getOneOrThrow(id: string): Promise<User> {
+    const user = Types.ObjectId.isValid(id) ? await this.getByIdLean(id) : null;
+    if (!user) {
+      throw new AppNotFoundException(ErrorCode.USER_NOT_FOUND);
+    }
+
+    return user;
+  }
+
+  async updateRole(id: string, role: UserRoleEnum): Promise<User> {
+    await this.getOneOrThrow(id);
+    return await this.objectModel.findByIdAndUpdate(
+      id,
+      { $set: { role } },
+      { new: true, lean: true },
+    );
+  }
+
+  /**
+   * Blocks the user indefinitely (also rejects tokens they already hold,
+   * see `JwtStrategy`) or lifts the block.
+   */
+  async setBlocked(id: string, blocked: boolean): Promise<User> {
+    await this.getOneOrThrow(id);
+    return await this.objectModel.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          blockExpires: blocked ? Constants.EndOfTime : new Date(),
+          loginAttempts: 0,
+        },
+      },
+      { new: true, lean: true },
+    );
+  }
+
   async deleteUser(userId: string): Promise<User> {
     const existing = await this.expectEntityExists(
       userId,

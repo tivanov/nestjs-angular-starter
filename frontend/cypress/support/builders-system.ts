@@ -1,7 +1,9 @@
 import {
   MigrationDirectionEnum,
   MigrationStatusEnum,
+  CircuitBreakerOperation,
   type CircuitBreakerDto,
+  type SystemConfigDto,
   type HealthCheckResultDto,
   type MigrationDto,
   type MigrationPlanDto,
@@ -18,15 +20,11 @@ export function buildHealth(overrides: Partial<HealthCheckResultDto> = {}): Heal
   };
 }
 
-/**
- * A closed breaker. `CircuitBreakerOperation` has no members in the contracts yet, so the
- * result has no `operation` (the field is left out of the response).
- */
-export function buildCircuitBreaker(
-  overrides: Partial<Omit<CircuitBreakerDto, 'operation'>> = {},
-): Omit<CircuitBreakerDto, 'operation'> {
+/** A closed breaker. */
+export function buildCircuitBreaker(overrides: Partial<CircuitBreakerDto> = {}): CircuitBreakerDto {
   return {
     ...buildBaseEntity(),
+    operation: CircuitBreakerOperation.ExternalApi,
     resourceId: 'payments-api',
     state: 'closed',
     failureCount: 0,
@@ -39,6 +37,10 @@ export function buildCircuitBreaker(
     lastError: '',
     ...overrides,
   };
+}
+
+export function buildSystemConfig(overrides: Partial<SystemConfigDto> = {}): SystemConfigDto {
+  return { ...buildBaseEntity(), maintenanceMode: false, announcement: '', ...overrides };
 }
 
 export function buildMigration(overrides: Partial<MigrationDto> = {}): MigrationDto {

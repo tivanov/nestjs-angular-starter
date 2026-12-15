@@ -15,6 +15,8 @@ export class SystemConfigMappers extends BaseMapper {
 
     return {
       id: doc._id.toString(),
+      maintenanceMode: doc.maintenanceMode ?? false,
+      announcement: doc.announcement ?? '',
       createdAt: doc.createdAt?.toISOString(),
       updatedAt: doc.updatedAt?.toISOString(),
     };

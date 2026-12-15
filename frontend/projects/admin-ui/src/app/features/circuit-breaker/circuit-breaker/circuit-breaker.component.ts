@@ -51,6 +51,8 @@ export class CircuitBreakerComponent
   );
 
   override load(circuitBreakerId: string) {
+    // The template reads this signal, so toggling it also refreshes the view on reloads.
+    this.dataLoaded.set(false);
     this.circuitBreakers.getOne(circuitBreakerId).subscribe({
       next: (circuitBreaker) => {
         this.entity = circuitBreaker;
@@ -73,6 +75,7 @@ export class CircuitBreakerComponent
     this.circuitBreakers.reset(this.entity.id).subscribe({
       next: () => {
         this.snackBar.open('Item resetted', 'Close', { duration: 3000 });
+        this.load(this.entity.id);
       },
       error: this.onFetchError.bind(this),
     });
@@ -84,6 +87,7 @@ export class CircuitBreakerComponent
         this.snackBar.open('Circuit breaker opened', 'Close', {
           duration: 3000,
         });
+        this.load(this.entity.id);
       },
       error: this.onFetchError.bind(this),
     });
@@ -98,6 +102,7 @@ export class CircuitBreakerComponent
           this.snackBar.open('Next attempt time set', 'Close', {
             duration: 3000,
           });
+          this.load(this.entity.id);
         },
         error: this.onFetchError.bind(this),
       });

@@ -1,43 +1,52 @@
 @if (!this.dataLoaded()) {
   <app-spinner />
 }
-@if (this.entity?.state === 'open') {
+@if (this.entity) {
   <app-card titleText="Actions">
     <div class="flex flex-row w-full flex-wrap items-center">
-      <button
-        type="button"
-        matButton="filled"
-        color="primary"
-        (click)="this.resetCb()">
-        Reset
-      </button>
-      <button
-        class="ml-4"
-        type="button"
-        matButton="filled"
-        color="primary"
-        (click)="this.open()">
-        Open
-      </button>
-      <mat-form-field class="w-full lg:px-2 lg:w-1/6 ml-4">
-        <mat-label>Next Attempt Time</mat-label>
-        <input
-          matInput
-          type="datetime-local"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          data-lpignore="true"
-          spellcheck="false"
-          [(ngModel)]="this.nextAttemptTime" />
-      </mat-form-field>
-      <button
-        type="button"
-        matButton="filled"
-        color="primary"
-        (click)="this.setNextAttemptTime()">
-        Set
-      </button>
+      @if (this.entity.state !== 'closed') {
+        <button
+          type="button"
+          matButton="filled"
+          color="primary"
+          data-testid="circuit-breaker-reset"
+          (click)="this.resetCb()">
+          Reset
+        </button>
+      }
+      @if (this.entity.state === 'closed') {
+        <button
+          type="button"
+          matButton="filled"
+          color="primary"
+          data-testid="circuit-breaker-open"
+          (click)="this.open()">
+          Open
+        </button>
+      }
+      @if (this.entity.state === 'open') {
+        <mat-form-field class="w-full lg:px-2 lg:w-1/6 ml-4">
+          <mat-label>Next Attempt Time</mat-label>
+          <input
+            matInput
+            type="datetime-local"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            data-lpignore="true"
+            data-testid="circuit-breaker-next-attempt-time"
+            spellcheck="false"
+            [(ngModel)]="this.nextAttemptTime" />
+        </mat-form-field>
+        <button
+          type="button"
+          matButton="filled"
+          color="primary"
+          data-testid="circuit-breaker-set-next-attempt-time"
+          (click)="this.setNextAttemptTime()">
+          Set
+        </button>
+      }
     </div>
   </app-card>
 }

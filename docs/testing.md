@@ -192,7 +192,7 @@ npm run lint:e2e
 - **Browser:** `E2E_BROWSER` if set, else Chrome if Cypress finds it, else Chromium, else the run stops and names `E2E_BROWSER`. The runner prints the browser it picked. `--browser` passes through to Cypress.
 - **MongoDB** must be the replica set `rs0` on localhost ([mongodb-replica-set.md](./mongodb-replica-set.md)). `npm run init-db:cypress` (run by the runner) builds the API into `backend/dist-cypress/` (so `dist/` of a running dev server is untouched), drops `nest-angular-starter-cypress` (refusing any other database) and seeds it.
 - **Cypress API environment** (`backend/config/cypress.ts`): one worker, rate limit 10000 per 10 s, background tasks off, uploads in `backend/cypress-data/uploads`, migrations applied on startup.
-- **Seeded accounts** (`UsersDefinition` in `backend/src/maintenance/definitions/users.ts`): `admin`, `manager`, `regular`, each with its role as the password, and 25 fixed regular users (`ada.lovelace` and others, password `123456`). Specs treat seeded data as read-only: a test that changes something creates its own user or task with `support/api.ts`.
+- **Seeded accounts** (`UsersDefinition` in `backend/src/maintenance/definitions/users.ts`): `admin`, `manager`, `regular`, each with its role as the password, and 25 fixed regular users (`ada.lovelace` and others, password `123456`). Specs treat seeded data as read-only: a test that changes something creates its own user or task with `support/api.ts`. Two exceptions, because no API route creates the record: the four demo circuit breakers (`CircuitBreakersDefinition`, one per changing test) and the single system-config record.
 - **Accessibility:** every spec that opens a page calls `cy.checkSeriousA11y()` (axe, serious and critical).
 
 ## CI

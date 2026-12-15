@@ -14,6 +14,7 @@ import {
   Patch,
   UseInterceptors,
   UploadedFile,
+  Req,
   ParseFilePipe,
   MaxFileSizeValidator,
   FileTypeValidator,
@@ -25,6 +26,7 @@ import {
   GetUsersQuery,
   UpdateUserDataCommand,
   UpdateUserPasswordCommand,
+  UpdateUserRoleCommand,
   UserRoleEnum,
 } from '@app/contracts';
 import { Roles } from 'src/auth/decorators/roles.decorator.js';
@@ -35,6 +37,8 @@ import * as fs from 'fs/promises';
 import { IAppConfig } from '../../../config/model.js';
 import { ConfigService } from '@nestjs/config';
 import sharp from 'sharp';
+import { AppBadRequestException } from '../../shared/exceptions/app-bad-request-exception.js';
+import { User } from '../model/user.model.js';
 import { UserMappers } from '../mappers/user.mappers.js';
 
 @Controller('users')
@@ -81,6 +85,37 @@ export class UsersController {
     );
   }
 
+  @Patch(':id/role')
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles(UserRoleEnum.Admin)
+  public async updateRole(
+    @Param('id') userId: string,
+    @Body() command: UpdateUserRoleCommand,
+    @Req() req: { user: User },
+  ) {
+    this.expectNotSelf(req.user, userId);
+    return UserMappers.toDto(
+      await this.usersService.updateRole(userId, command.role),
+    );
+  }
+
+  @Post(':id/block')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles(UserRoleEnum.Admin)
+  public async block(@Param('id') userId: string, @Req() req: { user: User }) {
+    this.expectNotSelf(req.user, userId);
+    return UserMappers.toDto(await this.usersService.setBlocked(userId, true));
+  }
+
+  @Post(':id/unblock')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles(UserRoleEnum.Admin)
+  public async unblock(@Param('id') userId: string) {
+    return UserMappers.toDto(await this.usersService.setBlocked(userId, false));
+  }
+
   @Delete(':id')
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(UserRoleEnum.Admin)
@@ -101,7 +136,7 @@ export class UsersController {
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(UserRoleEnum.Admin)
   public async getOne(@Param('id') id: string) {
-    return UserMappers.toDto(await this.usersService.getById(id));
+    return UserMappers.toDto(await this.usersService.getOneOrThrow(id));
   }
 
   @Put(':id/avatar')
@@ -137,5 +172,12 @@ export class UsersController {
     await this.usersService.updateAvatar(id, frontendPath);
 
     return { avatar: frontendPath };
+  }
+
+  /** An admin must not lock themselves out or demote themselves. */
+  private expectNotSelf(current: User, targetId: string) {
+    if (current._id.toHexString() === targetId) {
+      throw new AppBadRequestException(ErrorCode.CANNOT_MODIFY_SELF);
+    }
   }
 }

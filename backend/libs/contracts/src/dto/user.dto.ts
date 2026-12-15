@@ -14,6 +14,9 @@ export interface UserDto extends BaseEntityDto {
   phone?: string;
   country?: string;
   lastLogin?: string;
+  /** True while `blockExpires` is in the future. */
+  isBlocked?: boolean;
+  blockExpires?: string;
   creator?: UserDto | string;
   settings?: UserSettingsDto;
 }

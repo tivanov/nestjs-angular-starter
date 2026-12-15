@@ -101,6 +101,24 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
     );
   }
 
+  /** Forces the breaker open for its configured reset timeout. */
+  async open(id: string): Promise<CircuitBreaker> {
+    const circuitBreaker = await this.expectEntityExists(id);
+    return await this.baseUpdate(id, {
+      state: CircuitBreakerState.Open,
+      lastFailureTime: new Date(),
+      nextAttemptTime: new Date(Date.now() + circuitBreaker.resetTimeoutMs),
+    });
+  }
+
+  async setNextAttemptTime(
+    id: string,
+    nextAttemptTime: Date,
+  ): Promise<CircuitBreaker> {
+    await this.expectEntityExists(id);
+    return await this.baseUpdate(id, { nextAttemptTime });
+  }
+
   private async getOrCreate(
     operation: CircuitBreakerOperation,
     resourceId: string,

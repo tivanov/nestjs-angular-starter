@@ -37,6 +37,8 @@ describe('UserMappers', () => {
         createdAt: inputUser.createdAt.toISOString(),
         updatedAt: inputUser.updatedAt.toISOString(),
         lastLogin: inputUser.lastLogin.toISOString(),
+        isBlocked: false,
+        blockExpires: undefined,
         firstName: inputUser.firstName,
         lastName: inputUser.lastName,
         userName: inputUser.userName,
@@ -53,6 +55,26 @@ describe('UserMappers', () => {
           language: 'en',
         },
       });
+    });
+
+    it('marks a user as blocked while blockExpires is in the future', () => {
+      const future = new Date(Date.now() + 60_000);
+      const past = new Date(Date.now() - 60_000);
+
+      const blocked = UserMappers.toDto({
+        ...inputUser,
+        blockExpires: future,
+      } as User);
+      const expired = UserMappers.toDto({
+        ...inputUser,
+        blockExpires: past,
+      } as User);
+
+      expect(blocked).toMatchObject({
+        isBlocked: true,
+        blockExpires: future.toISOString(),
+      });
+      expect(expired).toMatchObject({ isBlocked: false });
     });
 
     it('returns ObjectId as string when source is an ObjectId', () => {

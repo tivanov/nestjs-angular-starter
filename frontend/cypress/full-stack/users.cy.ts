@@ -1,4 +1,5 @@
 import { UserRoleEnum } from '@app/contracts';
+import { signInThroughForm } from '../support/login-form';
 import { createUser, findUser, login, request, uniqueName } from '../support/api';
 
 describe('Users (full-stack)', () => {
@@ -97,6 +98,65 @@ describe('Users (full-stack)', () => {
 
       cy.get('table tr.mat-mdc-row').should('have.length', 0);
       findUser(userName).should('equal', null);
+    });
+  });
+
+  it('answers 404 for a deleted user', () => {
+    createUser().then(({ user }) => {
+      request('GET', `/users/${user.id}`).its('status').should('eq', 200);
+      request('DELETE', `/users/${user.id}`).its('status').should('eq', 200);
+
+      request('GET', `/users/${user.id}`).its('status').should('eq', 404);
+    });
+  });
+
+  it('shows the error of a user that does not exist', () => {
+    cy.visit('/users/000000000000000000000000');
+
+    cy.get('simple-snack-bar').should('contain', 'USER_NOT_FOUND');
+  });
+
+  it('shows validation messages under the fields', () => {
+    cy.visit('/users/create');
+
+    cy.get('[data-testid="user-username"]').focus().type('abc').blur();
+    cy.get('[data-testid="user-password"]').focus().type('123').blur();
+
+    cy.contains('mat-error', 'Minimum 5 characters').should('be.visible');
+    cy.contains('mat-error', 'Minimum 6 characters').should('be.visible');
+    cy.get('[data-testid="user-save"]').should('be.disabled');
+  });
+
+  it('changes the role of a created user and reads it back', () => {
+    createUser().then(({ user, userName }) => {
+      cy.visit(`/users/${user.id}`);
+      cy.get('[data-testid="user-role-select"]').click();
+      cy.contains('mat-option', 'manager').click();
+
+      cy.get('simple-snack-bar').should('contain', 'Role updated');
+      findUser(userName).its('role').should('eq', UserRoleEnum.Manager);
+    });
+  });
+
+  it('blocks a created user, who then cannot sign in, and unblocks them again', () => {
+    createUser().then(({ user, userName, password }) => {
+      cy.visit(`/users/${user.id}`);
+      cy.get('[data-testid="user-toggle-block"]').click();
+      cy.get('[data-testid="user-block-status"]').should('contain', 'Blocked');
+
+      request('POST', '/auth/login', { body: { userName, password } }).then((response) => {
+        expect(response.status).to.eq(401);
+        expect(response.body).to.have.property('code', 'USER_IS_BLOCKED');
+      });
+      signInThroughForm(userName, password);
+      cy.location('pathname').should('eq', '/auth/login');
+
+      cy.loginAs(UserRoleEnum.Admin);
+      cy.visit(`/users/${user.id}`);
+      cy.get('[data-testid="user-block-status"]').should('contain', 'Blocked');
+      cy.get('[data-testid="user-toggle-block"]').click();
+      cy.get('[data-testid="user-block-status"]').should('contain', 'Active');
+      login({ userName, password }).its('user.userName').should('eq', userName);
     });
   });
 

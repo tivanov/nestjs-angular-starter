@@ -46,9 +46,9 @@ describe('Dashboard (UI)', () => {
 
     cy.visit('/dashboard');
 
-    // The chart itself is drawn by ApexCharts, which does not always draw in the test
-    // browser (see the plan's open questions), so only the cards and the calls are checked.
     cy.wait(['@byDevice', '@byCountry']);
+    // The donut's legend is drawn from the response, so the labels show the chart rendered.
+    cy.get('app-login-records-by-device-widget').should('contain', 'Devices').and('contain', 'Firefox').and('contain', 'Safari');
     cy.get('app-login-records-by-device-widget').should('contain', 'Devices');
     cy.get('app-login-records-by-country-widget').should('contain', 'Countries');
   });

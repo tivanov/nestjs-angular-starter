@@ -14,25 +14,33 @@ describe('Role access (full-stack)', () => {
     cy.location('pathname').should('eq', '/dashboard');
   });
 
-  it('refuses a manager deep link to an admin-only page', () => {
+  it('sends a manager who deep-links to an admin-only page to the dashboard', () => {
     cy.loginAs(UserRoleEnum.Manager);
-    // The manager can read the dashboard, so the refusal below is about the role.
-    cy.visit('/dashboard');
-    cy.get('[data-testid="dashboard-welcome"]').should('be.visible');
 
     cy.visit('/users/list');
 
+    cy.location('pathname').should('eq', '/dashboard');
+    cy.get('[data-testid="dashboard-welcome"]').should('be.visible');
     cy.get('app-users-list').should('not.exist');
-    cy.get('[data-testid="users-create"]').should('not.exist');
   });
 
-  it('refuses a regular user on the dashboard and on admin-only pages', () => {
+  it('signs a regular user out and sends them to the login page', () => {
     cy.loginAs(UserRoleEnum.Regular);
 
     cy.visit('/dashboard');
+
+    cy.location('pathname').should('eq', '/auth/login');
+    cy.get('[data-testid="login-submit"]').should('be.visible');
     cy.get('[data-testid="dashboard-welcome"]').should('not.exist');
+    cy.window().its('localStorage').invoke('getItem', 'app_sessionState').should('contain', '"isAuthenticated":false');
+  });
+
+  it('sends a regular user who deep-links to an admin-only page to the login page', () => {
+    cy.loginAs(UserRoleEnum.Regular);
 
     cy.visit('/tasks/list');
+
+    cy.location('pathname').should('eq', '/auth/login');
     cy.get('app-tasks-list').should('not.exist');
   });
 

@@ -48,7 +48,7 @@
 | Service | Path | Key method |
 |---------|------|------------|
 | `MutexService` | `backend/src/utils/services/mutex.service.ts` | `execWithMutex()` |
-| `CircuitBreakersService` | `backend/src/utils/services/circuit-breakers.service.ts` | `executeWithCircuitBreaker()`, `reset()` |
+| `CircuitBreakersService` | `backend/src/utils/services/circuit-breakers.service.ts` | `executeWithCircuitBreaker()`, `reset()`, `open()`, `setNextAttemptTime()` |
 | `DbTransactionsService` | `backend/src/utils/services/db-transactions.service.ts` | `exec(fn)` — needs replica set; see [mongodb-replica-set.md](./mongodb-replica-set.md) |
 
 ## Backend — Utility Services (`UtilsModule`)
@@ -82,6 +82,7 @@
 | `TaskImplementations` | `backend/src/tasks/implementations/task-implementations.ts` | Registry: `TaskTypeEnum` → runner |
 | `TasksDefinition` | `backend/src/tasks/definitions.ts` | Seed definitions for default tasks |
 | `UsersDefinition` | `backend/src/maintenance/definitions/users.ts` | Seed definitions for demo users (also read by Cypress specs) |
+| `CircuitBreakersDefinition` | `backend/src/maintenance/definitions/circuit-breakers.ts` | Seed definitions for demo circuit breakers (also read by Cypress specs) |
 
 **To add new background work:** add `TaskTypeEnum` value, create implementation, register in `TaskImplementations`, optionally seed in `definitions.ts`.
 
@@ -121,7 +122,8 @@ New migrations go in `backend/src/migrations/scripts/` via the generator. See [m
 | `AuthSignal` | `frontend/projects/common-ui/auth/auth.signal.ts` | Signal + localStorage session state |
 | `authInterceptor` | `frontend/projects/common-ui/auth/http-auth.interceptor.ts` | Bearer token, auto-refresh on 401 |
 | `isLoggedIn` guard | `frontend/projects/common-ui/auth/is-logged-in.guard.ts` | Redirect unauthenticated users |
-| `hasRole` guard | `frontend/projects/common-ui/auth/has-role.guard.ts` | Check `route.data.roles` |
+| `hasRole` guard | `frontend/projects/common-ui/auth/has-role.guard.ts` | Check `route.data.roles`; a denied manager is redirected to `/dashboard`, any other role is signed out to `/auth/login` (never a blank page) |
+| `HasErrorRootDirective` / `*hasError` | `frontend/projects/common-ui/directives/` | Validation messages inside `mat-form-field`; finds the control through `NgControl`, so `formControlName`, `[formControl]` and `ngModel` all work |
 
 ## Frontend — Pipes
 

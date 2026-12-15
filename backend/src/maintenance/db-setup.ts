@@ -8,15 +8,24 @@ import { UserRoleEnum } from '@app/contracts';
 import { TasksService } from 'src/tasks/services/tasks.service.js';
 import { TasksDefinition } from 'src/tasks/definitions.js';
 import { UsersDefinition } from './definitions/users.js';
+import {
+  CircuitBreakersDefinition,
+  CircuitBreakerSeedOperation,
+} from './definitions/circuit-breakers.js';
+import { CircuitBreakersService } from '../utils/services/circuit-breakers.service.js';
+import { CircuitBreakerState } from '../utils/model/circuit-breaker.model.js';
 
 class DbInitializer {
   private users: UsersService;
 
   private tasks: TasksService;
 
+  private circuitBreakers: CircuitBreakersService;
+
   constructor(context: INestApplication) {
     this.users = context.get(UsersService);
     this.tasks = context.get(TasksService);
+    this.circuitBreakers = context.get(CircuitBreakersService);
   }
 
   public async initUsers() {
@@ -43,6 +52,22 @@ class DbInitializer {
     }
   }
 
+  public async initCircuitBreakers() {
+    for (const def of CircuitBreakersDefinition) {
+      await this.circuitBreakers.baseCreate({
+        operation: CircuitBreakerSeedOperation,
+        resourceId: def.resourceId,
+        ...(def.open && {
+          state: CircuitBreakerState.Open,
+          failureCount: 5,
+          lastFailureTime: new Date(),
+          nextAttemptTime: new Date(Date.now() + 15 * 60 * 1000),
+          lastError: 'Demo failure',
+        }),
+      });
+    }
+  }
+
   public async initDb() {
     const env = process.env.NODE_ENV;
     // Demo accounts have known passwords, so servers never get them
@@ -50,6 +75,7 @@ class DbInitializer {
       await this.initAdmin();
     } else {
       await this.initUsers();
+      await this.initCircuitBreakers();
     }
 
     await this.initTasks();

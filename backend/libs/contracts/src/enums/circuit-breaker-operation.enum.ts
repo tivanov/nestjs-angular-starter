@@ -1,1 +1,3 @@
-export enum CircuitBreakerOperation {}
+export enum CircuitBreakerOperation {
+  ExternalApi = 'external-api',
+}

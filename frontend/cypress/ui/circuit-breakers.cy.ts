@@ -39,31 +39,79 @@ describe('Circuit breakers (UI)', () => {
     cy.get(rows).should('not.exist');
   });
 
-  it('resets an open breaker and confirms it', () => {
-    const breaker = buildCircuitBreaker({ resourceId: 'mail-api', state: 'open', failureCount: 5 });
-    cy.intercept('GET', exactly(`/circuit-breakers/${breaker.id}`), { body: breaker });
-    cy.intercept('POST', exactly(`/circuit-breakers/${breaker.id}/reset`), {
-      statusCode: 201,
-      body: {},
+  it('resets an open breaker and shows the reloaded state', () => {
+    const open = buildCircuitBreaker({ resourceId: 'mail-api', state: 'open', failureCount: 5 });
+    const closed = { ...open, state: 'closed', failureCount: 0 };
+    let reset = false;
+    cy.intercept('GET', exactly(`/circuit-breakers/${open.id}`), (req) => {
+      req.reply({ body: reset ? closed : open });
+    }).as('read');
+    cy.intercept('POST', exactly(`/circuit-breakers/${open.id}/reset`), (req) => {
+      reset = true;
+      req.reply({ statusCode: 201, body: {} });
     }).as('reset');
 
-    cy.visit(`/circuit-breakers/${breaker.id}`);
+    cy.visit(`/circuit-breakers/${open.id}`);
     cy.contains('app-text', 'State').should('contain', 'open');
-    cy.contains('button', 'Reset').click();
+    cy.get('[data-testid="circuit-breaker-reset"]').click();
 
     cy.wait('@reset');
     cy.get('simple-snack-bar').should('contain', 'Item resetted');
+    cy.contains('app-text', 'State').should('contain', 'closed');
+    cy.get('[data-testid="circuit-breaker-reset"]').should('not.exist');
     cy.checkSeriousA11y();
   });
 
-  it('offers no actions for a closed breaker', () => {
+  it('opens a closed breaker and shows the reloaded state', () => {
+    const closed = buildCircuitBreaker({ resourceId: 'maps-api', state: 'closed' });
+    const open = { ...closed, state: 'open' };
+    let opened = false;
+    cy.intercept('GET', exactly(`/circuit-breakers/${closed.id}`), (req) => {
+      req.reply({ body: opened ? open : closed });
+    });
+    cy.intercept('POST', exactly(`/circuit-breakers/${closed.id}/open`), (req) => {
+      opened = true;
+      req.reply({ statusCode: 201, body: open });
+    }).as('open');
+
+    cy.visit(`/circuit-breakers/${closed.id}`);
+    cy.get('[data-testid="circuit-breaker-open"]').click();
+
+    cy.wait('@open');
+    cy.get('simple-snack-bar').should('contain', 'Circuit breaker opened');
+    cy.contains('app-text', 'State').should('contain', 'open');
+    cy.get('[data-testid="circuit-breaker-reset"]').should('be.visible');
+  });
+
+  it('sends the chosen next attempt time of an open breaker', () => {
+    const open = buildCircuitBreaker({ state: 'open' });
+    cy.intercept('GET', exactly(`/circuit-breakers/${open.id}`), { body: open });
+    cy.intercept('POST', exactly(`/circuit-breakers/${open.id}/set-next-attempt-time`), {
+      statusCode: 201,
+      body: open,
+    }).as('schedule');
+
+    cy.visit(`/circuit-breakers/${open.id}`);
+    cy.get('[data-testid="circuit-breaker-next-attempt-time"]').focus().type('2030-05-06T07:08');
+    cy.get('[data-testid="circuit-breaker-set-next-attempt-time"]').click();
+
+    cy.wait('@schedule')
+      .its('request.body.nextAttemptTime')
+      .then((sent) => {
+        expect(new Date(sent as string).getTime()).to.eq(new Date('2030-05-06T07:08').getTime());
+      });
+    cy.get('simple-snack-bar').should('contain', 'Next attempt time set');
+  });
+
+  it('offers no reset for a closed breaker', () => {
     const breaker = buildCircuitBreaker({ resourceId: 'maps-api', state: 'closed' });
     cy.intercept('GET', exactly(`/circuit-breakers/${breaker.id}`), { body: breaker });
 
     cy.visit(`/circuit-breakers/${breaker.id}`);
 
     cy.contains('app-text', 'State').should('contain', 'closed');
-    cy.contains('button', 'Reset').should('not.exist');
+    cy.get('[data-testid="circuit-breaker-reset"]').should('not.exist');
+    cy.get('[data-testid="circuit-breaker-open"]').should('be.visible');
   });
 
   it('shows the error when a reset is refused', () => {
@@ -75,7 +123,7 @@ describe('Circuit breakers (UI)', () => {
     });
 
     cy.visit(`/circuit-breakers/${breaker.id}`);
-    cy.contains('button', 'Reset').click();
+    cy.get('[data-testid="circuit-breaker-reset"]').click();
 
     cy.get('simple-snack-bar').should('contain', 'Reset refused');
   });
