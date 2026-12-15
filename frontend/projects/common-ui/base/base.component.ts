@@ -47,6 +47,9 @@ export class BaseComponent implements OnDestroy {
 
   public readonly ngUnsubscribe = new Subject<void>();
 
+  /** True once the component has been destroyed; guards late async callbacks. */
+  protected isDestroyed = false;
+
   public readonly dataLoaded = signal(true);
 
   public componentsLoaded = false;
@@ -75,6 +78,7 @@ export class BaseComponent implements OnDestroy {
   }
 
   public ngOnDestroy(): void {
+    this.isDestroyed = true;
     this.ngUnsubscribe.next();
     this.ngUnsubscribe.complete();
     this.subscriptions?.forEach?.((s) => {

@@ -149,6 +149,13 @@ export abstract class BaseListComponent<T>
       this.paginator.pageSize = filter.limit;
     }
 
+    // The query is written after an async fetch. If the user has meanwhile
+    // clicked away (navigation in flight, or this page already destroyed),
+    // navigating here would cancel their navigation and bounce them back.
+    if (this.isDestroyed || this.router.currentNavigation()) {
+      return;
+    }
+
     void this.router.navigate([], {
       queryParams: filter,
       relativeTo: this.route,
