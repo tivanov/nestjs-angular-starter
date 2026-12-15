@@ -56,7 +56,7 @@ A production-ready starter template for building full-stack web applications wit
    npm run init-db:dev
    ```
 
-   This creates the database and seeds users for each role (Admin, Manager, Regular).
+   This creates the database and seeds the demo users of `UsersDefinition` (`backend/src/maintenance/definitions/users.ts`): one account per role (`admin`, `manager`, `regular`, each with its role name as the password) and 25 fixed regular users (password `123456`), plus the default tasks.
 
 4. **Start development servers:**
 
@@ -109,6 +109,7 @@ A production-ready starter template for building full-stack web applications wit
 - `npm run start:dev` - Development with watch mode
 - `npm run start:debug` - Development with debugger
 - `npm run init-db:dev` - Initialize and seed database
+- `npm run e2e` (in `frontend/`) - Browser tests with Cypress, on separate ports and a separate database ([docs/testing.md](docs/testing.md#browser-tests-cypress))
 - `npm run init-db:stage` / `npm run init-db:prod` - On the server: seed only an admin and the default tasks ([deployment](docs/deployment/backend-deployment.md#9-first-start-set-up-the-database))
 
 **Frontend:**

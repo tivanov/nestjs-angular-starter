@@ -18,6 +18,7 @@ const defaultAppConfig: IAppConfig = {
   port: 8200,
   enableTasks: false,
   uploadsDir: '/tmp/nest-angular-starter-test-uploads',
+  rateLimit: { ttl: 10000, limit: 20 },
 };
 
 const defaultDbConfig: IDbConfig = {

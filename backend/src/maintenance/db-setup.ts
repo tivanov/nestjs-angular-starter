@@ -4,9 +4,10 @@ import { UsersService } from '../users/services/users.service.js';
 import { MaintenanceModule } from './maintenance.module.js';
 import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { CreateUserCommand, UserRoleEnum } from '@app/contracts';
+import { UserRoleEnum } from '@app/contracts';
 import { TasksService } from 'src/tasks/services/tasks.service.js';
 import { TasksDefinition } from 'src/tasks/definitions.js';
+import { UsersDefinition } from './definitions/users.js';
 
 class DbInitializer {
   private users: UsersService;
@@ -19,48 +20,10 @@ class DbInitializer {
   }
 
   public async initUsers() {
-    const { faker } = await import('@faker-js/faker');
-    const roles = Object.values(UserRoleEnum);
-
-    for (const role of roles) {
-      const userName = role;
-      const password = role;
-
-      const cmd: CreateUserCommand = {
-        firstName: faker.person.firstName(),
-        lastName: faker.person.lastName(),
-        email: faker.internet.email(),
-        phone: faker.phone.number(),
-        address: faker.location.streetAddress(),
-        avatar: faker.image.avatar(),
-        userName,
-        password,
-        role,
-      };
-
-      await this.users.create(cmd);
-      console.log(`Created user ${userName} with pass: ${password}`);
-    }
-
-    for (let i = 0; i < 50; i++) {
-      const firstName = faker.person.firstName();
-      const lastName = faker.person.lastName();
-      const userName = `${firstName.toLocaleLowerCase()}.${lastName.toLocaleLowerCase()}`;
-      const password = '123456';
-      const cmd: CreateUserCommand = {
-        firstName,
-        lastName,
-        userName,
-        password,
-        avatar: faker.image.avatar(),
-        role: UserRoleEnum.Regular,
-        email: faker.internet.email(),
-        phone: faker.phone.number(),
-        address: faker.location.streetAddress(),
-      };
-
-      await this.users.create(cmd);
-      console.log(`Created user ${userName} with pass: ${password}`);
+    for (const def of UsersDefinition) {
+      // create() consumes the command, so hand it a copy.
+      await this.users.create({ ...def });
+      console.log(`Created user ${def.userName} with pass: ${def.password}`);
     }
   }
 

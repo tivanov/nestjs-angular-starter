@@ -28,7 +28,7 @@
   </mat-form-field>
   <mat-form-field class="w-full lg:w-1/6 lg:pl-2">
     <mat-label>Search</mat-label>
-    <input matInput formControlName="search" />
+    <input matInput formControlName="search" data-testid="tasks-search" />
   </mat-form-field>
   <mat-checkbox formControlName="activeOnly">Active</mat-checkbox>
   <mat-checkbox formControlName="onlyOneTime">One Time</mat-checkbox>
@@ -46,6 +46,7 @@
     matButton="filled"
     color="primary"
     class="ml-2"
+    data-testid="tasks-refresh"
     (click)="load({ pageIndex: 0 })">
     <mat-icon>refresh</mat-icon>
     Refresh
@@ -62,6 +63,8 @@
     <td *matCellDef="let element" mat-cell>
       <mat-slide-toggle
         disableRipple="true"
+        data-testid="task-active-toggle"
+        [aria-label]="'Active: ' + element.name"
         [checked]="element.active"
         (change)="this.toggleTask($event, element)" />
     </td>
@@ -152,10 +155,20 @@
     <th *matHeaderCellDef mat-header-cell>Actions</th>
     <td *matCellDef="let row" mat-cell class="text-end">
       <div class="flex justify-end">
-        <button type="button" matIconButton [routerLink]="['/tasks', row.id]">
+        <button
+          type="button"
+          matIconButton
+          aria-label="View task"
+          data-testid="task-view"
+          [routerLink]="['/tasks', row.id]">
           <mat-icon>visibility</mat-icon>
         </button>
-        <button type="button" matIconButton (click)="onDelete(row)">
+        <button
+          type="button"
+          matIconButton
+          aria-label="Delete task"
+          data-testid="task-delete"
+          (click)="onDelete(row)">
           <mat-icon>delete</mat-icon>
         </button>
       </div>

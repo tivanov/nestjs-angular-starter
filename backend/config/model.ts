@@ -10,6 +10,15 @@ export interface IAppConfig {
   enableSwagger?: boolean;
   enableTasks?: boolean;
   uploadsDir: string;
+  /** Worker processes the cluster primary forks. Leave unset for one per CPU. */
+  workers?: number;
+  /** Requests allowed per `ttl` milliseconds from one address. */
+  rateLimit: IRateLimitConfig;
+}
+
+export interface IRateLimitConfig {
+  ttl: number;
+  limit: number;
 }
 
 export interface IEnvironmentConfig {

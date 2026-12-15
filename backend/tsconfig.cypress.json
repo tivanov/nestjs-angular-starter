@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "outDir": "./dist-cypress",
+    "incremental": false
+  },
+  "exclude": [
+    "node_modules",
+    "test",
+    "dist",
+    "dist-cypress",
+    "cypress-data",
+    "**/*spec.ts",
+    "vitest.config.ts",
+    "vitest.config.e2e.ts",
+    "vitest.shared.ts"
+  ]
+}

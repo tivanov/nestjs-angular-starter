@@ -97,6 +97,10 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 
 Menu items registered in `layout/side-menu/side-menu.service.ts`. Icons must be registered in `AppComponent` FaIconLibrary.
 
+## Browser Tests
+
+Cypress suites in `frontend/cypress/` (`ui`, `full-stack`, `user`) cover every admin-ui area and the user-ui home page. Both apps have a `cypress` build and serve configuration in `angular.json` (`environments/cypress/env.js`, `prebundle` off, no live reload). Run with `npm run e2e` in `frontend/`; details in [testing.md](./testing.md#browser-tests-cypress). Templates carry `data-testid` attributes for these tests; keep them when editing.
+
 ## user-ui Features
 
 | Route | Component | Description | Status |
@@ -171,4 +175,4 @@ See `.cursor/rules/frontend/admin-ui-entity-features.mdc` for detailed patterns.
 
 ## Last updated
 
-2026-12-10
+2026-12-15

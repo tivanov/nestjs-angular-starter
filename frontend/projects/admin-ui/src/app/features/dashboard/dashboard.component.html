@@ -2,7 +2,7 @@
   class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 content-center gap-4">
   <mat-card class="p-4 col-span-1 md:col-span-2 lg:col-span-4">
     <div class="flex items-center">
-      <h2 class="invisible md:visible text-xl">
+      <h2 class="invisible md:visible text-xl" data-testid="dashboard-welcome">
         Welcome, {{ AuthSignal().user.displayName }}
       </h2>
     </div>

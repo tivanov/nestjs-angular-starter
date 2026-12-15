@@ -37,13 +37,13 @@ import { MigrationsModule } from './migrations/migrations.module.js';
       },
       inject: [ConfigService],
     }),
-    ThrottlerModule.forRoot([
-      {
-        name: 'medium', // 20 calls in 10 seconds
-        ttl: 10000,
-        limit: 20,
+    ThrottlerModule.forRootAsync({
+      useFactory: (configService: ConfigService) => {
+        const { rateLimit } = configService.get<IAppConfig>('app');
+        return [{ name: 'medium', ttl: rateLimit.ttl, limit: rateLimit.limit }];
       },
-    ]),
+      inject: [ConfigService],
+    }),
     ServeStaticModule.forRootAsync({
       useFactory: (configService: ConfigService) => {
         const appConfig = configService.get<IAppConfig>('app');

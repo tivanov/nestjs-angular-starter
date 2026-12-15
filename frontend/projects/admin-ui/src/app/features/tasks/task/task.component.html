@@ -4,6 +4,7 @@
       <mat-label>Type</mat-label>
       <mat-select
         formControlName="type"
+        data-testid="task-type"
         (valueChange)="this.onTypeChange($event)">
         @for (type of this.types; track type) {
         <mat-option [value]="type">
@@ -15,10 +16,13 @@
 
     <mat-form-field class="w-full sm:px-2 sm:w-1/2">
       <mat-label>Name</mat-label>
-      <input matInput formControlName="name" />
+      <input matInput formControlName="name" data-testid="task-name" />
     </mat-form-field>
 
-    <mat-checkbox class="w-full sm:px-2 sm:w-1/2" formControlName="active">
+    <mat-checkbox
+      class="w-full sm:px-2 sm:w-1/2"
+      data-testid="task-active"
+      formControlName="active">
       Active
     </mat-checkbox>
     <mat-checkbox
@@ -39,7 +43,7 @@
 
     <mat-form-field class="w-full sm:px-2 sm:w-1/2">
       <mat-label>Cron String</mat-label>
-      <input matInput formControlName="cronString" />
+      <input matInput formControlName="cronString" data-testid="task-cron" />
       <mat-hint>Required for recurring tasks</mat-hint>
     </mat-form-field>
 
@@ -91,6 +95,7 @@
         color="primary"
         class="ml-2 font-bold rounded"
         type="submit"
+        data-testid="task-save"
         [disabled]="!form.valid || !dataLoaded()">
         {{ entity ? 'Save' : 'Create' }}
       </button>

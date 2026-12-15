@@ -15,6 +15,7 @@ Use `backend/config/*.ts` for values that are stable at runtime and only change 
   - `backend/config/stage.ts`
   - `backend/config/production.ts`
   - `backend/config/test.ts` (Vitest / e2e)
+  - `backend/config/cypress.ts` (browser tests; see `docs/plans/cypress-e2e-setup-plan.md`)
 - Each file exports one typed `config` object (`IConfig`) with the same shape.
 
 ## How loading works
@@ -23,6 +24,7 @@ Use `backend/config/*.ts` for values that are stable at runtime and only change 
   - `production` -> `production.ts`
   - `stage` -> `stage.ts`
   - `test` -> `test.ts`
+  - `cypress` -> `cypress.ts`
   - default -> `development.ts`
 - It registers each top-level section (`app`, `db`, `auth`, etc.) via `registerAs(...)` so values are available through NestJS `ConfigService`.
 
@@ -39,8 +41,9 @@ Use `backend/config/*.ts` for values that are stable at runtime and only change 
 
 ## Implementation guidance
 
-- Add new settings to all env files (`development`, `stage`, `production`, `test`) and keep keys aligned.
+- Add new settings to all env files (`development`, `stage`, `production`, `test`, `cypress`) and keep keys aligned.
 - Extend `IConfig` before consuming new keys.
+- Code that runs before Nest starts (for example `run-cluster.ts`) imports `selectedConfig` from `backend/config/index.ts` instead of reading `NODE_ENV`.
 - Access values through `ConfigService` / registered namespaces, not direct imports of env files.
 - Do **not** read `process.env` in application code — add keys to `IConfig` and the env config files instead.
 - Runtime settings that change without redeploy belong in MongoDB (`SystemModule`), not here. See `.cursor/rules/backend/runtime-settings.mdc`.

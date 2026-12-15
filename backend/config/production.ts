@@ -12,6 +12,7 @@ const config: IConfig = {
     trustProxyHops: 1,
     enableTasks: true,
     uploadsDir: join(process.cwd(), '/uploads'),
+    rateLimit: { ttl: 10000, limit: 20 },
   },
   db: {
     mongoUri:

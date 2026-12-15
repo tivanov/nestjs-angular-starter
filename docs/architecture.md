@@ -57,8 +57,8 @@ flowchart LR
 
 - URI versioning: all routes prefixed `/v1/`
 - Global `ValidationPipe` (whitelist unknown properties, `transform: true` for query coercion)
-- Global `ThrottlerGuard` (20 requests / 10 seconds)
-- Node cluster mode in production; worker `0` runs scheduled tasks
+- Global `ThrottlerGuard`; the limit is `app.rateLimit` (20 requests / 10 seconds, much higher in the `cypress` environment)
+- Node cluster mode: `app.workers` workers (unset = one per CPU; 2 in development, 1 in `cypress`); worker `0` runs scheduled tasks
 - Database migrations run in the cluster primary before workers are forked; a failure stops startup (see [migrations.md](./migrations.md))
 - Static file serving for uploads at `/v1/uploads`
 
@@ -133,7 +133,7 @@ Component → common-ui/*Service (extends BaseApiService)
 
 ### Environment
 
-Both apps read runtime config from `window.__env` (injected via `env.js` at build time). Key field: `apiUrl` pointing to backend `/v1` prefix.
+Both apps read runtime config from `window.__env` (injected via `env.js` at build time). Key field: `apiUrl` pointing to backend `/v1` prefix. Environments: `dev`, `stage`, `production` and `cypress` (browser tests: admin-ui on 5111, user-ui on 5211, API on 8211 with `NODE_ENV=cypress`, database `nest-angular-starter-cypress`; see [testing.md](./testing.md#browser-tests-cypress)).
 
 ### Admin UI Theming
 
@@ -193,4 +193,4 @@ These Cursor rules cover *how* to implement; the docs in this folder cover *what
 
 ## Last updated
 
-2026-12-10
+2026-12-15

@@ -35,6 +35,10 @@ export class MigrationsService extends BaseService<Migration> {
 
   /** Makes the collection mirror the migrations that exist in code. */
   async syncRegistry(registry: RegisteredMigration[]): Promise<void> {
+    // On a new database the collection and its unique index are still being built.
+    // A transaction that touches the collection meanwhile fails on a lock timeout.
+    await this.objectModel.init();
+
     const names = registry.map((entry) => entry.name);
 
     await this.objectModel.bulkWrite([

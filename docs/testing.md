@@ -1,8 +1,8 @@
 # Testing
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-15
 
-Backend-first testing guide for this monorepo. Frontend testing is planned for a later phase.
+Testing guide for this monorepo: backend unit and e2e tests (Vitest), and browser tests for both Angular apps (Cypress, see [Browser tests](#browser-tests-cypress)). Karma/Jasmine unit tests of the frontend are not used.
 
 ## Test pyramid
 
@@ -167,6 +167,37 @@ Vitest collects coverage from `src/**/*.ts` (excluding `main.ts`, `*.module.ts`,
 
 Enable `coverageThreshold` at ~30% lines once the suite has ~10 unit spec files, then ramp toward 60–70% on services and mappers over time.
 
+## Browser tests (Cypress)
+
+Browser tests for `admin-ui` and `user-ui` live in `frontend/cypress/`. Conventions for writing them: `.cursor/rules/frontend/cypress-tests.mdc`. Design and decisions: [plans/cypress-e2e-setup-plan.md](./plans/cypress-e2e-setup-plan.md).
+
+| | UI tests | Full-stack tests | User tests |
+|---|---|---|---|
+| Folder | `cypress/ui/` | `cypress/full-stack/` | `cypress/user/` |
+| Command (from `frontend/`) | `npm run e2e:ui` | `npm run e2e:full-stack` | `npm run e2e:user` |
+| App | admin-ui, port 5111 | admin-ui, port 5111 | user-ui, port 5211 |
+| API | Every call faked; an unfaked call fails the test | Real API on port 8211 | Every call faked |
+| Database | None | `nest-angular-starter-cypress`, dropped and reseeded before the run | None |
+
+```bash
+cd frontend
+npm run e2e              # typecheck, then all three suites
+npm run e2e:full-stack -- --spec cypress/full-stack/users.cy.ts   # one spec
+npm run typecheck:e2e    # Cypress does not type-check what it runs
+npm run lint:e2e
+```
+
+`scripts/e2e.cjs` starts what the chosen suites need (dev servers use the `cypress` Angular configuration and `NODE_ENV=cypress` for the API), runs Cypress, stops everything it started (also on Ctrl-C) and exits with the first failing code. It refuses to start when port 5111, 5211 or 8211 is in use. Server output goes to `frontend/cypress/logs/` (git-ignored). Everything runs beside the dev servers (8200, 5100, 5200).
+
+- **Browser:** `E2E_BROWSER` if set, else Chrome if Cypress finds it, else Chromium, else the run stops and names `E2E_BROWSER`. The runner prints the browser it picked. `--browser` passes through to Cypress.
+- **MongoDB** must be the replica set `rs0` on localhost ([mongodb-replica-set.md](./mongodb-replica-set.md)). `npm run init-db:cypress` (run by the runner) builds the API into `backend/dist-cypress/` (so `dist/` of a running dev server is untouched), drops `nest-angular-starter-cypress` (refusing any other database) and seeds it.
+- **Cypress API environment** (`backend/config/cypress.ts`): one worker, rate limit 10000 per 10 s, background tasks off, uploads in `backend/cypress-data/uploads`, migrations applied on startup.
+- **Seeded accounts** (`UsersDefinition` in `backend/src/maintenance/definitions/users.ts`): `admin`, `manager`, `regular`, each with its role as the password, and 25 fixed regular users (`ada.lovelace` and others, password `123456`). Specs treat seeded data as read-only: a test that changes something creates its own user or task with `support/api.ts`.
+- **Accessibility:** every spec that opens a page calls `cy.checkSeriousA11y()` (axe, serious and critical).
+
 ## CI
+
+Browser tests are not part of CI yet. A job would need: MongoDB 9.0 as replica set `rs0` (as for the Vitest e2e job), a Chrome or Chromium install, `npm run install-all`, then `cd frontend && npm run e2e`; upload `frontend/cypress/screenshots/` and `frontend/cypress/logs/` on failure.
+
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs backend unit tests, then e2e tests, on every push/PR to `main`/`master`. CI uses Node 24 and starts MongoDB 9.0 as replica set `rs0`.

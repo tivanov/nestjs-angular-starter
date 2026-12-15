@@ -8,7 +8,11 @@ const NAME = '20260101000000-first';
 
 describe('MigrationsService', () => {
   let service: MigrationsService;
-  const mockModel = { bulkWrite: vi.fn(), updateOne: vi.fn() };
+  const mockModel = {
+    init: vi.fn().mockResolvedValue(undefined),
+    bulkWrite: vi.fn(),
+    updateOne: vi.fn(),
+  };
   const inputInfo = { source: MigrationRunSourceEnum.Cli, durationMs: 5 };
 
   beforeEach(async () => {
@@ -37,6 +41,14 @@ describe('MigrationsService', () => {
       ]);
       return mockModel.bulkWrite.mock.calls[0][0];
     };
+
+    it('waits for the collection to be ready before writing to it', async () => {
+      await syncOps();
+
+      expect(mockModel.init.mock.invocationCallOrder[0]).toBeLessThan(
+        mockModel.bulkWrite.mock.invocationCallOrder[0],
+      );
+    });
 
     it('upserts every registry entry, inserting it as pending', async () => {
       const actual = await syncOps();

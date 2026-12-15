@@ -81,6 +81,7 @@
 | `TaskLogsService` | `backend/src/tasks/services/task-logs.service.ts` | Execution log persistence |
 | `TaskImplementations` | `backend/src/tasks/implementations/task-implementations.ts` | Registry: `TaskTypeEnum` → runner |
 | `TasksDefinition` | `backend/src/tasks/definitions.ts` | Seed definitions for default tasks |
+| `UsersDefinition` | `backend/src/maintenance/definitions/users.ts` | Seed definitions for demo users (also read by Cypress specs) |
 
 **To add new background work:** add `TaskTypeEnum` value, create implementation, register in `TaskImplementations`, optionally seed in `definitions.ts`.
 
@@ -177,6 +178,29 @@ Startup functions in `backend/src/bootstrap/` are orchestrated through `main.ts`
 Extend these functions for bootstrap concerns; they are not injectable utilities.
 See [features-backend.md](./features-backend.md#startup).
 
+## Backend — Configuration for code outside Nest
+
+| Piece | Path | Role |
+|-------|------|------|
+| `selectedConfig` | `backend/config/index.ts` | The `IConfig` chosen by `NODE_ENV`, for code that runs before Nest (e.g. `run-cluster.ts`) and scripts. Do not read `NODE_ENV` yourself |
+| `resetCypressDatabase` | `backend/src/maintenance/cypress-reset.rules.ts` | Drops the Cypress database; refuses unless env, host and database name all match |
+
+## Frontend — Cypress support (`frontend/cypress/support/`)
+
+Rules: `.cursor/rules/frontend/cypress-tests.mdc`. Plan: [plans/cypress-e2e-setup-plan.md](./plans/cypress-e2e-setup-plan.md).
+
+| File | Purpose |
+|------|---------|
+| `ui.ts`, `full-stack.ts`, `user.ts` | Support file per suite (`cypress/ui`, `cypress/full-stack`, `cypress/user`) |
+| `commands.ts` | `cy.checkSeriousA11y()`, type declarations of `cy.loginAs` / `cy.loginWith`, the `Role` type |
+| `session.ts` | `storeSession`: writes the session where `AuthSignal` reads it |
+| `unfaked-calls.ts` | UI and user suites: any API call without a fake fails the test |
+| `routes.ts` | `apiUrl`, `exactly(path)` route matcher |
+| `ui-shell.ts` | Fakes for what a page reads (`fakeDashboard`) |
+| `builders-common.ts`, `builders-users.ts`, `builders-dashboard.ts`, `builders-tasks.ts`, `builders-notifications.ts`, `builders-system.ts` | Complete DTOs typed with `@app/contracts`, with overrides |
+| `api.ts` | Full-stack setup client: `login`, `request`, `createUser`, `createTask`, `findUser`, `getTask`, `getMigrations` (unique names) |
+| `login-form.ts` | `signInThroughForm` for tests whose point is the sign-in |
+
 ## Last updated
 
-2026-12-10
+2026-12-15

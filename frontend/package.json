@@ -14,7 +14,15 @@
     "build-stage:user": "ng build user-ui --configuration stage",
     "build-stage": "npm run build-stage:admin && npm run build-stage:user",
     "test": "ng test",
-    "lint": "eslint \"projects/**/*.{ts,html}\" --fix"
+    "lint": "eslint \"projects/**/*.{ts,html}\" --fix",
+    "e2e": "npm run typecheck:e2e && node scripts/e2e.cjs",
+    "e2e:ui": "node scripts/e2e.cjs --suite=ui",
+    "e2e:full-stack": "node scripts/e2e.cjs --suite=full-stack",
+    "e2e:user": "node scripts/e2e.cjs --suite=user",
+    "typecheck:e2e": "tsc -p cypress/tsconfig.json",
+    "lint:e2e": "eslint \"cypress/**/*.ts\" \"cypress*.config.ts\"",
+    "start:admin:cypress": "ng serve admin-ui --port 5111 --configuration cypress --no-live-reload --no-hmr",
+    "start:user:cypress": "ng serve user-ui --port 5211 --configuration cypress --no-live-reload --no-hmr"
   },
   "private": true,
   "dependencies": {
@@ -50,12 +58,14 @@
     "@angular/build": "^21.0.4",
     "@angular/cli": "^21.0.4",
     "@angular/compiler-cli": "^21.0.6",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/jasmine": "~5.1.13",
-    "@eslint/js": "^10.0.1",
     "angular-eslint": "^21.4.0",
+    "axe-core": "^4.14.1",
+    "cypress": "^16.5.1",
+    "cypress-axe": "^1.7.0",
     "eslint": "^10.14.0",
-    "typescript-eslint": "^8.72.2",
     "jasmine-core": "~5.13.0",
     "karma": "~6.4.4",
     "karma-chrome-launcher": "~3.2.0",
@@ -65,6 +75,12 @@
     "ng-packagr": "^21.0.1",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.18",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.72.2"
+  },
+  "overrides": {
+    "cypress-axe": {
+      "cypress": "$cypress"
+    }
   }
 }

@@ -12,9 +12,15 @@
         <mat-icon aria-label="Side nav toggle icon">menu</mat-icon>
       </button>
       <span>{{ this.title() }}</span>
-      <div class="flex items-center ml-auto text-white">
+      <div
+        class="flex items-center ml-auto text-[var(--mat-sys-on-primary)]">
         <span class="mr-2">{{ AuthSignal().user?.displayName }}</span>
-        <button matIconButton title="Logout" (click)="logout()">
+        <button
+          matIconButton
+          title="Logout"
+          aria-label="Logout"
+          data-testid="logout"
+          (click)="logout()">
           <mat-icon>logout</mat-icon>
         </button>
       </div>

@@ -42,7 +42,11 @@
   <app-spinner />
 }
 
-<div class="w-full overflow-x-auto">
+<div
+  class="w-full overflow-x-auto"
+  role="region"
+  aria-label="Migrations"
+  tabindex="0">
   <table mat-table class="w-full" [dataSource]="migrations()">
     <ng-container matColumnDef="status">
       <th *matHeaderCellDef mat-header-cell>Status</th>

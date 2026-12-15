@@ -1,17 +1,14 @@
 import { Logger } from '@nestjs/common';
 import cluster from 'cluster';
 import os from 'os';
+import { selectedConfig } from '../../config/index.js';
 
 // Preserve environment-based sizing and worker numbers across restarts.
 export function runCluster(
   startWorker: () => Promise<void>,
   beforeFork?: () => Promise<void>,
 ) {
-  let numCPUs = os.cpus().length;
-
-  if (process.env.NODE_ENV === 'development') {
-    numCPUs = 2;
-  }
+  const workerCount = selectedConfig.app.workers ?? os.cpus().length;
 
   if (!cluster.isPrimary) {
     Logger.log(`Cluster server started on ${process.pid}`);
@@ -42,7 +39,7 @@ export function runCluster(
       workerNumbers.set(worker.id, workerNumber);
     };
 
-    for (let i = 0; i < numCPUs; i++) {
+    for (let i = 0; i < workerCount; i++) {
       forkWorker(i);
     }
 

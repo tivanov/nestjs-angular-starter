@@ -1,6 +1,6 @@
 # Database Migrations
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-15
 
 Ordered schema and data changes for MongoDB, in the style of Entity Framework migrations. Each
 migration is a class with `up` and an optional `down`. The `migrations` collection records which
@@ -77,7 +77,7 @@ rejected (`MIGRATION_IRREVERSIBLE`) before anything runs.
 
 | How | What it does |
 |-----|--------------|
-| App start | With `migrations.runOnStartup`, the cluster primary applies everything pending before starting workers. A failure exits with code `1`. |
+| App start | With `migrations.runOnStartup`, the cluster primary applies everything pending before starting workers. A failure exits with code `1`. Before the first write the registry sync waits for the `migrations` collection and its unique index to exist (`Model.init()`); without that, a brand-new database could fail the first transactional migration on a lock timeout. |
 | Admin UI | **System → Migrations**: apply pending, or migrate forward or back to any row. Shows the steps before running them. |
 | CLI | See below. |
 
@@ -136,4 +136,4 @@ waits for the lock; the admin UI and CLI return `MUTEX_LOCKED`.
 ## Not included
 
 Run history beyond the last run of each migration, checksums or drift detection, and background
-execution. Seeding stays in `backend/src/maintenance/db-setup.ts`.
+execution. Seeding stays in `backend/src/maintenance/db-setup.ts`: development, test and Cypress databases get the demo users of `definitions/users.ts` (`UsersDefinition`: one account per role with password = role name, plus 25 fixed regular users) and the default tasks; stage and production get one administrator with a random password.

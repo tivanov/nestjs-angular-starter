@@ -10,12 +10,18 @@
     [formGroup]="form">
     <div class="font-bold text-xl w-full text-center">Your Project Name</div>
     <div class="text-base w-full text-center">Control Center</div>
-    <div class="text-red-500 w-full text-center py-4">
+    <div
+      class="text-red-500 w-full text-center py-4"
+      data-testid="login-error">
       {{ errorMessage() }}
     </div>
     <mat-form-field class="mt-4">
       <mat-label>Username</mat-label>
-      <input matInput formControlName="userName" class="w-full" />
+      <input
+        matInput
+        formControlName="userName"
+        data-testid="login-username"
+        class="w-full" />
     </mat-form-field>
 
     <mat-form-field class="mb-4">
@@ -24,12 +30,14 @@
         matInput
         type="password"
         formControlName="password"
+        data-testid="login-password"
         class="w-full" />
     </mat-form-field>
 
     <button
       matButton="filled"
       color="primary"
+      data-testid="login-submit"
       [disabled]="!form.valid"
       (click)="onSubmit()"
       >

@@ -9,6 +9,7 @@ const config: IConfig = {
     port: 8200,
     enableTasks: true,
     uploadsDir: join(process.cwd(), '/uploads'),
+    rateLimit: { ttl: 10000, limit: 20 },
   },
   db: {
     mongoUri:

@@ -45,6 +45,11 @@ module.exports = defineConfig([
     },
   },
   {
+    // The global `Cypress` namespace can only be extended with a namespace declaration.
+    files: ['cypress/**/*.ts'],
+    rules: { '@typescript-eslint/no-namespace': 'off' },
+  },
+  {
     files: ['**/*.html'],
     extends: [
       angular.configs.templateRecommended,

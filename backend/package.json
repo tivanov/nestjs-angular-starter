@@ -23,6 +23,9 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "init-db:dev": "cross-env NODE_ENV=development nest start --entryFile maintenance/db-setup",
     "init-db:test": "cross-env NODE_ENV=test nest start --entryFile maintenance/db-setup",
+    "build:cypress": "nest build --path tsconfig.cypress.json",
+    "init-db:cypress": "npm run build:cypress && cross-env NODE_ENV=cypress node dist-cypress/src/maintenance/cypress-reset.js && cross-env NODE_ENV=cypress node dist-cypress/src/maintenance/db-setup.js",
+    "start:cypress": "cross-env NODE_ENV=cypress node dist-cypress/src/main.js",
     "init-db:stage": "NODE_ENV=stage node src/maintenance/db-setup.js",
     "init-db:prod": "NODE_ENV=production node src/maintenance/db-setup.js",
     "migrations:status": "cross-env NODE_ENV=development nest start --entryFile migrations/cli -- status",
@@ -68,7 +71,6 @@
     "sharp": "^0.35.5"
   },
   "devDependencies": {
-    "@faker-js/faker": "10.6.0",
     "@nestjs/cli": "^12.0.12",
     "@nestjs/schematics": "^12.0.13",
     "@nestjs/testing": "^12.4.2",

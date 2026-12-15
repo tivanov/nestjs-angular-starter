@@ -5,13 +5,16 @@
       class="pt-4 grid grid-cols-2 grow justify-items-stretch items-stretch gap-4">
       <app-number-tile
         [value]="tiles.totalUsers"
-      text="Total Users"></app-number-tile>
+      text="Total Users"
+        data-testid="tile-total-users"></app-number-tile>
       <app-number-tile
         [value]="tiles.newUsersToday"
-      text="New Users Today"></app-number-tile>
+      text="New Users Today"
+        data-testid="tile-new-users-today"></app-number-tile>
       <app-number-tile
         [value]="tiles.totalInactive"
-      text="Inactive Users"></app-number-tile>
+      text="Inactive Users"
+        data-testid="tile-inactive-users"></app-number-tile>
     </div>
   }
 </mat-card>

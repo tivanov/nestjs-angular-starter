@@ -4,20 +4,20 @@
 
     <mat-form-field class="w-full md:px-2 md:w-1/2 lg:w-1/3">
       <mat-label>UserName</mat-label>
-      <input matInput formControlName="userName" />
+      <input matInput formControlName="userName" data-testid="user-username" />
       <mat-error *hasError="'required'">Enter a username</mat-error>
       <mat-error *hasError="'minlength'">Minimum 6 characters</mat-error>
     </mat-form-field>
 
     <mat-form-field class="w-full md:px-2 md:w-1/2 lg:w-1/3">
       <mat-label>Password</mat-label>
-      <input matInput formControlName="password" />
+      <input matInput formControlName="password" data-testid="user-password" />
       <mat-error *hasError="'minlength'">Minimum 6 characters</mat-error>
     </mat-form-field>
 
     <mat-form-field class="w-full md:px-2 md:w-1/2 lg:w-1/3">
       <mat-label>Role</mat-label>
-      <mat-select formControlName="role">
+      <mat-select formControlName="role" data-testid="user-role">
         @for (role of this.roles; track role) {
           <mat-option [value]="role">
             {{ role }}
@@ -30,28 +30,28 @@
 
     <mat-form-field class="w-full md:px-2 md:w-1/2 lg:w-1/3">
       <mat-label>First Name</mat-label>
-      <input matInput formControlName="firstName" />
+      <input matInput formControlName="firstName" data-testid="user-firstname" />
     </mat-form-field>
 
     <mat-form-field class="w-full md:px-2 md:w-1/2 lg:w-1/3">
       <mat-label>Last Name</mat-label>
-      <input matInput formControlName="lastName" />
+      <input matInput formControlName="lastName" data-testid="user-lastname" />
     </mat-form-field>
 
     <mat-form-field class="w-full md:px-2 md:w-1/2 lg:w-1/3">
       <mat-label>Email</mat-label>
-      <input matInput formControlName="email" />
+      <input matInput formControlName="email" data-testid="user-email" />
       <mat-error *hasError="'email'">Enter a valid e-mail address</mat-error>
     </mat-form-field>
 
     <mat-form-field class="w-full md:px-2 md:w-1/2 lg:w-1/3">
       <mat-label>Phone</mat-label>
-      <input matInput formControlName="phone" />
+      <input matInput formControlName="phone" data-testid="user-phone" />
     </mat-form-field>
 
     <mat-form-field class="w-full md:px-2 md:w-1/2 lg:w-1/3">
       <mat-label>Address</mat-label>
-      <input matInput formControlName="address" />
+      <input matInput formControlName="address" data-testid="user-address" />
     </mat-form-field>
 
     <mat-form-field class="w-full md:px-2 md:w-1/2 lg:w-1/3">
@@ -69,6 +69,7 @@
         matButton="filled"
         color="accent"
         class="ml-2 font-bold rounded"
+        data-testid="user-save"
         [disabled]="!form.valid"
         (click)="this.save()">
         {{ this.entity ? 'Save' : 'Create' }}
@@ -78,6 +79,7 @@
         matButton
         color="warn"
         class="ml-2 font-bold rounded"
+        data-testid="user-cancel"
         (click)="this.reset()">
         Cancel
       </button>
@@ -86,6 +88,7 @@
         matButton
         color="warn"
         class="ml-2 font-bold rounded"
+        data-testid="user-exit"
         (click)="this.exit()">
         Exit
       </button>
@@ -154,7 +157,10 @@
         [formGroup]="this.changePasswordForm">
         <mat-form-field class="w-full md:px-2 md:w-1/2">
           <mat-label>New Password</mat-label>
-          <input matInput formControlName="password" />
+          <input
+            matInput
+            formControlName="password"
+            data-testid="user-new-password" />
           <mat-error *hasError="'required'">Field is required</mat-error>
           <mat-error *hasError="'minlength'">Minimum 6 characters</mat-error>
         </mat-form-field>
@@ -171,6 +177,7 @@
               type="button"
               color="primary"
               class="ml-2 font-bold rounded"
+              data-testid="user-change-password"
               [disabled]="this.changePasswordForm.invalid"
               (click)="changePassword()">
               Save

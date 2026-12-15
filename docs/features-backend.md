@@ -21,7 +21,7 @@ Catalog of NestJS modules and API surface. Before adding a new module, check [sh
 
 | Module          | Path                       | Description                                                 | Status               |
 | --------------- | -------------------------- | ----------------------------------------------------------- | -------------------- |
-| **Maintenance** | `backend/src/maintenance/` | DB seed script `db-setup.ts`: `init-db:dev` seeds demo users + tasks; `init-db:stage` / `init-db:prod` seed only an admin (random password) + tasks | Standalone bootstrap |
+| **Maintenance** | `backend/src/maintenance/` | DB seed script `db-setup.ts`: `init-db:dev` / `init-db:test` / `init-db:cypress` seed demo users from `definitions/users.ts` (`UsersDefinition`: one account per role with password = role name, plus 25 fixed regular users) + tasks; `init-db:cypress` first drops the `nest-angular-starter-cypress` database via `cypress-reset.ts` (refuses any other environment or database); `init-db:stage` / `init-db:prod` seed only an admin (random password) + tasks | Standalone bootstrap |
 
 ## API Routes
 
@@ -151,7 +151,8 @@ Include API routes in the routes section and contracts in the contracts table. I
 ## Startup
 
 `backend/src/main.ts` delegates to focused helpers in `backend/src/bootstrap/`.
-`run-cluster.ts` manages worker counts, stable worker numbers, and restarts.
+`run-cluster.ts` manages worker counts (`app.workers`, read through `selectedConfig` from `config/index.ts`), stable worker numbers, and restarts.
+`npm run start:cypress` runs the API of the `cypress` environment (port 8211) from `dist-cypress/`, built by `npm run build:cypress` with `tsconfig.cypress.json`, so a dev server using `dist/` is not disturbed.
 Before forking, the cluster primary runs `run-startup-migrations.ts`: with
 `migrations.runOnStartup` it applies pending migrations (waiting up to
 `migrations.startupLockTimeoutMs` for another process holding the lock), otherwise it only
@@ -166,4 +167,4 @@ responses, request logging, and URI versioning.
 
 ## Last updated
 
-2026-12-10
+2026-12-15

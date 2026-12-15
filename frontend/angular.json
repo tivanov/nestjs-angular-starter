@@ -82,6 +82,20 @@
                 }
               ]
             },
+            "cypress": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "assets": [
+                "projects/admin-ui/src/favicon.png",
+                "projects/admin-ui/src/assets",
+                {
+                  "glob": "env.js",
+                  "input": "projects/admin-ui/src/environments/cypress",
+                  "output": "/"
+                }
+              ]
+            },
             "stage": {
               "budgets": [
                 {
@@ -117,6 +131,10 @@
             },
             "development": {
               "buildTarget": "admin-ui:build:development"
+            },
+            "cypress": {
+              "buildTarget": "admin-ui:build:cypress",
+              "prebundle": false
             },
             "stage": {
               "buildTarget": "admin-ui:build:stage"
@@ -241,6 +259,22 @@
               "extractLicenses": false,
               "sourceMap": true
             },
+            "cypress": {
+              "assets": [
+                "projects/user-ui/src/favicon.png",
+                "projects/user-ui/src/assets",
+                "projects/user-ui/src/robots.txt",
+                "projects/user-ui/src/sitemap.xml",
+                {
+                  "glob": "env.js",
+                  "input": "projects/user-ui/src/environments/cypress",
+                  "output": "/"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
             "stage": {
               "assets": [
                 "projects/user-ui/src/favicon.png",
@@ -278,6 +312,10 @@
             },
             "development": {
               "buildTarget": "user-ui:build:development"
+            },
+            "cypress": {
+              "buildTarget": "user-ui:build:cypress",
+              "prebundle": false
             }
           },
           "defaultConfiguration": "development"

@@ -56,3 +56,6 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 uploads/*
+# Cypress API build and uploads
+/dist-cypress
+/cypress-data
