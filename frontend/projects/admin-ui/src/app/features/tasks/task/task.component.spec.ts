@@ -3,25 +3,26 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideRouter } from '@angular/router';
 import { TaskDto, TaskTypeEnum } from '@app/contracts';
 import { of } from 'rxjs';
+import { type Mocked, vi } from 'vitest';
 import { TasksService } from '../../../../../../common-ui/services/tasks.service';
 import { TaskComponent } from './task.component';
 
 describe('TaskComponent request payloads', () => {
   let component: TaskComponent;
-  let tasks: jasmine.SpyObj<TasksService>;
+  let tasks: Mocked<Pick<TasksService, 'getOne' | 'create' | 'update'>>;
 
   beforeEach(() => {
-    tasks = jasmine.createSpyObj('TasksService', ['getOne', 'create', 'update']);
-    tasks.create.and.returnValue(of({} as TaskDto));
-    tasks.update.and.returnValue(of({} as TaskDto));
+    tasks = { getOne: vi.fn(), create: vi.fn(), update: vi.fn() };
+    tasks.create.mockReturnValue(of({} as TaskDto));
+    tasks.update.mockReturnValue(of({} as TaskDto));
     TestBed.configureTestingModule({
       providers: [provideRouter([]),
         { provide: TasksService, useValue: tasks },
-        { provide: MatSnackBar, useValue: { open: jasmine.createSpy('open') } }],
+        { provide: MatSnackBar, useValue: { open: vi.fn() } }],
     });
     component = TestBed.runInInjectionContext(() => new TaskComponent());
     component.ngOnInit();
-    spyOn(component['router'], 'navigate').and.resolveTo(true);
+    vi.spyOn(component['router'], 'navigate').mockResolvedValue(true);
     component.form.patchValue({ type: TaskTypeEnum.RunScript, name: 'Example' });
   });
 
@@ -32,24 +33,24 @@ describe('TaskComponent request payloads', () => {
     component.form.patchValue({ type: TaskTypeEnum.RunScript, name: 'Example' });
     component.onSubmit();
     expect(tasks.create).toHaveBeenCalled();
-    expect('id' in tasks.create.calls.mostRecent().args[0]).toBeFalse();
+    expect('id' in tasks.create.mock.lastCall![0]).toBe(false);
     expect(tasks.update).not.toHaveBeenCalled();
   });
 
   it('loads and resets an entity and updates using its ID in the URL', () => {
     const task = { id: 'task-id', name: 'Original', type: TaskTypeEnum.RunScript } as TaskDto;
-    tasks.getOne.and.returnValue(of(task));
+    tasks.getOne.mockReturnValue(of(task));
     component.load(task.id);
     expect(component.entity).toEqual(task);
-    expect(component.dataLoaded()).toBeTrue();
+    expect(component.dataLoaded()).toBe(true);
     component.form.patchValue({ name: 'Changed' });
     component.reset();
     expect(component.form.value.name).toBe('Original');
     component.onSubmit();
-    const [id, command] = tasks.update.calls.mostRecent().args;
+    const [id, command] = tasks.update.mock.lastCall!;
     expect(id).toBe(task.id);
-    expect('id' in command).toBeFalse();
-    expect('type' in command).toBeFalse();
+    expect('id' in command).toBe(false);
+    expect('type' in command).toBe(false);
     expect(tasks.create).not.toHaveBeenCalled();
   });
 

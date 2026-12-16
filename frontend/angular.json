@@ -149,27 +149,13 @@
           }
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "polyfills": [
-              "node_modules/reflect-metadata/Reflect.js",
-              "zone.js",
-              "zone.js/testing"
-            ],
-            "tsConfig": "projects/admin-ui/tsconfig.spec.json",
+            "runnerConfig": "projects/admin-ui/vitest.config.ts",
             "include": [
               "**/*.spec.ts",
               "../../common-ui/**/*.spec.ts"
-            ],
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              "projects/admin-ui/src/favicon.png",
-              "projects/admin-ui/src/assets"
-            ],
-            "styles": [
-              "projects/admin-ui/src/styles.scss"
-            ],
-            "scripts": []
+            ]
           }
         },
         "lint": {
@@ -324,26 +310,6 @@
           "builder": "@angular/build:extract-i18n",
           "options": {
             "buildTarget": "user-ui:build"
-          }
-        },
-        "test": {
-          "builder": "@angular/build:karma",
-          "options": {
-            "polyfills": [
-              "node_modules/reflect-metadata/Reflect.js",
-              "zone.js",
-              "zone.js/testing"
-            ],
-            "tsConfig": "projects/user-ui/tsconfig.spec.json",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              "projects/user-ui/src/favicon.png",
-              "projects/user-ui/src/assets"
-            ],
-            "styles": [
-              "projects/user-ui/src/styles.scss"
-            ],
-            "scripts": []
           }
         },
         "lint": {

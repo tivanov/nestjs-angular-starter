@@ -1,6 +1,6 @@
 # Agent Instructions
 
-**Last updated:** 2026-12-15
+**Last updated:** 2026-12-16
 
 Before building new features, consult the project catalog. After building, update it.
 
@@ -45,6 +45,7 @@ Read [docs/testing.md](docs/testing.md) before writing tests. How to write them 
 |-------------|---------------|-----|
 | Backend service, mapper, util | Unit spec next to the file (`*.spec.ts`) | `cd backend && npm test` |
 | Backend route, guard, validation | API spec in `backend/test/*.e2e-spec.ts` | `cd backend && npm run test:e2e` |
+| Frontend util, pipe or other logic without a page | Unit spec next to the file (`*.spec.ts`) | `cd frontend && npm run test:unit` |
 | What an admin page shows for given data (states, errors, forms) | Cypress UI spec in `frontend/cypress/ui/` (every API call faked) | `cd frontend && npm run e2e:ui` |
 | A flow from click to database | Cypress full-stack spec in `frontend/cypress/full-stack/` | `cd frontend && npm run e2e:full-stack` |
 | user-ui page | Cypress spec in `frontend/cypress/user/` | `cd frontend && npm run e2e:user` |
@@ -57,7 +58,7 @@ Test environments, so you never damage the developer's data:
 - Browser tests run on API 8211, admin 5111 and user 5211, beside the dev servers on 8200, 5100 and 5200. `frontend/scripts/e2e.cjs` starts and stops them. Never start them from inside Cypress, and never stop processes you did not start: if a port is busy, wait or ask.
 - Seed data comes from definition lists, seeded by `backend/src/maintenance/db-setup.ts`: `UsersDefinition` and `CircuitBreakersDefinition` in `backend/src/maintenance/definitions/`, `TasksDefinition` in `backend/src/tasks/definitions.ts`. Extend them rather than writing a separate seed. Specs treat seeded data as read-only and create what they change through `frontend/cypress/support/api.ts`.
 - Do not skip a test, weaken an assertion or turn off an accessibility check to make it pass. If the product is wrong, report it.
-- Frontend Karma/Jasmine specs (`ng test`) are not maintained or run. Do not add new ones.
+- Frontend unit specs run on Vitest (jsdom) and are for logic only: utils, pipes, request payloads. Do not add "should create" component specs; page behavior belongs in Cypress.
 
 ### 4. After building (required)
 

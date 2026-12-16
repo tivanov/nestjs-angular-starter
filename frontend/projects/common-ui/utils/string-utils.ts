@@ -1,5 +1,3 @@
-import { decode } from 'cbor2';
-
 export class StringUtils {
   static randomString(length: number) {
     let result = '';
@@ -17,12 +15,7 @@ export class StringUtils {
   }
 
   static toHex(str: string) {
-    let result = '';
-    for (let i = 0; i < str.length; i++) {
-      result += str.charCodeAt(i).toString(16);
-    }
-
-    return result;
+    return StringUtils.uint8ArrayToHex(new TextEncoder().encode(str));
   }
 
   static toTitleCase(str: string | null) {
@@ -37,41 +30,22 @@ export class StringUtils {
     );
   }
 
-  static cborToUint8Array(str: string) {
-    if (!str) {
-      return new Uint8Array();
-    }
-
-    return new Uint8Array(
-      str.match(/.{1,2}/g).map((byte) => parseInt(byte, 16)),
-    );
-  }
-
   static uint8ArrayToHex(uint8Array: Uint8Array): string {
     return Array.from(uint8Array, (byte) =>
       byte.toString(16).padStart(2, '0'),
     ).join('');
   }
 
-  static cborToHex(str: string): string {
-    if (!str) {
-      return '';
-    }
-
-    const decoded = decode(str);
-    return (decoded as any)?.toString();
-  }
-
   static fromHex(hex: string): string {
-    let str = '';
+    const bytes: number[] = [];
     for (let i = 0; i < hex.length; i += 2) {
       const code = parseInt(hex.slice(i, i + 2), 16);
       if (!isNaN(code)) {
-        str += String.fromCharCode(code);
+        bytes.push(code);
       }
     }
 
-    return str;
+    return new TextDecoder().decode(new Uint8Array(bytes));
   }
 
   static encodeUrl(url: string): string {

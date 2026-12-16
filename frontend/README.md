@@ -16,7 +16,7 @@ Run `ng build` to build the project. The build artifacts will be stored in the `
 
 ## Running unit tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npm run test:unit` for one run of the unit tests via [Vitest](https://vitest.dev/) (jsdom, no browser needed), or `npm test` for watch mode.
 
 ## Running end-to-end tests
 

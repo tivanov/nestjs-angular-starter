@@ -95,19 +95,23 @@ A production-ready starter template for building full-stack web applications wit
 
 ## Testing
 
-The project has three kinds of tests. Each one answers a different question:
+The project has four kinds of tests. Each one answers a different question:
 
 | Kind | What it checks | Tool | Where |
 |------|----------------|------|-------|
 | **Backend unit** | One service, mapper or util on its own, with the database and other services mocked | [Vitest](https://vitest.dev/) | Next to the code: `backend/src/**/*.spec.ts` |
 | **Backend API** | Real HTTP calls against the whole Nest app and a real MongoDB: routes, guards, validation | Vitest + Supertest | `backend/test/*.e2e-spec.ts` |
+| **Frontend unit** | Logic that needs no page: utils, pipes, what a form sends to the API | Vitest + jsdom | Next to the code: `frontend/projects/**/*.spec.ts` |
 | **Browser** | The Angular apps in a real browser, clicking through pages like a user | [Cypress](https://www.cypress.io/) | `frontend/cypress/` |
 
 ### Run them
 
 ```bash
-# Backend unit + API tests (this is what CI runs)
+# Backend unit + API tests
 npm test
+
+# Frontend unit tests
+cd frontend && npm run test:unit
 
 # Browser tests: starts everything it needs, runs, and stops it again
 cd frontend && npm run e2e
@@ -144,11 +148,13 @@ Things worth knowing:
 
 ### Frontend unit tests
 
-The Angular apps still have Karma/Jasmine specs (`ng test`) from the Angular CLI. They are not maintained, and neither `npm test` nor CI runs them: 6 of the 52 admin-ui specs fail. Use browser tests for frontend behaviour.
+They run on Vitest through Angular's `@angular/build:unit-test` builder, in jsdom, so no browser is needed. In `frontend/`, `npm run test:unit` runs them once (this is what CI runs) and `npm test` runs them in watch mode. The specs live in `admin-ui` and `common-ui`; user-ui has none and no test target.
+
+Keep them for logic. What a page shows or does belongs in a browser test, so don't add "should create" component specs.
 
 ### CI and writing tests
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds the backend and the admin UI and runs the backend unit and API tests on every push and pull request to `master`. Browser tests are not in CI yet; run them locally before you merge frontend changes.
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds the backend and the admin UI and runs the backend unit, frontend unit and backend API tests on every push and pull request to `master`. Browser tests are not in CI yet; run them locally before you merge frontend changes.
 
 How to write each kind of test, with templates and conventions: [docs/testing.md](docs/testing.md).
 

@@ -1,8 +1,8 @@
 # Testing
 
-**Last updated:** 2026-12-15
+**Last updated:** 2026-12-16
 
-Testing guide for this monorepo: backend unit and e2e tests (Vitest), and browser tests for both Angular apps (Cypress, see [Browser tests](#browser-tests-cypress)). The frontend's Karma/Jasmine specs (`ng test`) are not maintained, and no script or CI job runs them. On 2026-12-15, 6 of the 52 admin-ui specs failed, the same as before the Cypress work, and user-ui has none. Cover frontend behaviour with browser tests.
+Testing guide for this monorepo: backend unit and e2e tests (Vitest), and browser tests for both Angular apps (Cypress, see [Browser tests](#browser-tests-cypress)). Frontend unit tests also run on Vitest, through Angular's `@angular/build:unit-test` builder in jsdom (no browser needed): `cd frontend && npm run test:unit`, or `npm test` there for watch mode. CI runs them. They are `*.spec.ts` files next to the code in `frontend/projects/admin-ui/` and `frontend/projects/common-ui/` (both run by the `admin-ui` test target; user-ui has none), with runner options in `frontend/projects/admin-ui/vitest.config.ts`. Use them for logic such as utils, pipes and request payloads. Cover what a page shows or does with browser tests, and don't add "should create" component specs.
 
 ## Test pyramid
 

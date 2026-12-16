@@ -30,6 +30,9 @@ jobs:
       - name: Unit tests
         run: cd backend && npm test
 
+      - name: Frontend unit tests
+        run: cd frontend && npm run test:unit
+
       - name: Start MongoDB Replica Set
         uses: supercharge/mongodb-github-action@1.12.1
         with:

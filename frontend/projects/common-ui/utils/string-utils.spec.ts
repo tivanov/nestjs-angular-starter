@@ -67,6 +67,18 @@ describe('StringUtils', () => {
       const result = StringUtils.toHex('ñ');
       expect(result).toBe('c3b1'); // UTF-8 encoding for 'ñ'
     });
+
+    it('should pad bytes below 0x10 to two digits', () => {
+      expect(StringUtils.toHex('\n')).toBe('0a');
+    });
+  });
+
+  describe('fromHex', () => {
+    it('should reverse toHex, including multi-byte characters', () => {
+      const input = 'a\nñ€😀';
+
+      expect(StringUtils.fromHex(StringUtils.toHex(input))).toBe(input);
+    });
   });
 
   describe('toTitleCase', () => {
@@ -115,85 +127,6 @@ describe('StringUtils', () => {
       const input = 'hello 123 world';
       const result = StringUtils.toTitleCase(input);
       expect(result).toBe('Hello 123 World');
-    });
-  });
-
-  describe('cborToUint8Array', () => {
-    it('should convert hex string to Uint8Array', () => {
-      const input = '48656c6c6f'; // "Hello" in hex
-      const result = StringUtils.cborToUint8Array(input);
-
-      expect(result instanceof Uint8Array).toBe(true);
-      expect(result.length).toBe(5);
-      expect(Array.from(result)).toEqual([72, 101, 108, 108, 111]); // ASCII codes for "Hello"
-    });
-
-    it('should handle empty string', () => {
-      const result = StringUtils.cborToUint8Array('');
-      expect(result instanceof Uint8Array).toBe(true);
-      expect(result.length).toBe(0);
-    });
-
-    it('should handle null input', () => {
-      const result = StringUtils.cborToUint8Array(null as any);
-      expect(result instanceof Uint8Array).toBe(true);
-      expect(result.length).toBe(0);
-    });
-
-    it('should handle undefined input', () => {
-      const result = StringUtils.cborToUint8Array(undefined as any);
-      expect(result instanceof Uint8Array).toBe(true);
-      expect(result.length).toBe(0);
-    });
-
-    it('should handle single byte hex string', () => {
-      const input = '41'; // 'A' in hex
-      const result = StringUtils.cborToUint8Array(input);
-
-      expect(result.length).toBe(1);
-      expect(result[0]).toBe(65); // ASCII code for 'A'
-    });
-
-    it('should handle odd length hex string', () => {
-      const input = '48656c6c6'; // Odd length hex
-      const result = StringUtils.cborToUint8Array(input);
-
-      // Should handle gracefully, treating last character as a single byte
-      expect(result.length).toBe(3);
-    });
-  });
-
-  describe('cborToHex', () => {
-    it('should decode CBOR and return string representation', () => {
-      // This test requires a valid CBOR hex string
-      // For testing purposes, we'll use a simple CBOR encoded string
-      const input = '6548656c6c6f'; // CBOR encoding of "Hello"
-      const result = StringUtils.cborToHex(input);
-
-      expect(typeof result).toBe('string');
-    });
-
-    it('should handle empty string', () => {
-      const result = StringUtils.cborToHex('');
-      expect(result).toBe('');
-    });
-
-    it('should handle null input', () => {
-      const result = StringUtils.cborToHex(null as any);
-      expect(result).toBe('');
-    });
-
-    it('should handle undefined input', () => {
-      const result = StringUtils.cborToHex(undefined as any);
-      expect(result).toBe('');
-    });
-
-    it('should handle invalid CBOR data gracefully', () => {
-      const input = 'invalid';
-      const result = StringUtils.cborToHex(input);
-
-      // Should handle the error gracefully and return a string or throw
-      expect(typeof result).toBe('string');
     });
   });
 
