@@ -189,7 +189,7 @@ See [features-backend.md](./features-backend.md#startup).
 
 ## Frontend — Cypress support (`frontend/cypress/support/`)
 
-Rules: `.cursor/rules/frontend/cypress-tests.mdc`. Plan: [plans/cypress-e2e-setup-plan.md](./plans/cypress-e2e-setup-plan.md).
+Rules: `.cursor/rules/frontend/cypress-tests.mdc`.
 
 | File | Purpose |
 |------|---------|
@@ -205,4 +205,4 @@ Rules: `.cursor/rules/frontend/cypress-tests.mdc`. Plan: [plans/cypress-e2e-setu
 
 ## Last updated
 
-2026-12-15
+2026-12-16

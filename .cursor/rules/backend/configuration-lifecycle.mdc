@@ -15,7 +15,7 @@ Use `backend/config/*.ts` for values that are stable at runtime and only change 
   - `backend/config/stage.ts`
   - `backend/config/production.ts`
   - `backend/config/test.ts` (Vitest / e2e)
-  - `backend/config/cypress.ts` (browser tests; see `docs/plans/cypress-e2e-setup-plan.md`)
+  - `backend/config/cypress.ts` (browser tests; see `docs/testing.md`)
 - Each file exports one typed `config` object (`IConfig`) with the same shape.
 
 ## How loading works

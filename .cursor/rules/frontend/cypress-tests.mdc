@@ -8,7 +8,7 @@ alwaysApply: false
 
 # Cypress tests
 
-How to run them and the seeded accounts: [docs/testing.md](../../../docs/testing.md). Design and decisions: [docs/plans/cypress-e2e-setup-plan.md](../../../docs/plans/cypress-e2e-setup-plan.md).
+How to run them and the seeded accounts: [docs/testing.md](../../../docs/testing.md).
 
 ## Which suite
 

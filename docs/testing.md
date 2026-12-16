@@ -169,7 +169,7 @@ Enable `coverageThreshold` at ~30% lines once the suite has ~10 unit spec files,
 
 ## Browser tests (Cypress)
 
-Browser tests for `admin-ui` and `user-ui` live in `frontend/cypress/`. Conventions for writing them: `.cursor/rules/frontend/cypress-tests.mdc`. Design and decisions: [plans/cypress-e2e-setup-plan.md](./plans/cypress-e2e-setup-plan.md).
+Browser tests for `admin-ui` and `user-ui` live in `frontend/cypress/`. Conventions for writing them: `.cursor/rules/frontend/cypress-tests.mdc`.
 
 | | UI tests | Full-stack tests | User tests |
 |---|---|---|---|
