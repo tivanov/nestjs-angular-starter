@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-15
 
-Testing guide for this monorepo: backend unit and e2e tests (Vitest), and browser tests for both Angular apps (Cypress, see [Browser tests](#browser-tests-cypress)). Karma/Jasmine unit tests of the frontend are not used.
+Testing guide for this monorepo: backend unit and e2e tests (Vitest), and browser tests for both Angular apps (Cypress, see [Browser tests](#browser-tests-cypress)). The frontend's Karma/Jasmine specs (`ng test`) are not maintained, and no script or CI job runs them. On 2026-12-15, 6 of the 52 admin-ui specs failed, the same as before the Cypress work, and user-ui has none. Cover frontend behaviour with browser tests.
 
 ## Test pyramid
 
