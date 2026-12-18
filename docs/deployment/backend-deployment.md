@@ -1,6 +1,6 @@
 # Backend Deployment on Ubuntu 26.04
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-18
 
 Deploys the NestJS API to one server: MongoDB, Node, PM2 and nginx with SSL, optionally behind
 Cloudflare.
@@ -181,6 +181,39 @@ pm2 startup systemd
 ```
 
 The last line of the output is a command to run with `sudo`. Run it.
+
+### Upgrade Node.js with nvm on an existing production server
+
+Run as the PM2 user. Expect a brief restart.
+
+```bash
+pm2 list
+pm2 save
+nvm install 26
+nvm use 26
+nvm alias default 26
+npm install -g pm2@latest
+pm2 update
+```
+
+Run these one at a time. Execute any printed `sudo` command before continuing.
+
+```bash
+pm2 unstartup
+pm2 startup systemd
+pm2 list
+```
+
+If the list is empty, run `pm2 resurrect`. If the API is still missing, run
+`cd ~/<project> && pm2 start ecosystem.config.cjs --env production`.
+
+```bash
+node -v
+pm2 show nest-angular-starter
+systemctl is-enabled "pm2-$USER"
+# Save only when the API is online. Never force-save an empty list.
+pm2 save
+```
 
 ## 5. Install nginx
 
