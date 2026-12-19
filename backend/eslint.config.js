@@ -46,4 +46,12 @@ export default [
     },
   },
   prettierRecommended,
+  {
+    // eslint-config-prettier switches `curly` and `max-len` off, so re-enable them after it.
+    files: ['**/*.ts'],
+    rules: {
+      curly: ['error', 'all'],
+      'max-len': ['error', { code: 120 }],
+    },
+  },
 ];

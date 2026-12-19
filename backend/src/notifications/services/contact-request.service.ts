@@ -32,8 +32,13 @@ export class ContactRequestService extends BaseService<ContactRequest> {
 
     if (query.startDate || query.endDate) {
       filter.createdAt = {};
-      if (query.startDate) filter.createdAt.$gte = new Date(query.startDate);
-      if (query.endDate) filter.createdAt.$lte = new Date(query.endDate);
+      if (query.startDate) {
+        filter.createdAt.$gte = new Date(query.startDate);
+      }
+
+      if (query.endDate) {
+        filter.createdAt.$lte = new Date(query.endDate);
+      }
     }
 
     return await (this.objectModel as PaginateModel<ContactRequest>).paginate(

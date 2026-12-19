@@ -191,7 +191,8 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
         Date.now() + circuitBreaker.resetTimeoutMs,
       );
       this.logger.warn(
-        `Circuit breaker OPENED for ${circuitBreaker.operation}:${circuitBreaker.resourceId} after ${patch.failureCount} failures`,
+        `Circuit breaker OPENED for ${circuitBreaker.operation}:${circuitBreaker.resourceId} ` +
+          `after ${patch.failureCount} failures`,
       );
     }
 

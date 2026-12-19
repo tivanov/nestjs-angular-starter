@@ -60,8 +60,12 @@ describe('Uploads directory initialization', () => {
   it.each(['1', undefined])(
     'skips creation for worker %s',
     async (workerNumber) => {
-      if (workerNumber === undefined) delete process.env.WORKER_NUMBER;
-      else process.env.WORKER_NUMBER = workerNumber;
+      if (workerNumber === undefined) {
+        delete process.env.WORKER_NUMBER;
+      } else {
+        process.env.WORKER_NUMBER = workerNumber;
+      }
+
       await initializeModule();
       expect(mockMkdir).not.toHaveBeenCalled();
     },

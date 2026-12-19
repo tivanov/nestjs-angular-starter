@@ -38,9 +38,18 @@ export function createMockConfigService(
 
   return {
     get: vi.fn((key: string) => {
-      if (key === 'auth') return auth;
-      if (key === 'app') return app;
-      if (key === 'db') return db;
+      if (key === 'auth') {
+        return auth;
+      }
+
+      if (key === 'app') {
+        return app;
+      }
+
+      if (key === 'db') {
+        return db;
+      }
+
       return undefined;
     }),
   };
