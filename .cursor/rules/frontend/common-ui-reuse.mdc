@@ -1,6 +1,6 @@
 ---
-description: Reuse common-ui base classes, pipes, dialogs before building new infra
-globs: frontend/projects/**/*.ts
+description: Frontend component inheritance, loading indicators, and common-ui reuse
+globs: frontend/projects/**/*.ts,frontend/projects/**/*.html
 alwaysApply: false
 ---
 
@@ -12,12 +12,20 @@ Shared frontend code lives in `frontend/projects/common-ui/`. **Search here befo
 
 | Class | Extend for |
 |-------|------------|
-| `BaseComponent` | All components — auth signal, `extractErrorMessage()`, date formats, mobile breakpoint |
+| `BaseComponent` | All components — `dataLoaded` signal, auth signal, `extractErrorMessage()`, date formats, mobile breakpoint |
 | `BaseApiService` | HTTP API clients — `HttpClient`, `EnvironmentService`, `queryToParams()` |
 | `BaseListComponent<T>` | Admin list pages — paging, filters, selection, responsive columns |
 | `BaseEditComponent<T>` | Admin create/edit/detail — route param load, form lifecycle |
 
-Admin components extend bases; HTTP services go in `common-ui/services/`, not inside `admin-ui`.
+Every frontend Angular component must inherit from `BaseComponent`, either directly or through a more specific base such as `BaseListComponent` or `BaseEditComponent`. Use the most specific existing base that fits.
+
+HTTP services belong in `common-ui/services/`.
+
+## Loading indicators
+
+- Use the inherited `dataLoaded` signal from [BaseComponent](../../../frontend/projects/common-ui/base/base.component.ts) for component loading state. Set it to `false` when loading starts and back to `true` when loading finishes, including on error. If a base class already manages it, use that state in the template.
+- Render the app's built-in `SpinnerComponent` (`<app-spinner />`) while `!dataLoaded()`. Use [admin-ui's spinner](../../../frontend/projects/admin-ui/src/app/core/components/spinner/spinner.component.ts) in admin-ui and [user-ui's spinner](../../../frontend/projects/user-ui/src/app/shared/components/spinner/spinner.component.ts) in user-ui.
+- Choose inline placement or a full-screen backdrop based on what is loading. A good default is a backdrop while the whole screen loads, followed by inline spinners in the sections affected by later, smaller requests.
 
 ## Before building new…
 

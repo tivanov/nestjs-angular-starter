@@ -75,7 +75,7 @@ Omit `type` for plain strings. Shows `N/A` when value is null/undefined.
 
 | Component | Selector | Use for |
 |-----------|----------|---------|
-| `SpinnerComponent` | `app-spinner` | Loading overlay |
+| `SpinnerComponent` | `app-spinner` | Inline or backdrop loading indicator. See [loading rules](common-ui-reuse.mdc#loading-indicators). |
 | `SectionDividerComponent` | `app-section-divider` | Titled subsection inside a card |
 | `ValidationErrorComponent` | `app-validation-error` | Form validation messages |
 
