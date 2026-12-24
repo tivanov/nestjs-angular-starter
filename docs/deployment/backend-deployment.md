@@ -19,6 +19,15 @@ The API port is `8200` (`app.port` in `backend/config/<environment>.ts`).
 
 ## 1. Server prep
 
+### Enable unattended upgrades for kernels with reboot
+
+Create /etc/apt/apt.conf.d/52unattended-upgrades-local:
+
+```bash
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+```
+
 ### Install fail2ban
 
 ```bash
