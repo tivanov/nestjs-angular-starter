@@ -7,17 +7,23 @@ Cloudflare.
 
 Replace these placeholders as you go:
 
-| Placeholder | Meaning | Example |
-|-------------|---------|---------|
-| `<user>` | Non-root user on the server | `deploy` |
-| `<server>` | Server IP or SSH host name | `myapp-prod` |
-| `<api-domain>` | Public host name of the API | `api.example.com` |
-| `<project>` | Project name | `nest-angular-starter` |
-| `<owner>` | GitHub user or organization | |
+| Placeholder    | Meaning                     | Example                |
+| -------------- | --------------------------- | ---------------------- |
+| `<user>`       | Non-root user on the server | `deploy`               |
+| `<server>`     | Server IP or SSH host name  | `myapp-prod`           |
+| `<api-domain>` | Public host name of the API | `api.example.com`      |
+| `<project>`    | Project name                | `nest-angular-starter` |
+| `<owner>`      | GitHub user or organization |                        |
 
 The API port is `8200` (`app.port` in `backend/config/<environment>.ts`).
 
 ## 1. Server prep
+
+### Install fail2ban
+
+```bash
+sudo apt install fail2ban
+```
 
 ### Non-root user
 
@@ -219,7 +225,6 @@ pm2 save
 
 ```bash
 sudo apt install nginx
-sudo ufw allow 'Nginx Full'
 sudo systemctl status nginx
 ```
 
@@ -374,40 +379,37 @@ In Cloudflare:
 [Cloudflare visitor IP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/) ·
 [Full (strict)](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/)
 
-On the server, check that `nginx -V 2>&1` includes `--with-http_realip_module`. Then generate an
-include file from Cloudflare's published [IP ranges](https://www.cloudflare.com/ips/):
+On the server, check that `nginx -V 2>&1` includes `--with-http_realip_module`.
+
+1. Restore real visitor IPs in nginx
+
+This writes Cloudflare's published ranges into an nginx config:
 
 ```bash
-cf_dir=$(mktemp -d)
-curl -fsSL https://www.cloudflare.com/ips-v4 -o "$cf_dir/ipv4" &&
-  curl -fsSL https://www.cloudflare.com/ips-v6 -o "$cf_dir/ipv6" &&
-  test -s "$cf_dir/ipv4" && test -s "$cf_dir/ipv6" &&
-  awk 'NF { printf "set_real_ip_from %s;\n", $1 }' "$cf_dir/ipv4" "$cf_dir/ipv6" > "$cf_dir/realip.conf"
-```
+CF_IPS=$(curl -fsS https://www.cloudflare.com/ips-v4 && echo && curl -fsS https://www.cloudflare.com/ips-v6) || echo "FAILED, stop here"
 
-Review the file, then install it. Repeat this when Cloudflare changes its ranges.
+{ for ip in $CF_IPS; do echo "set_real_ip_from $ip;"; done
+  echo "real_ip_header CF-Connecting-IP;"; } | sudo tee /etc/nginx/conf.d/cloudflare-realip.conf
 
-```bash
-sudo install -m 0644 "$cf_dir/realip.conf" /etc/nginx/cloudflare-realip.conf
-```
-
-In the `server` block that serves HTTPS, add
-([nginx real IP module](https://nginx.org/en/docs/http/ngx_http_realip_module.html)):
-
-```nginx
-include /etc/nginx/cloudflare-realip.conf;
-real_ip_header CF-Connecting-IP;
-```
-
-nginx now accepts that header only from Cloudflare, and `$remote_addr` is the visitor's IP. Keep
-`trustProxyHops` at `1`.
-
-```bash
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-If you also restrict port 443 to Cloudflare's networks, check that certificate renewal still
-works.
+2. Allow web traffic only from Cloudflare
+
+Otherwise, anyone who finds your server's IP can bypass Cloudflare. In the same shell:
+
+```bash
+for ip in $CF_IPS; do
+  sudo ufw allow proto tcp from "$ip" to any port 80,443 comment 'cloudflare'
+done
+sudo ufw status numbered
+```
+
+3. Delete the old rules that open 80/443 to everyone.
+
+```bash
+sudo ufw delete allow 'Nginx Full'
+```
 
 ### Verify
 
@@ -422,6 +424,7 @@ After the API is running:
    ```
 
    You should get some `401` responses and then `429`.
+
 3. While you are limited, a request from another network should still get `401`.
 
 ## 7. Install git and log in
@@ -458,10 +461,10 @@ The source repository is never cloned on the server. You build locally, copy the
 
 Create private repositories for the build output and clone them next to the project:
 
-| Environment | Backend | User UI | Admin UI |
-|-------------|---------|---------|----------|
-| Production | `<project>-prod` | `<project>-ui-prod` | `<project>-admin-prod` |
-| Stage | `<project>-stage` | `<project>-ui-stage` | `<project>-admin-stage` |
+| Environment | Backend           | User UI              | Admin UI                |
+| ----------- | ----------------- | -------------------- | ----------------------- |
+| Production  | `<project>-prod`  | `<project>-ui-prod`  | `<project>-admin-prod`  |
+| Stage       | `<project>-stage` | `<project>-ui-stage` | `<project>-admin-stage` |
 
 Each needs at least one commit, so that `git pull` works. Set `projectName` at the top of
 [prepare-prod.sh](../../prepare-prod.sh) and [prepare-stage.sh](../../prepare-stage.sh), and
