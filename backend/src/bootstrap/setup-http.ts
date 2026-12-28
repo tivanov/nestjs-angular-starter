@@ -1,3 +1,4 @@
+import helmet from 'helmet';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { IAppConfig } from '../../config/model.js';
@@ -9,6 +10,8 @@ export function setupHttp(app: NestExpressApplication, appConfig: IAppConfig) {
   if (appConfig.trustProxyHops) {
     app.set('trust proxy', appConfig.trustProxyHops);
   }
+
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
 
   // raise the limit of the request body
   app.useBodyParser('json', { limit: '10mb' });

@@ -57,6 +57,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "device-detector-js": "^3.0.3",
+    "helmet": "^8.2.0",
     "mongoose": "9.12.1",
     "mongoose-paginate-v2": "^1.9.5",
     "ms": "^2.1.3",

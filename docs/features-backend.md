@@ -168,9 +168,9 @@ worker starts.
 configures HTTP, and listens on the configured port (default `8200`).
 `SharedModule` prepares the uploads directory through `UploadsDirectoryService.onModuleInit()`
 on worker `0` before listening, retaining non-fatal error logging.
-HTTP setup preserves the 10 MB JSON limit, CORS, global validation, no-store
+HTTP setup runs Helmet before body parsing and preserves the 10 MB JSON limit, CORS, global validation, no-store
 responses, request logging, and URI versioning.
 
 ## Last updated
 
-2026-12-15
+2026-12-28
