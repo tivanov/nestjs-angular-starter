@@ -77,6 +77,20 @@ describe('UserMappers', () => {
       expect(expired).toMatchObject({ isBlocked: false });
     });
 
+    it('exposes the current password lockout to administrators', () => {
+      const loginBlockExpires = new Date(Date.now() + 60_000);
+      const actualUser = UserMappers.toDto({
+        ...inputUser,
+        blockExpires: new Date(0),
+        loginBlockExpires,
+      } as User);
+
+      expect(actualUser).toMatchObject({
+        isBlocked: true,
+        blockExpires: loginBlockExpires.toISOString(),
+      });
+    });
+
     it('returns ObjectId as string when source is an ObjectId', () => {
       const actual = UserMappers.toDto(userId);
       expect(actual).toBe(userId.toHexString());

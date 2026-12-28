@@ -130,7 +130,7 @@ export class AuthService {
       ErrorCode.USER_NOT_FOUND,
     );
 
-    this.usersService.verifyIsAllowedToLogin(user);
+    this.usersService.verifyIsAllowedToUseSession(user);
 
     return { refreshToken: tokenDoc, user, identity };
   }

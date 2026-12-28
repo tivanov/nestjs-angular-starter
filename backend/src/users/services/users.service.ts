@@ -153,14 +153,9 @@ export class UsersService extends BaseService<User> {
     return user;
   }
 
-  public verifyIsAllowedToLogin(user: User) {
-    const now = new Date();
-    if (user.blockExpires && user.blockExpires > now) {
+  public verifyIsAllowedToUseSession(user: User) {
+    if (user.blockExpires && user.blockExpires > new Date()) {
       throw new AppUnauthorizedException(ErrorCode.USER_IS_BLOCKED);
-    }
-
-    if (user.loginAttempts >= this.authConfig.loginAttempts) {
-      throw new AppUnauthorizedException(ErrorCode.TOO_MANY_LOGIN_ATTEMPTS);
     }
   }
 
@@ -209,6 +204,7 @@ export class UsersService extends BaseService<User> {
           blockExpires: blocked ? Constants.EndOfTime : new Date(),
           loginAttempts: 0,
         },
+        $unset: { loginBlockExpires: 1 },
       },
       { new: true, lean: true },
     );
@@ -291,13 +287,24 @@ export class UsersService extends BaseService<User> {
     return this.baseUpdate(id, { avatar: frontendPath });
   }
 
-  private async blockUser(user: User) {
+  private verifyIsAllowedToLogin(user: User) {
+    this.verifyIsAllowedToUseSession(user);
+    if (user.loginBlockExpires && user.loginBlockExpires > new Date()) {
+      throw new AppUnauthorizedException(ErrorCode.USER_IS_BLOCKED);
+    }
+
+    if (user.loginAttempts >= this.authConfig.loginAttempts) {
+      throw new AppUnauthorizedException(ErrorCode.TOO_MANY_LOGIN_ATTEMPTS);
+    }
+  }
+
+  private async lockPasswordLogin(user: User) {
     const blockUntil = new Date();
     blockUntil.setTime(blockUntil.getTime() + this.authConfig.userBlockTime);
     return await this.objectModel.findByIdAndUpdate(
       user._id,
       {
-        blockExpires: blockUntil,
+        loginBlockExpires: blockUntil,
         loginAttempts: 0,
       },
       {
@@ -346,8 +353,8 @@ export class UsersService extends BaseService<User> {
       { new: true, lean: true },
     );
 
-    if (user.loginAttempts >= this.authConfig.loginAttempts) {
-      await this.blockUser(user);
+    if (user?.loginAttempts >= this.authConfig.loginAttempts) {
+      await this.lockPasswordLogin(user);
     }
   }
 

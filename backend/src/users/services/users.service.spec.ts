@@ -127,7 +127,7 @@ describe('UsersService', () => {
       2,
       userId,
       expect.objectContaining({
-        blockExpires: expect.any(Date),
+        loginBlockExpires: expect.any(Date),
         loginAttempts: 0,
       }),
       { new: true, lean: true },
@@ -175,6 +175,22 @@ describe('UsersService', () => {
       userId.toHexString(),
       { lastLogin: expect.any(Date) },
     );
+  });
+
+  it('keeps sessions valid during a password lockout', async () => {
+    const lockedUser = {
+      ...inputUser,
+      loginBlockExpires: new Date(Date.now() + 60_000),
+    };
+    mockFindLean.mockResolvedValue([lockedUser]);
+
+    await expect(
+      service.login(inputUser.userName, 'correct-password', inputRequest),
+    ).rejects.toMatchObject({
+      response: { code: ErrorCode.USER_IS_BLOCKED },
+    });
+
+    expect(() => service.verifyIsAllowedToUseSession(lockedUser)).not.toThrow();
   });
 
   it('rejects a blocked user without incrementing attempts', async () => {

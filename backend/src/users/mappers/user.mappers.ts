@@ -42,6 +42,10 @@ export class UserMappers extends BaseMapper {
     }
 
     const user = source as User;
+    const blockExpires =
+      !user.blockExpires || user.loginBlockExpires > user.blockExpires
+        ? user.loginBlockExpires
+        : user.blockExpires;
 
     return {
       id: user._id.toHexString(),
@@ -49,8 +53,8 @@ export class UserMappers extends BaseMapper {
       createdAt: user.createdAt?.toISOString(),
       updatedAt: user.updatedAt?.toISOString(),
       lastLogin: user.lastLogin?.toISOString(),
-      isBlocked: !!user.blockExpires && user.blockExpires > new Date(),
-      blockExpires: user.blockExpires?.toISOString(),
+      isBlocked: !!blockExpires && blockExpires > new Date(),
+      blockExpires: blockExpires?.toISOString(),
       firstName: user.firstName,
       lastName: user.lastName,
       userName: user.userName,

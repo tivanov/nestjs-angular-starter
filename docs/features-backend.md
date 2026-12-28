@@ -35,6 +35,9 @@ All routes prefixed `/v1/`. Auth column: **Public**, **Admin**, **Manager**, or 
 | POST   | `/auth/refresh` | Public | Refresh access token    |
 | GET    | `/identities`   | Admin  | List identity records   |
 
+Failed passwords temporarily block new logins only. An administrator block
+also denies access and refresh for live sessions.
+
 ### Me (`/v1/me`)
 
 | Method | Route | Auth   | Description                              |

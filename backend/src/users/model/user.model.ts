@@ -69,6 +69,9 @@ export class User extends BaseEntity {
   })
   blockExpires: Date;
 
+  @Prop()
+  loginBlockExpires?: Date;
+
   @Prop({
     index: true,
   })

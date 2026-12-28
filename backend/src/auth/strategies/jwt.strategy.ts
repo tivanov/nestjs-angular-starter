@@ -39,7 +39,7 @@ export class JwtStrategy extends PassportStrategy(
       throw new AppUnauthorizedException(ErrorCode.USER_NOT_FOUND);
     }
 
-    this.usersService.verifyIsAllowedToLogin(user);
+    this.usersService.verifyIsAllowedToUseSession(user);
 
     const identity = await this.identitiesService.getValid(
       userId,
