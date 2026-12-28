@@ -45,7 +45,7 @@ All routes prefixed `/v1/`. Auth column: **Public**, **Admin**, **Manager**, or 
 
 | Method | Route                 | Auth  | Description            |
 | ------ | --------------------- | ----- | ---------------------- |
-| POST   | `/users`              | Admin | Create user            |
+| POST   | `/users`              | Admin | Require a username and record the signed-in admin as creator |
 | GET    | `/users`              | Admin | List users (paginated) |
 | GET    | `/users/:id`          | Admin | Get user by ID (404 `USER_NOT_FOUND` for an unknown, deleted or malformed id) |
 | PUT    | `/users/:id`          | Admin | Update user data       |

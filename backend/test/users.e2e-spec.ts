@@ -35,6 +35,84 @@ describe('Users (e2e)', () => {
     await closeTestApp(app);
   });
 
+  it('POST /v1/users requires a user name', () => {
+    return request(app.getHttpServer())
+      .post('/v1/users')
+      .set(auth())
+      .send({ password: 'password-1', role: UserRoleEnum.Regular })
+      .expect(400);
+  });
+
+  it('POST /v1/users records the authenticated creator and saves nested settings', () => {
+    return request(app.getHttpServer())
+      .post('/v1/users')
+      .set(auth())
+      .send({
+        userName: 'created-with-settings',
+        password: 'password-1',
+        role: UserRoleEnum.Regular,
+        creator: '000000000000000000000000',
+        settings: { currencyCode: 'USD', language: 'en', theme: 'dark' },
+      })
+      .expect(201)
+      .expect((res) => {
+        expect(res.body.creator).toBe(adminId);
+        expect(res.body.settings).toEqual({
+          currencyCode: 'USD',
+          language: 'en',
+          theme: 'dark',
+        });
+      });
+  });
+
+  it.each([[{ language: 123 }], [[{ language: 'en' }]]])(
+    'POST /v1/users rejects invalid settings %j',
+    async (settings) => {
+      await request(app.getHttpServer())
+        .post('/v1/users')
+        .set(auth())
+        .send({
+          userName: 'invalid-settings',
+          password: 'password-1',
+          role: UserRoleEnum.Regular,
+          settings,
+        })
+        .expect(400);
+    },
+  );
+
+  it('PATCH /v1/users/:id/password rejects a string logout flag', async () => {
+    const user = await createUser('password-flag-invalid');
+    await request(app.getHttpServer())
+      .patch(`/v1/users/${user.id}/password`)
+      .set(auth())
+      .send({ password: 'password-2', logOutEverywhere: 'false' })
+      .expect(400);
+  });
+
+  it.each([false, true])(
+    'PATCH /v1/users/:id/password applies logOutEverywhere=%j',
+    async (logOutEverywhere) => {
+      const userName = `password-flag-${logOutEverywhere}`;
+      const user = await createUser(userName);
+      const login = await request(app.getHttpServer())
+        .post('/v1/auth/login')
+        .send({ userName, password: 'password-1' })
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .patch(`/v1/users/${user.id}/password`)
+        .set(auth())
+        .send({ password: 'password-2', logOutEverywhere })
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .get('/v1/me')
+        .set('Authorization', `Bearer ${login.body.token}`)
+        .expect(logOutEverywhere ? 401 : 200);
+    },
+  );
+
   it('GET /v1/users/:id returns 404 for a deleted user', async () => {
     const user = await createUser('to-delete');
     await request(app.getHttpServer())

@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ErrorCode } from '@app/contracts';
+import { ErrorCode, UserRoleEnum } from '@app/contracts';
 import bcrypt from 'bcrypt';
 import { Request } from 'express';
 import { Types } from 'mongoose';
@@ -11,7 +11,7 @@ import { User } from '../model/user.model.js';
 import { LoginRecordsService } from './login-records.service.js';
 import { UsersService } from './users.service.js';
 
-describe('UsersService login', () => {
+describe('UsersService', () => {
   let service: UsersService;
   let passwordHash: string;
 
@@ -26,10 +26,12 @@ describe('UsersService login', () => {
 
   const mockFindLean = vi.fn();
   const mockUserModel = {
+    exists: vi.fn(),
     find: vi.fn(() => ({ lean: mockFindLean })),
     findByIdAndUpdate: vi.fn(),
   };
   const mockIdentities = {
+    baseCreate: vi.fn(),
     getValid: vi.fn(),
   };
   const mockLoginRecords = {
@@ -60,6 +62,32 @@ describe('UsersService login', () => {
     }).compile();
 
     service = module.get(UsersService);
+  });
+
+  it('stores the supplied creator with the user and the password hash with the identity', async () => {
+    const creator = new Types.ObjectId();
+    const command = {
+      userName: 'new-admin-user',
+      password: 'new-password',
+      role: UserRoleEnum.Regular,
+    };
+    const mockCreate = vi.spyOn(service, 'baseCreate').mockResolvedValue({
+      ...inputUser,
+      userName: command.userName,
+    });
+
+    await service.create(command, creator);
+
+    expect(mockCreate).toHaveBeenCalledWith({
+      userName: command.userName,
+      role: UserRoleEnum.Regular,
+      creator,
+    });
+    expect(mockIdentities.baseCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ user: userId.toHexString() }),
+    );
+    const [identity] = mockIdentities.baseCreate.mock.calls[0];
+    expect(await bcrypt.compare(command.password, identity.secret)).toBe(true);
   });
 
   it('increments login attempts when the password is wrong', async () => {

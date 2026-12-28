@@ -1,7 +1,10 @@
+import 'reflect-metadata';
+import { Type } from 'class-transformer';
 import {
   IsEmail,
   IsEnum,
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsString,
   MaxLength,
@@ -13,6 +16,7 @@ import { UserRoleEnum } from '../enums/index.js';
 
 export class CreateUserCommand {
   @IsOptional()
+  @IsString()
   @MaxLength(1000)
   avatar?: string;
 
@@ -29,19 +33,20 @@ export class CreateUserCommand {
   @MaxLength(100)
   @MinLength(5)
   @IsString()
-  @IsOptional()
-  userName?: string;
+  userName: string;
 
   @IsNotEmpty()
+  @IsString()
   @MaxLength(100)
   @MinLength(6)
-  password?: string;
+  password: string;
 
   @IsOptional()
   @IsEmail()
   email?: string;
 
   @IsOptional()
+  @IsString()
   @MaxLength(200)
   phone?: string;
 
@@ -55,8 +60,8 @@ export class CreateUserCommand {
   role: UserRoleEnum;
 
   @IsOptional()
+  @IsObject()
   @ValidateNested()
+  @Type(() => CreateUserSettingsCommand)
   settings?: CreateUserSettingsCommand;
-
-  creator?: string;
 }

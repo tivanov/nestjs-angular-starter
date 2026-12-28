@@ -40,6 +40,7 @@ import sharp from 'sharp';
 import { AppBadRequestException } from '../../shared/exceptions/app-bad-request-exception.js';
 import { User } from '../model/user.model.js';
 import { UserMappers } from '../mappers/user.mappers.js';
+import { LoggedInUser } from '../../shared/decorators/logged-in-user.decorator.js';
 
 @Controller('users')
 export class UsersController {
@@ -56,8 +57,14 @@ export class UsersController {
   @HttpCode(HttpStatus.CREATED)
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(UserRoleEnum.Admin)
-  public async create(@Body() createUserCommand: CreateUserCommand) {
-    const createdUser = await this.usersService.create(createUserCommand);
+  public async create(
+    @Body() createUserCommand: CreateUserCommand,
+    @LoggedInUser() creator: User,
+  ) {
+    const createdUser = await this.usersService.create(
+      createUserCommand,
+      creator._id,
+    );
     return UserMappers.toDto(createdUser);
   }
 

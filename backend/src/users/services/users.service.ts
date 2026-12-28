@@ -106,18 +106,21 @@ export class UsersService extends BaseService<User> {
     }
   }
 
-  public async create(command: CreateUserCommand): Promise<User> {
-    await this.expectUserNameNotExists(command.userName);
+  public async create(
+    command: CreateUserCommand,
+    creator?: Types.ObjectId,
+  ): Promise<User> {
+    const { password, ...userData } = command;
+    await this.expectUserNameNotExists(userData.userName);
 
-    const password = await bcrypt.hash(command.password, 10);
-    delete command.password;
+    const passwordHash = await bcrypt.hash(password, 10);
 
-    const user = await this.baseCreate(command);
+    const user = await this.baseCreate({ ...userData, creator });
     const identityCmd: CreateIdentityCommand = {
       uid: user.userName,
       userName: user.userName,
       provider: IdentityProviderEnum.UserName,
-      secret: password,
+      secret: passwordHash,
       expirationDate: Constants.EndOfTime,
       version: 1,
       user: user._id.toHexString(),

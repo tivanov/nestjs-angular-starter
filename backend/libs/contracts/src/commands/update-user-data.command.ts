@@ -8,6 +8,7 @@ import {
 
 export class UpdateUserDataCommand {
   @IsOptional()
+  @IsString()
   @MaxLength(1000)
   avatar?: string;
 
@@ -31,10 +32,12 @@ export class UpdateUserDataCommand {
   address?: string;
 
   @IsOptional()
+  @IsString()
   @MaxLength(200)
   phone?: string;
 
   @IsOptional()
+  @IsString()
   @MaxLength(10)
   @MinLength(2)
   country?: string;
