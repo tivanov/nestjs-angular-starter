@@ -64,7 +64,7 @@ All routes prefixed `/v1/`. Auth column: **Public**, **Admin**, **Manager**, or 
 | POST   | `/tasks`            | Admin | Create task              |
 | GET    | `/tasks`            | Admin | List tasks               |
 | GET    | `/tasks/:id`        | Admin | Get task                 |
-| PATCH  | `/tasks/:id`        | Admin | Update task              |
+| PATCH  | `/tasks/:id`        | Admin | Update task parameters for the next execution |
 | DELETE | `/tasks/:id`        | Admin | Delete task              |
 | POST   | `/tasks/:id/start`  | Admin | Start task               |
 | POST   | `/tasks/:id/stop`   | Admin | Stop task                |

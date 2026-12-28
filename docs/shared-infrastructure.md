@@ -76,7 +76,7 @@
 
 | Component | Path | Role |
 |-----------|------|------|
-| `TasksRuntimeService` | `backend/src/tasks/services/tasks-runtime.service.ts` | Polls MongoDB tasks, registers cron/timeout jobs |
+| `TasksRuntimeService` | `backend/src/tasks/services/tasks-runtime.service.ts` | Registers cron/timeout jobs and reloads the active task before each execution |
 | `TasksService` | `backend/src/tasks/services/tasks.service.ts` | Task CRUD + running flags |
 | `TaskLogsService` | `backend/src/tasks/services/task-logs.service.ts` | Execution log persistence |
 | `TaskImplementations` | `backend/src/tasks/implementations/task-implementations.ts` | Registry: `TaskTypeEnum` → runner |

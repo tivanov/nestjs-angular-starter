@@ -131,16 +131,6 @@ export class TasksService extends BaseService<Task> {
     return this.objectModel.findByIdAndUpdate(id, { active: false });
   }
 
-  public async isActive(inputTask: Task) {
-    const task = await this.getByIdLean(inputTask._id.toHexString());
-
-    if (task?.active) {
-      return true;
-    }
-
-    return false;
-  }
-
   public async afterRun(inputTask: Task) {
     try {
       await this.setRunning(inputTask, false);

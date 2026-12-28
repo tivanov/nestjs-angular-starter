@@ -107,47 +107,35 @@ export class TasksRuntimeService {
     return true;
   }
 
-  private async doWork(task: Task) {
+  private async doWork(scheduledTask: Task) {
+    const taskId = scheduledTask._id.toHexString();
+    let task: Task | undefined;
+
     try {
-      if (!(await this.tasks.isActive(task))) {
-        if (this.schedulerRegistry.doesExist('cron', task._id.toHexString())) {
-          const existingJob = this.schedulerRegistry.getCronJob(
-            task._id.toHexString(),
-          );
-          if (existingJob) {
-            existingJob.stop();
-            this.schedulerRegistry.deleteCronJob(task._id.toHexString());
-          }
+      task = await this.tasks.getByIdLean(taskId);
+      if (!task?.active) {
+        if (this.schedulerRegistry.doesExist('cron', taskId)) {
+          this.schedulerRegistry.deleteCronJob(taskId);
         }
 
-        if (
-          this.schedulerRegistry.doesExist('timeout', task._id.toHexString())
-        ) {
-          const existingTimeout = this.schedulerRegistry.getTimeout(
-            task._id.toHexString(),
-          );
-          if (existingTimeout) {
-            clearTimeout(existingTimeout);
-            this.schedulerRegistry.deleteTimeout(task._id.toHexString());
-          }
+        if (this.schedulerRegistry.doesExist('timeout', taskId)) {
+          this.schedulerRegistry.deleteTimeout(taskId);
         }
+
+        return;
       }
 
       await this.tasks.setRunning(task, true);
       await TaskImplementations.get(task.type)(task, this.moduleRef);
     } catch (error) {
-      this.logger.error(
-        `Error running task ${task.name} of type ${task.type}`,
-        error,
-      );
-      await this.taskLogs.error(
-        task.type,
-        `Error running task ${task.name} of type ${task.type}`,
-        error,
-        task._id.toHexString(),
-      );
+      const failedTask = task ?? scheduledTask;
+      const message = `Error running task ${failedTask.name} of type ${failedTask.type}`;
+      this.logger.error(message, error);
+      await this.taskLogs.error(failedTask.type, message, error, taskId);
     } finally {
-      await this.tasks.afterRun(task);
+      if (task?.active) {
+        await this.tasks.afterRun(task);
+      }
     }
   }
 
