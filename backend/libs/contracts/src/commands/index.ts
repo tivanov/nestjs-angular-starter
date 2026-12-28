@@ -6,6 +6,7 @@ export * from './update-task.command.js';
 export * from './update-user-password.command.js';
 export * from './create-identity.command.js';
 export * from './create-refresh-token.command.js';
+export * from './login.command.js';
 export * from './contact-request.command.js';
 export * from './migrate.command.js';
 export * from './update-user-role.command.js';

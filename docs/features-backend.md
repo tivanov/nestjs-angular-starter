@@ -31,7 +31,7 @@ All routes prefixed `/v1/`. Auth column: **Public**, **Admin**, **Manager**, or 
 
 | Method | Route           | Auth   | Description             |
 | ------ | --------------- | ------ | ----------------------- |
-| POST   | `/auth/login`   | Public | Username/password login |
+| POST   | `/auth/login`   | Public | Validate `LoginCommand` from the request body in the local Passport strategy |
 | POST   | `/auth/refresh` | Public | Refresh access token    |
 | GET    | `/identities`   | Admin  | List identity records   |
 
@@ -126,7 +126,7 @@ Shared types live in `backend/libs/contracts/src/`. Key exports:
 
 | Module        | DTOs                                           | Queries                                    | Commands                                                                                               | Enums                                                          |
 | ------------- | ---------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| Auth          | `IdentityDto`                                  | `GetIdentitiesQuery`                       | `CreateIdentityCommand`, `CreateRefreshTokenCommand`                                                   | `IdentityProviderEnum`                                         |
+| Auth          | `IdentityDto`                                  | `GetIdentitiesQuery`                       | `CreateIdentityCommand`, `CreateRefreshTokenCommand`, `LoginCommand`                                                   | `IdentityProviderEnum`                                         |
 | Users         | `UserDto`, `UserSettingsDto`, `LoginRecordDto` | `GetUsersQuery`, `GetLoginRecordsQuery`    | `CreateUserCommand`, `UpdateUserDataCommand`, `UpdateUserPasswordCommand`, `UpdateUserRoleCommand`, `CreateUserSettingsCommand` | `UserRoleEnum`                                                 |
 | Tasks         | `TaskDto`, `TaskLogDto`                        | `GetTasksQuery`, `GetTaskLogsQuery`        | `CreateTaskCommand`, `UpdateTaskCommand`                                                               | `TaskTypeEnum`, `TaskLogTypeEnum`                              |
 | Notifications | `AlertDto`, `ContactRequestDto`                | `GetAlertsQuery`, `GetContactRequestQuery` | `ContactRequestCommand`                                                                                | `AlertTypeEnum`, `ContactRequestStatusEnum`, `ContactTypeEnum`, `CryptoNetworkEnum` |
