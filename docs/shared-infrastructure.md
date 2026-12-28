@@ -66,7 +66,7 @@
 
 | Component | Path | Role |
 |-----------|------|------|
-| `AuthService` | `backend/src/auth/services/auth.service.ts` | Login, JWT, refresh tokens |
+| `AuthService` | `backend/src/auth/services/auth.service.ts` | Login, JWT issuance and single-use refresh token rotation with a fixed deadline |
 | `JwtGuard`, `RolesGuard` | `backend/src/auth/guards/` | Route protection |
 | `@Roles()` | `backend/src/auth/decorators/roles.decorator.ts` | RBAC metadata |
 | `@LoggedInUser()` | `backend/src/shared/decorators/logged-in-user.decorator.ts` | Inject `req.user` |
@@ -120,7 +120,7 @@ New migrations go in `backend/src/migrations/scripts/` via the generator. See [m
 | Piece | Path | Role |
 |-------|------|------|
 | `AuthSignal` | `frontend/projects/common-ui/auth/auth.signal.ts` | Signal + localStorage session state |
-| `authInterceptor` | `frontend/projects/common-ui/auth/http-auth.interceptor.ts` | Bearer token, auto-refresh on 401 |
+| `authInterceptor` | `frontend/projects/common-ui/auth/http-auth.interceptor.ts` | Bearer token, shared refresh on concurrent 401s, persistence of both replacement tokens |
 | `isLoggedIn` guard | `frontend/projects/common-ui/auth/is-logged-in.guard.ts` | Redirect unauthenticated users |
 | `hasRole` guard | `frontend/projects/common-ui/auth/has-role.guard.ts` | Check `route.data.roles`; a denied manager is redirected to `/dashboard`, any other role is signed out to `/auth/login` (never a blank page) |
 | `HasErrorRootDirective` / `*hasError` | `frontend/projects/common-ui/directives/` | Validation messages inside `mat-form-field`; finds the control through `NgControl`, so `formControlName`, `[formControl]` and `ngModel` all work |

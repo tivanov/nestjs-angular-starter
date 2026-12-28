@@ -1,93 +1,88 @@
+import { DOCUMENT } from '@angular/common';
 import {
   HttpErrorResponse,
-  HttpEvent,
-  HttpHandlerFn,
   HttpInterceptorFn,
   HttpRequest,
 } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { Observable, throwError } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
-import { AuthService } from '../auth/auth.service';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { EnvironmentService } from '../services/environment.service';
-import { AuthSignal, logOut, updateAuth } from './auth.signal';
+import { AuthService } from './auth.service';
+import { AuthSignal, getSessionVersion } from './auth.signal';
 
-export const authInterceptor: HttpInterceptorFn = (
-  request: HttpRequest<any>,
-  next: HttpHandlerFn
-): Observable<HttpEvent<any>> => {
-  if (request.url.includes('auth/refresh')) {
-    request = injectRefreshToken(request);
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const session = AuthSignal();
+  const apiUrl = inject(EnvironmentService).apiUrl;
+  const baseUrl = inject(DOCUMENT).baseURI;
+  if (
+    !session.token ||
+    !apiUrl ||
+    !isAuthenticatedApiUrl(request.url, apiUrl, baseUrl)
+  ) {
     return next(request);
   }
 
-  const token = AuthSignal().token;
-
-  if (!token) {
-    return next(request);
-  }
-
-  const environment = inject(EnvironmentService);
-
-  const url = request.url;
-  const isApiUrl = url.startsWith(environment.apiUrl);
-
-  if (!isApiUrl) {
-    return next(request);
-  }
-
-  request = injectToken(request);
-
-  const authService = inject(AuthService);
-  const router = inject(Router);
-
-  return next(request).pipe(
-    catchError((error) => {
-      if (error instanceof HttpErrorResponse && error.status === 401) {
-        // TODO: code should be TOKEN_EXPIRED, check before running the refresh token
-        const refreshToken = AuthSignal().refreshToken;
-
-        if (!refreshToken) {
-          return next(request);
-        }
-
-        return authService.refresh().pipe(
-          switchMap((data) => {
-            const token = data.token;
-            const oldVal = AuthSignal();
-            oldVal.token = token;
-            updateAuth(oldVal);
-            return next(injectToken(request));
-          }),
-          catchError((error) => {
-            if (error instanceof HttpErrorResponse && error.status === 401) {
-              logOut();
-              void router.navigate(['/auth/login']);
-            }
-
-            return throwError(() => error);
-          })
-        );
+  const auth = inject(AuthService);
+  const sessionVersion = getSessionVersion();
+  return next(withToken(request, session.token)).pipe(
+    catchError((error: unknown) => {
+      const current = AuthSignal();
+      if (
+        !(error instanceof HttpErrorResponse) ||
+        error.status !== 401 ||
+        getSessionVersion() !== sessionVersion ||
+        !current.token
+      ) {
+        return throwError(() => error);
       }
 
-      return throwError(() => error);
+      if (
+        current.token !== session.token ||
+        current.refreshToken !== session.refreshToken
+      ) {
+        return next(withToken(request, current.token));
+      }
+
+      if (!current.refreshToken) {
+        return throwError(() => error);
+      }
+
+      return auth.refresh(current.refreshToken).pipe(
+        switchMap(() => {
+          const token = AuthSignal().token;
+          if (getSessionVersion() !== sessionVersion || !token) {
+            return throwError(() => error);
+          }
+
+          return next(withToken(request, token));
+        })
+      );
     })
   );
 };
 
-const injectToken = (request: HttpRequest<any>): HttpRequest<any> => {
-  return request.clone({
-    setHeaders: {
-      Authorization: `Bearer ${AuthSignal().token}`,
-    },
-  });
-};
+function withToken(request: HttpRequest<unknown>, token: string) {
+  return request.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
+}
 
-const injectRefreshToken = (request: HttpRequest<any>): HttpRequest<any> => {
-  return request.clone({
-    setHeaders: {
-      'X-Auth-Refresh-Token': `${AuthSignal().refreshToken}`,
-    },
-  });
-};
+function isAuthenticatedApiUrl(
+  requestUrl: string,
+  apiUrl: string,
+  baseUrl: string
+): boolean {
+  try {
+    const api = new URL(apiUrl, baseUrl);
+    const request = new URL(requestUrl, baseUrl);
+    const apiPath = api.pathname.replace(/\/+$/, '');
+    const path = request.pathname.replace(/\/+$/, '');
+
+    return (
+      request.origin === api.origin &&
+      (path === apiPath || path.startsWith(`${apiPath}/`)) &&
+      path !== `${apiPath}/auth/login` &&
+      path !== `${apiPath}/auth/refresh`
+    );
+  } catch {
+    return false;
+  }
+}

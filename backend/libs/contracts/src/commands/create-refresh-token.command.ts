@@ -1,9 +1,9 @@
 export class CreateRefreshTokenCommand {
-  token: string;
+  tokenHash: string;
 
   isRevoked?: boolean;
 
-  expires: Date;
+  expiresAt: Date;
 
   ip: string;
 

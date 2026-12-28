@@ -10,9 +10,9 @@ import { BaseEntity } from '../../shared/base/base-entity.js';
 export class RefreshToken extends BaseEntity {
   @Prop({
     required: true,
-    index: true,
+    unique: true,
   })
-  token: string;
+  tokenHash: string;
 
   @Prop({
     required: true,
@@ -23,9 +23,9 @@ export class RefreshToken extends BaseEntity {
 
   @Prop({
     required: true,
-    index: true,
+    expires: 0,
   })
-  expires: Date;
+  expiresAt: Date;
 
   @Prop({
     required: true,

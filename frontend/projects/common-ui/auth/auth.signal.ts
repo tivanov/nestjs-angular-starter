@@ -1,11 +1,11 @@
-import {  Signal, signal } from '@angular/core';
-import { ISignInResponse } from './auth.service';
-import { UserDto } from '@app/contracts';
+import { Signal, signal } from '@angular/core';
+import { LoginResponseDto, UserDto } from '@app/contracts';
 
 export interface ISessionState {
   isAuthenticated: boolean;
   token?: string;
   refreshToken?: string;
+  expirationDate?: string;
   user?: UserDto;
 }
 
@@ -35,27 +35,20 @@ export const updateAuth = (newSessionState: ISessionState) => {
   localStorage.setItem(localStorageKey, JSON.stringify(newSessionState));
 };
 
+let sessionVersion = 0;
+
+export const getSessionVersion = () => sessionVersion;
+
 export const logOut = () => {
+  sessionVersion++;
   updateAuth(blankState);
 };
 
-export const logIn = (response: ISignInResponse) => {
-  const old = writableSignal();
-
-  const sessionState: ISessionState = {
-    ...old,
-    isAuthenticated: true,
-    token: response.token,
-    refreshToken: response.refreshToken,
-    user: response.user,
-  };
-
-  updateAuth(sessionState);
+export const logIn = (response: LoginResponseDto) => {
+  sessionVersion++;
+  updateAuth({ ...response, isAuthenticated: true });
 };
 
 export const refreshUser = (user: UserDto) => {
-  const old = writableSignal();
-  old.user = user;
-  const updated = { ...old };
-  updateAuth(updated);
+  updateAuth({ ...AuthSignal(), user });
 };

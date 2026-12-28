@@ -3,12 +3,12 @@ import {
   UserRoleEnum,
   type CreateTaskCommand,
   type CreateUserCommand,
+  type LoginResponseDto,
   type MigrationDto,
   type PagedListDto,
   type TaskDto,
   type UserDto,
 } from '@app/contracts';
-import type { ISignInResponse } from '../../projects/common-ui/auth/auth.service';
 import type { Role } from './commands';
 
 // The API as full-stack tests use it. Specs never build API URLs or log in by hand.
@@ -28,12 +28,12 @@ export interface CreatedUser extends Credentials {
   user: UserDto;
 }
 
-export function login(account: Role | Credentials): Cypress.Chainable<ISignInResponse> {
+export function login(account: Role | Credentials): Cypress.Chainable<LoginResponseDto> {
   const credentials =
     typeof account === 'string'
       ? { userName: account, password: account }
       : { userName: account.userName, password: account.password };
-  return cy.request<ISignInResponse>('POST', `${apiUrl}/auth/login`, credentials).its('body');
+  return cy.request<LoginResponseDto>('POST', `${apiUrl}/auth/login`, credentials).its('body');
 }
 
 function asAdmin(): Cypress.Chainable<string> {

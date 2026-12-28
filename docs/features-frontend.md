@@ -116,7 +116,7 @@ All extend `BaseApiService` and call `${env.apiUrl}/...`. Located in `frontend/p
 
 | Service | Backend endpoints | Used by |
 |---------|-------------------|---------|
-| `AuthService` | `POST /auth/login`, `POST /auth/refresh` | admin-ui auth |
+| `AuthService` | `POST /auth/login`, `POST /auth/refresh` | Uses shared login and refresh contracts. Concurrent 401s share one refresh, and the client saves both new tokens before retrying. |
 | `UsersService` | CRUD `/users`, password, role, block / unblock, avatar | admin-ui users |
 | `TasksService` | CRUD `/tasks`, start/stop/status | admin-ui tasks |
 | `TaskLogsService` | `GET /task-logs`, `GET /task-logs/:id` | admin-ui tasks |
@@ -175,4 +175,4 @@ See `.cursor/rules/frontend/admin-ui-entity-features.mdc` for detailed patterns.
 
 ## Last updated
 
-2026-12-15
+2026-12-28

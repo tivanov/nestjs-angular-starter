@@ -1,7 +1,12 @@
 import { Controller, Request, Post, UseGuards } from '@nestjs/common';
 import type { Request as ReqObj } from 'express';
 import { AppUnauthorizedException } from '../../../src/shared/exceptions/app-unauthorized-exception.js';
-import { ErrorCode, IdentityProviderEnum } from '@app/contracts';
+import {
+  ErrorCode,
+  IdentityProviderEnum,
+  LoginResponseDto,
+  RefreshResponseDto,
+} from '@app/contracts';
 import { AuthService } from '../services/auth.service.js';
 import { LocalUsernamePasswordAuthGuard } from '../guards/local-username-password.guard.js';
 
@@ -11,7 +16,7 @@ export class AuthController {
 
   @UseGuards(LocalUsernamePasswordAuthGuard)
   @Post('login')
-  async login(@Request() req: ReqObj) {
+  async login(@Request() req: ReqObj): Promise<LoginResponseDto> {
     return this.authService.getLoginSuccessResponse(
       req,
       IdentityProviderEnum.UserName,
@@ -19,7 +24,7 @@ export class AuthController {
   }
 
   @Post('refresh')
-  async refresh(@Request() req: ReqObj) {
+  async refresh(@Request() req: ReqObj): Promise<RefreshResponseDto> {
     const refreshToken = req.get('X-Auth-Refresh-Token');
     if (!refreshToken) {
       throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_MISSING);
@@ -32,6 +37,7 @@ export class AuthController {
     return this.authService.getRefreshTokenSuccessResponse(
       validateResponse.user,
       validateResponse.identity,
+      validateResponse.refreshToken,
     );
   }
 }

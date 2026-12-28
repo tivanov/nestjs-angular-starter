@@ -31,10 +31,15 @@ All routes prefixed `/v1/`. Auth column: **Public**, **Admin**, **Manager**, or 
 
 | Method | Route           | Auth   | Description             |
 | ------ | --------------- | ------ | ----------------------- |
-| POST   | `/auth/login`   | Public | Validate `LoginCommand` from the request body in the local Passport strategy |
-| POST   | `/auth/refresh` | Public | Refresh access token    |
+| POST   | `/auth/login`   | Public | The local Passport strategy validates `LoginCommand` from the request body before checking the password. On success, return `LoginResponseDto` |
+| POST   | `/auth/refresh` | Public | Exchange `X-Auth-Refresh-Token` once for a new token pair and expiry (`RefreshResponseDto`) |
 | GET    | `/identities`   | Admin  | List identity records   |
 
+Access checks verify the JWT, user and identity without reading refresh tokens.
+Refresh checks verify the presented JWT and its SHA-256 digest. Rotation
+atomically replaces that digest and preserves the original refresh deadline.
+Expired refresh tokens are rejected immediately. MongoDB removes their rows
+through the TTL index on `expiresAt`.
 Failed passwords temporarily block new logins only. An administrator block
 also denies access and refresh for live sessions.
 
@@ -129,7 +134,7 @@ Shared types live in `backend/libs/contracts/src/`. Key exports:
 
 | Module        | DTOs                                           | Queries                                    | Commands                                                                                               | Enums                                                          |
 | ------------- | ---------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| Auth          | `IdentityDto`                                  | `GetIdentitiesQuery`                       | `CreateIdentityCommand`, `CreateRefreshTokenCommand`, `LoginCommand`                                                   | `IdentityProviderEnum`                                         |
+| Auth          | `IdentityDto`, `LoginResponseDto`, `RefreshResponseDto`                                  | `GetIdentitiesQuery`                       | `CreateIdentityCommand`, `CreateRefreshTokenCommand`, `LoginCommand`                                                   | `IdentityProviderEnum`                                         |
 | Users         | `UserDto`, `UserSettingsDto`, `LoginRecordDto` | `GetUsersQuery`, `GetLoginRecordsQuery`    | `CreateUserCommand`, `UpdateUserDataCommand`, `UpdateUserPasswordCommand`, `UpdateUserRoleCommand`, `CreateUserSettingsCommand` | `UserRoleEnum`                                                 |
 | Tasks         | `TaskDto`, `TaskLogDto`                        | `GetTasksQuery`, `GetTaskLogsQuery`        | `CreateTaskCommand`, `UpdateTaskCommand`                                                               | `TaskTypeEnum`, `TaskLogTypeEnum`                              |
 | Notifications | `AlertDto`, `ContactRequestDto`                | `GetAlertsQuery`, `GetContactRequestQuery` | `ContactRequestCommand`                                                                                | `AlertTypeEnum`, `ContactRequestStatusEnum`, `ContactTypeEnum`, `CryptoNetworkEnum` |

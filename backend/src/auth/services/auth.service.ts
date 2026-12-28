@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from 'node:crypto';
 import { AppUnauthorizedException } from './../../shared/exceptions/app-unauthorized-exception.js';
 import { TokenPayload } from '../model/token-payload.js';
 import { ConfigService } from '@nestjs/config';
@@ -15,9 +16,10 @@ import {
   CreateRefreshTokenCommand,
   ErrorCode,
   IdentityProviderEnum,
+  LoginResponseDto,
+  RefreshResponseDto,
   UserDto,
 } from '@app/contracts';
-import ms from 'ms';
 import { IdentitiesService } from './identities.service.js';
 import { Identity } from '../model/identity.model.js';
 import { UserMappers } from '../../users/mappers/user.mappers.js';
@@ -39,16 +41,60 @@ export class AuthService {
     this.authConfig = config.get<IAuthConfig>('auth');
   }
 
-  public async getRefreshTokenSuccessResponse(user: User, identity: Identity) {
+  public async getRefreshTokenSuccessResponse(
+    user: User,
+    identity: Identity,
+    refreshToken: RefreshToken,
+  ): Promise<RefreshResponseDto> {
+    const token = await this.createAccessToken(user, identity);
+    const expiration = Math.floor(refreshToken.expiresAt.getTime() / 1000);
+    const issuedAt = Math.floor(Date.now() / 1000);
+    if (expiration <= issuedAt) {
+      throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_EXPIRED);
+    }
+
+    const replacement = await this.jwtService.signAsync(
+      {
+        ...(await this.getTokenPayload(user, identity)),
+        jti: randomUUID(),
+        iat: issuedAt,
+      },
+      {
+        secret: this.authConfig.jwtRefreshSecret,
+        expiresIn: expiration - issuedAt,
+      },
+    );
+    const expiresAt = refreshToken.expiresAt;
+    const now = new Date();
+    if (expiresAt <= now) {
+      throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_EXPIRED);
+    }
+
+    const rotation = await this.refreshTokenModel.updateOne(
+      {
+        _id: refreshToken._id,
+        tokenHash: refreshToken.tokenHash,
+        isRevoked: false,
+        browser: refreshToken.browser,
+        expiresAt: { $gt: now },
+      },
+      { $set: { tokenHash: this.hashToken(replacement) } },
+    );
+    if (rotation.modifiedCount !== 1) {
+      throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_INVALID);
+    }
+
     return {
-      token: await this.createAccessToken(user, identity),
+      token,
+      refreshToken: replacement,
+      expirationDate: expiresAt.toISOString(),
     };
   }
 
   public async getLoginSuccessResponse(
     req: Request,
     provider: IdentityProviderEnum,
-  ) {
+  ): Promise<LoginResponseDto> {
     const user = req.user as User;
     const identity = await this.identities.getValid(
       user._id.toHexString(),
@@ -65,7 +111,7 @@ export class AuthService {
     return {
       token: await this.createAccessToken(user, identity),
       refreshToken: refreshToken.token,
-      expirationDate: refreshToken.expires?.toISOString(),
+      expirationDate: refreshToken.expiresAt.toISOString(),
       user: UserMappers.toDto(user) as UserDto,
     };
   }
@@ -78,7 +124,7 @@ export class AuthService {
       throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_MISSING);
     }
 
-    let payload: TokenPayload = null;
+    let payload: TokenPayload;
     try {
       payload = await this.jwtService.verifyAsync(token, {
         secret: this.authConfig.jwtRefreshSecret,
@@ -94,11 +140,12 @@ export class AuthService {
 
     const tokenDoc = await this.refreshTokenModel
       .findOne({
-        token,
+        tokenHash: this.hashToken(token),
         isRevoked: false,
         browser: this.getBrowserInfo(req),
-        expires: {
-          $gte: new Date(),
+        user: payload.sub,
+        expiresAt: {
+          $gt: new Date(),
         },
       })
       .lean();
@@ -107,21 +154,13 @@ export class AuthService {
       throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_INVALID);
     }
 
-    const identity = await this.identities.expectEntityExists(
-      tokenDoc.identity?.toHexString(),
-      ErrorCode.IDENTITY_NOT_FOUND,
+    const identity = await this.identities.getValid(
+      payload.sub,
+      payload.provider,
+      payload.version,
     );
 
-    // should never happen
-    if (identity.user.toHexString() !== payload.sub) {
-      throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_INVALID);
-    }
-
-    if (identity.provider !== payload.provider) {
-      throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_INVALID);
-    }
-
-    if (identity.version !== payload.version) {
+    if (!identity?._id.equals(tokenDoc.identity)) {
       throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_INVALID);
     }
 
@@ -149,30 +188,30 @@ export class AuthService {
     req: Request,
     user: User,
     identity: Identity,
-  ): Promise<RefreshToken> {
+  ): Promise<{ token: string; expiresAt: Date }> {
     const tokenPayload = await this.getTokenPayload(user, identity);
-    const token = await this.jwtService.signAsync(tokenPayload, {
-      secret: this.authConfig.jwtRefreshSecret,
-      expiresIn: this.authConfig.jwtRefreshExpirationTime,
-    });
-
-    const expDate = new Date();
-    expDate.setTime(
-      expDate.getTime() +
-        ms(this.authConfig.jwtRefreshExpirationTime as ms.StringValue),
+    const token = await this.jwtService.signAsync(
+      { ...tokenPayload, jti: randomUUID() },
+      {
+        secret: this.authConfig.jwtRefreshSecret,
+        expiresIn: this.authConfig.jwtRefreshExpirationTime,
+      },
     );
+    const { exp } = this.jwtService.decode<{ exp: number }>(token);
+    const expiresAt = new Date(exp * 1000);
 
     const command: CreateRefreshTokenCommand = {
-      token,
+      tokenHash: this.hashToken(token),
       ip: this.getIp(req),
       browser: this.getBrowserInfo(req),
       country: this.getCountry(req),
-      expires: expDate,
+      expiresAt,
       user: (req.user as User)._id.toHexString(),
       identity: identity._id.toHexString(),
     };
 
-    return await this.refreshTokenModel.create(command);
+    await this.refreshTokenModel.create(command);
+    return { token, expiresAt };
   }
 
   private async getTokenPayload(
@@ -198,5 +237,9 @@ export class AuthService {
 
   private getCountry(req: Request): string {
     return req.get('cf-ipcountry') || 'XX';
+  }
+
+  private hashToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
   }
 }
