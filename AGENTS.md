@@ -1,6 +1,6 @@
 # Agent Instructions
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 Before building new features, consult the project catalog. After building, update it.
 
@@ -43,7 +43,11 @@ Combine matching workflows for cross-layer changes. Rules apply independently. R
 | Build an entity and API | [create-backend-entity](.agents/skills/create-backend-entity/SKILL.md) |
 | Build an admin feature | [create-admin-feature](.agents/skills/create-admin-feature/SKILL.md) |
 | Review or redesign an admin screen | [admin-ui-ux-review](.agents/skills/admin-ui-ux-review/SKILL.md) |
-| Review a feature or change | [review-feature](.agents/skills/review-feature/SKILL.md) |
+| Review a change, feature or whole layer | [review-feature](.agents/skills/review-feature/SKILL.md) |
+| Verify and fix the findings of a review | [fix-review-findings](.agents/skills/fix-review-findings/SKILL.md) |
+| Write a plan or prompt for another model | [write-implementation-plan](.agents/skills/write-implementation-plan/SKILL.md) |
+| Have a cheaper model do the work while you supervise | [delegate-implementation](.agents/skills/delegate-implementation/SKILL.md) |
+| Wrap up work, plans, documents or branches | [finish-work](.agents/skills/finish-work/SKILL.md) |
 
 ## Documentation Map
 
