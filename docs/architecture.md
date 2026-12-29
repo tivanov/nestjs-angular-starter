@@ -23,7 +23,7 @@ nest-angular-starter/
 ├── backend/
 │   ├── src/              # NestJS feature modules (auth, users, tasks, …)
 │   ├── libs/contracts/   # Shared DTOs, commands, queries, enums
-│   └── config/           # Typed env config (development / stage / production)
+│   └── config/           # Typed env config (development / stage / production / test / cypress)
 ├── frontend/
 │   └── projects/
 │       ├── admin-ui/     # Admin dashboard (Material UI)
@@ -93,7 +93,9 @@ To add new background work, extend `TaskTypeEnum` and register an implementation
 
 ### Configuration
 
-Deployment-time config in `backend/config/{development,stage,production}.ts`, loaded via `registerAs` and accessed through NestJS `ConfigService`. Values that change at runtime belong in MongoDB (e.g. `SystemModule`), not config files. MongoDB URIs include `replicaSet=rs0` — see [mongodb-replica-set.md](./mongodb-replica-set.md).
+Deployment-time config in `backend/config/{development,stage,production,test,cypress}.ts`, loaded via `registerAs` and accessed through NestJS `ConfigService`. Before Nest starts, use `selectedConfig`. MongoDB URIs include `replicaSet=rs0` — see [mongodb-replica-set.md](./mongodb-replica-set.md).
+
+Admins edit live settings at `/system-settings` through GET and PUT `/v1/system-config`. `SystemModule` exports `SystemConfigService`. Its `get()` method creates the single MongoDB document with defaults if missing. Its `update(command)` method upserts the supplied fields. Read settings at the start of each operation so changes take effect without restarting workers.
 The `migrations` section holds `runOnStartup` (on everywhere except `test`) and `startupLockTimeoutMs`.
 
 ## Contracts Library
@@ -157,40 +159,44 @@ Top-level routes in `app.routes.ts` wrap authenticated features in `LayoutCompon
 - **Uploads** are served publicly at `/v1/uploads` via `ServeStaticModule`. Restrict or proxy avatar access in production if files are sensitive.
 - **JWT tokens** persist in browser `localStorage` (`AuthSignal`). Consider httpOnly cookies for stricter XSS posture.
 - **Production CORS** defaults to an empty `corsOrigins` list in `production.ts` — set your deployed frontend URLs before going live.
-- **Background tasks** require `app.enableTasks: true` (set in all env config files) and worker `0` in cluster mode.
+- **Background tasks** require `app.enableTasks: true` (disabled in Cypress) and worker `0` in cluster mode.
 
 ## Implementation Rules (How to Build)
 
-These Cursor rules cover *how* to implement; the docs in this folder cover *what already exists*:
+See [AGENTS.md](../AGENTS.md) for rule selection and workflows. The table lists repository-relative paths.
 
 | Rule | Path |
 |------|------|
-| Monorepo patterns | `.cursor/rules/monorepo-tech-patterns.mdc` |
-| Feature catalog workflow | `.cursor/rules/project-catalog.mdc` |
-| NestJS coding | `.cursor/rules/nestjs.mdc` |
-| Contracts library | `.cursor/rules/backend/contracts.mdc` |
-| Entity module layout | `.cursor/rules/backend/module-entity-encapsulation.mdc` |
-| Database / paging | `.cursor/rules/backend/database-model.mdc` |
-| Mappers | `.cursor/rules/backend/mappers.mdc` |
-| Auth & authorization | `.cursor/rules/backend/auth-authorization.mdc` |
-| Error handling | `.cursor/rules/backend/error-handling.mdc` |
-| Background tasks | `.cursor/rules/backend/background-tasks.mdc` |
-| Bulk async operations | `.cursor/rules/backend/bulk-async-operations.mdc` |
-| Resilience (mutex, transactions, circuit breakers) | `.cursor/rules/backend/resilience.mdc` |
-| Config lifecycle | `.cursor/rules/backend/configuration-lifecycle.mdc` |
-| Runtime vs deployment settings | `.cursor/rules/backend/runtime-settings.mdc` |
-| API conventions | `.cursor/rules/backend/api-conventions.mdc` |
-| Database migrations | `.cursor/rules/backend/migrations.mdc` |
-| Backend testing | `.cursor/rules/backend/testing.mdc` |
-| Angular standards | `.cursor/rules/angular-20.mdc` |
-| Admin CRUD template | `.cursor/rules/frontend/admin-ui-entity-features.mdc` |
-| Admin UI core components | `.cursor/rules/frontend/admin-ui-core-components.mdc` |
-| Admin UI styling | `.cursor/rules/frontend/admin-ui-styling.mdc` |
-| common-ui reuse | `.cursor/rules/frontend/common-ui-reuse.mdc` |
-| Auth & routing | `.cursor/rules/frontend/auth-routing.mdc` |
-| Environment config | `.cursor/rules/frontend/environment.mdc` |
-| user-ui app | `.cursor/rules/frontend/user-ui.mdc` |
+| Monorepo patterns | `.agents/rules/monorepo.md` |
+| Feature catalog workflow | `.agents/rules/documentation.md` |
+| NestJS coding | `.agents/rules/backend/nestjs.md` |
+| Contracts library | `.agents/rules/backend/contracts.md` |
+| Entity module layout | `.agents/rules/backend/module-entity-encapsulation.md` |
+| Database / paging | `.agents/rules/backend/database-model.md` |
+| Mappers | `.agents/rules/backend/mappers.md` |
+| Auth & authorization | `.agents/rules/backend/auth-authorization.md` |
+| Error handling | `.agents/rules/backend/error-handling.md` |
+| Background tasks | `.agents/rules/backend/background-tasks.md` |
+| Bulk async operations | `.agents/rules/backend/bulk-async-operations.md` |
+| Resilience (mutex, transactions, circuit breakers) | `.agents/rules/backend/resilience.md` |
+| Config lifecycle | `.agents/rules/backend/configuration-lifecycle.md` |
+| Runtime vs deployment settings | `.agents/rules/backend/runtime-settings.md` |
+| API conventions | `.agents/rules/backend/api-conventions.md` |
+| Database migrations | `.agents/rules/backend/migrations.md` |
+| Backend testing | `.agents/rules/backend/testing.md` |
+| Angular standards | `.agents/rules/frontend/angular.md` |
+| Admin CRUD template | `.agents/rules/frontend/admin-ui-entity-features.md` |
+| Admin UI core components | `.agents/rules/frontend/admin-ui-core-components.md` |
+| Admin UI styling | `.agents/rules/frontend/admin-ui-styling.md` |
+| common-ui reuse | `.agents/rules/frontend/common-ui-reuse.md` |
+| Auth & routing | `.agents/rules/frontend/auth-routing.md` |
+| Environment config | `.agents/rules/frontend/environment.md` |
+| user-ui app | `.agents/rules/frontend/user-ui.md` |
+| Compatibility | `.agents/rules/no-legacy.md` |
+| Admin UI design | `.agents/rules/frontend/admin-ui-ux.md` |
+| Tailwind | `.agents/rules/frontend/tailwind-styles.md` |
+| Cypress | `.agents/rules/frontend/cypress-tests.md` |
 
 ## Last updated
 
-2026-12-15
+2026-12-29

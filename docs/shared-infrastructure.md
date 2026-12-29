@@ -180,16 +180,17 @@ Startup functions in `backend/src/bootstrap/` are orchestrated through `main.ts`
 Extend these functions for bootstrap concerns; they are not injectable utilities.
 See [features-backend.md](./features-backend.md#startup).
 
-## Backend — Configuration for code outside Nest
+## Backend — Configuration
 
 | Piece | Path | Role |
 |-------|------|------|
+| `SystemConfigService` | `backend/src/system/services/system-config.service.ts` | Import `SystemModule` for live global settings. Read with `get()` and save through the admin API with `update(command)` |
 | `selectedConfig` | `backend/config/index.ts` | The `IConfig` chosen by `NODE_ENV`, for code that runs before Nest (e.g. `run-cluster.ts`) and scripts. Do not read `NODE_ENV` yourself |
 | `resetCypressDatabase` | `backend/src/maintenance/cypress-reset.rules.ts` | Drops the Cypress database; refuses unless env, host and database name all match |
 
 ## Frontend — Cypress support (`frontend/cypress/support/`)
 
-Rules: `.cursor/rules/frontend/cypress-tests.mdc`.
+Rules: `.agents/rules/frontend/cypress-tests.md`.
 
 | File | Purpose |
 |------|---------|
@@ -205,4 +206,4 @@ Rules: `.cursor/rules/frontend/cypress-tests.mdc`.
 
 ## Last updated
 
-2026-12-28
+2026-12-29

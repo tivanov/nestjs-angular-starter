@@ -1,8 +1,49 @@
 # Agent Instructions
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-29
 
 Before building new features, consult the project catalog. After building, update it.
+
+Codex reads this file directly. [CLAUDE.md](CLAUDE.md) imports it for Claude Code.
+
+## Rules
+
+Before planning, editing or reviewing, read [monorepo boundaries](.agents/rules/monorepo.md), [compatibility](.agents/rules/no-legacy.md) and [documentation](.agents/rules/documentation.md).
+
+Read every applicable row by task or file, including all affected layers. Scoped rules use repository-relative `paths` in YAML frontmatter. Claude Code uses the `.claude/rules/nest-angular-starter` symlink. Read matching rules yourself when they are outside the current context. Keep the table and paths aligned when changing rules.
+
+| Scope | Required reading |
+| --- | --- |
+| Backend TypeScript, including contracts | [nestjs](.agents/rules/backend/nestjs.md), [configuration lifecycle](.agents/rules/backend/configuration-lifecycle.md) |
+| Backend source under `backend/src/` | [database model](.agents/rules/backend/database-model.md), [module entity encapsulation](.agents/rules/backend/module-entity-encapsulation.md), [auth authorization](.agents/rules/backend/auth-authorization.md), [error handling](.agents/rules/backend/error-handling.md), [resilience](.agents/rules/backend/resilience.md) |
+| Backend source, admin feature TS, common-ui services or bulk actions | [bulk async operations](.agents/rules/backend/bulk-async-operations.md) |
+| Shared contracts | [contracts](.agents/rules/backend/contracts.md) |
+| Controllers, main.ts and AppModule | [api conventions](.agents/rules/backend/api-conventions.md) |
+| Model to DTO mapping | [mappers](.agents/rules/backend/mappers.md) |
+| Scheduled tasks and TaskTypeEnum | [background tasks](.agents/rules/backend/background-tasks.md) |
+| Deployment files, system module, settings contracts, client or admin form | [runtime settings](.agents/rules/backend/runtime-settings.md) |
+| Database migrations | [migrations](.agents/rules/backend/migrations.md) |
+| Backend specs and test helpers | [testing](.agents/rules/backend/testing.md) |
+| Angular projects including templates and styles | [angular](.agents/rules/frontend/angular.md), [tailwind styles](.agents/rules/frontend/tailwind-styles.md) |
+| Angular TypeScript and templates | [common ui reuse](.agents/rules/frontend/common-ui-reuse.md) |
+| Admin UI | [admin ui core components](.agents/rules/frontend/admin-ui-core-components.md), [admin ui styling](.agents/rules/frontend/admin-ui-styling.md) |
+| Admin screens, components and visual reviews | [admin ui ux](.agents/rules/frontend/admin-ui-ux.md) |
+| Admin or common-ui service TypeScript | [admin ui entity features](.agents/rules/frontend/admin-ui-entity-features.md) |
+| Admin, user and shared auth TypeScript or routing | [auth routing](.agents/rules/frontend/auth-routing.md) |
+| Public user app | [user ui](.agents/rules/frontend/user-ui.md) |
+| Frontend environment files and EnvironmentService | [environment](.agents/rules/frontend/environment.md) |
+| Cypress specs, helpers and configuration | [cypress tests](.agents/rules/frontend/cypress-tests.md) |
+
+## Skills
+
+Combine matching workflows for cross-layer changes. Rules apply independently. Register each skill here and link its directory from `.claude/skills/` with a relative symlink. Keep review and status requests read-only unless changes are requested.
+
+| Request | Workflow |
+| --- | --- |
+| Build an entity and API | [create-backend-entity](.agents/skills/create-backend-entity/SKILL.md) |
+| Build an admin feature | [create-admin-feature](.agents/skills/create-admin-feature/SKILL.md) |
+| Review or redesign an admin screen | [admin-ui-ux-review](.agents/skills/admin-ui-ux-review/SKILL.md) |
+| Review a feature or change | [review-feature](.agents/skills/review-feature/SKILL.md) |
 
 ## Documentation Map
 
@@ -28,18 +69,11 @@ Before building new features, consult the project catalog. After building, updat
 
 ### 2. When implementing
 
-Coding rules live only in [.cursor/rules/](.cursor/rules/). Do not copy them into this file, `CLAUDE.md`, or another rules directory. Adding a rule means adding a `.mdc` file there and nothing else.
-
-Cursor applies those files from their frontmatter. Codex reads this file. Claude Code reads this file through [CLAUDE.md](CLAUDE.md). Those harnesses do not load `.cursor/rules/` on their own, so before implementing:
-
-1. List every `.mdc` file under `.cursor/rules/`, including nested directories.
-2. Read each file's YAML frontmatter.
-3. Follow every rule with `alwaysApply: true`.
-4. Follow every other rule whose `globs` match a file you will read or edit, or whose `description` matches the task. Globs are relative to the repository root. A comma-separated string or a YAML list means any listed pattern matches. Repeat this when the files you touch change.
+Follow the rules and workflows above throughout implementation. Recheck the scope when another layer becomes involved.
 
 ### 3. Test what you built
 
-Read [docs/testing.md](docs/testing.md) before writing tests. How to write them is in `.cursor/rules/backend/testing.mdc` and `.cursor/rules/frontend/cypress-tests.mdc`.
+Read [docs/testing.md](docs/testing.md) before writing tests. How to write them is in `.agents/rules/backend/testing.md` and `.agents/rules/frontend/cypress-tests.md`.
 
 | You changed | Add or update | Run |
 |-------------|---------------|-----|

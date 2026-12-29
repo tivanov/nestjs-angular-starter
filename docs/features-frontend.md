@@ -165,7 +165,7 @@ All extend `BaseApiService` and call `${env.apiUrl}/...`. Located in `frontend/p
 7. Register → `admin-ui/app.routes.ts` + `side-menu.service.ts` + FaIcon in `app.component.ts`
 8. Update this doc and [features-backend.md](./features-backend.md)
 
-See `.cursor/rules/frontend/admin-ui-entity-features.mdc` for detailed patterns.
+See `.agents/rules/frontend/admin-ui-entity-features.md` for detailed patterns.
 
 ## Adding a New Entry
 
@@ -175,4 +175,4 @@ See `.cursor/rules/frontend/admin-ui-entity-features.mdc` for detailed patterns.
 
 ## Last updated
 
-2026-12-28
+2026-12-29
