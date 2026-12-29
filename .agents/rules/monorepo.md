@@ -1,6 +1,6 @@
 # Monorepo Tech and Pattern Rules
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 Use this as the default project context before implementing features or refactors.
 
@@ -47,6 +47,11 @@ Use this as the default project context before implementing features or refactor
     }
     ```
 - App-local enums (not in contracts) follow the same kebab-case value rule.
+- Exception: values defined by an external API or standard, such as AI model names or GeoJSON types. Keep those exactly as defined.
+
+## Naming
+
+A name says what the thing is or does, so a reader does not have to open it. Avoid vague names (`data`, `handle`, `process`, `check`) and names that no longer match the behavior. Check the names of functions, fields, variables and types in every change and review.
 
 ## Implementation Priorities
 

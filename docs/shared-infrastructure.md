@@ -6,7 +6,7 @@
 
 | If you need… | Use this instead | Do NOT create… |
 |--------------|------------------|----------------|
-| Background / scheduled jobs | `TasksModule` + `TaskTypeEnum` + task implementation | Bull queue, Redis queue, separate cron module |
+| Background / scheduled jobs | `TasksModule` + `TaskTypeEnum` + task implementation | A separate cron module, or a queue for work that can wait for the next task run |
 | Distributed locking | `MutexService.execWithMutex()` | Custom lock collection or in-memory mutex |
 | Failure isolation for external calls | `CircuitBreakersService.executeWithCircuitBreaker()` | Ad-hoc retry/circuit logic |
 | MongoDB transactions | `DbTransactionsService.exec()` (requires replica set `rs0`) | Manual session management |

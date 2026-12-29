@@ -6,9 +6,9 @@ paths:
 
 # Background Tasks
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
-**No Bull, Redis, or separate job queue except for jobs that need to start ASAP.** Background work uses `@nestjs/schedule` + MongoDB `Task` documents via `TasksModule`.
+Background work uses `@nestjs/schedule` + MongoDB `Task` documents via `TasksModule`. When a queue is allowed instead: [documentation](../documentation.md#pre-build-gate).
 
 ## Add a new task type
 

@@ -5,7 +5,7 @@ paths:
 
 # NestJS Backend Standards
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 Senior TypeScript/NestJS conventions for this monorepo. For module layout, paging, auth, contracts, and tasks, see the focused rules in this directory.
 
@@ -20,7 +20,7 @@ Senior TypeScript/NestJS conventions for this monorepo. For module layout, pagin
 
 - English for code and docs; strict typing; avoid `any`.
 - PascalCase classes; camelCase variables/methods; kebab-case files.
-- Enum types: PascalCase + `Enum` suffix; members PascalCase; **values kebab-case**.
+- Enums: see [enum conventions](../monorepo.md#enum-conventions).
 - Short, single-purpose functions; early returns; readonly where possible.
 
 ## NestJS module shape

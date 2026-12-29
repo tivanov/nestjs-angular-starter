@@ -5,7 +5,7 @@ paths:
 
 # Contracts Library (`@app/contracts`)
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 Cross-layer types live in `backend/libs/contracts/`. Backend and frontend both import via `@app/contracts`.
 
@@ -16,7 +16,7 @@ Cross-layer types live in `backend/libs/contracts/`. Backend and frontend both i
 | `dto/` | `interface` extending `BaseEntityDto` | None (output shapes) |
 | `commands/` | `class` | `class-validator` decorators |
 | `queries/` | `class` extending `ShapeableQuery` | `class-validator` on filters |
-| `enums/` | string `enum` | kebab-case values |
+| `enums/` | string `enum` | — |
 | `codes/` | `ErrorCode` constants | — |
 
 ## Rules
@@ -25,7 +25,7 @@ Cross-layer types live in `backend/libs/contracts/`. Backend and frontend both i
 - List queries **must** extend `ShapeableQuery` — never a standalone paging DTO.
 - DTOs use `interface`, not `class`. Commands/queries use `class` for validation.
 - Shared enums only in `enums/` — do not duplicate in `backend/src` or frontend apps.
-- Enum: PascalCase type + `Enum` suffix; members PascalCase; values **kebab-case** (`'run-script'`).
+- Enum names and values: see [enum conventions](../monorepo.md#enum-conventions).
 - Export new types from the folder's `index.ts` barrel.
 
 ## Workflow
