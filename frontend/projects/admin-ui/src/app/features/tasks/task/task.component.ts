@@ -17,6 +17,8 @@ import { StatusEnumPipe } from '../../../../../../common-ui/pipes/status-enum.pi
 import { TasksService } from '../../../../../../common-ui/services/tasks.service';
 import { StringUtils } from '../../../../../../common-ui/utils/string-utils';
 import { CardComponent } from '../../../core/components/card/card.component';
+import { LoadErrorComponent } from '../../../core/components/load-error/load-error.component';
+import { SpinnerComponent } from '../../../core/components/spinner/spinner.component';
 import { TaskLogsListComponent } from '../task-logs-list/task-logs-list.component';
 
 @Component({
@@ -31,6 +33,8 @@ import { TaskLogsListComponent } from '../task-logs-list/task-logs-list.componen
     MatSnackBarModule,
     MatCheckboxModule,
     CardComponent,
+    LoadErrorComponent,
+    SpinnerComponent,
     TaskLogsListComponent,
     StatusEnumPipe,
   ],
@@ -42,6 +46,7 @@ export class TaskComponent extends BaseEditComponent<TaskDto> {
   private readonly tasksService = inject(TasksService);
 
   load(id: string) {
+    this.dataLoaded.set(false);
     this.tasksService.getOne(id).pipe(takeUntil(this.ngUnsubscribe)).subscribe({
       next: (task) => {
         this.entity = task;

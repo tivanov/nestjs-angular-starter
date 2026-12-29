@@ -25,6 +25,8 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { EnvironmentService } from '../../../../../../common-ui/services/environment.service';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { CardComponent } from '../../../core/components/card/card.component';
+import { LoadErrorComponent } from '../../../core/components/load-error/load-error.component';
+import { SpinnerComponent } from '../../../core/components/spinner/spinner.component';
 
 @Component({
   selector: 'app-user',
@@ -42,8 +44,10 @@ import { CardComponent } from '../../../core/components/card/card.component';
     MatIconModule,
     MatProgressBarModule,
     MatCheckboxModule,
-    CardComponent
-],
+    CardComponent,
+    LoadErrorComponent,
+    SpinnerComponent,
+  ],
   templateUrl: './user.component.html',
   styleUrl: './user.component.scss',
 })
@@ -70,6 +74,11 @@ export class UserComponent extends BaseEditComponent<UserDto> {
   }
 
   load(id: string) {
+    // Reloads of a shown user keep the page in place.
+    if (!this.entity) {
+      this.dataLoaded.set(false);
+    }
+
     this.usersService.getById(id).subscribe({
       next: this.onUserLoaded.bind(this),
       error: this.onFetchError.bind(this),
@@ -78,6 +87,7 @@ export class UserComponent extends BaseEditComponent<UserDto> {
 
   onUserLoaded(user: UserDto) {
     this.entity = user;
+    this.dataLoaded.set(true);
     this.form.patchValue(user);
     this.form.get('password').clearValidators();
     this.form.get('password').disable();

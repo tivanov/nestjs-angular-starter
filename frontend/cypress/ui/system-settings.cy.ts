@@ -51,14 +51,40 @@ describe('System settings (UI)', () => {
     cy.get('[data-testid="system-save"]').should('be.disabled');
   });
 
-  it('shows the error when the configuration cannot be read', () => {
-    cy.intercept('GET', exactly('/system-config'), {
-      statusCode: 500,
-      body: { statusCode: 500, message: 'Configuration is unavailable' },
+  it('does not offer saving until the configuration has arrived', () => {
+    let respond: () => void;
+    const held = new Promise<void>((resolve) => (respond = resolve));
+    cy.intercept('GET', exactly('/system-config'), (req) => held.then(() => req.reply({ body: buildSystemConfig() })));
+
+    cy.visit('/system-settings');
+
+    cy.get('[data-testid="system-loading"]').should('be.visible');
+    cy.get('[data-testid="system-save"]').should('not.exist');
+    cy.then(() => respond());
+    cy.get('[data-testid="system-save"]').should('be.enabled');
+  });
+
+  it('offers a retry instead of the form when the configuration cannot be read', () => {
+    let attempts = 0;
+    cy.intercept('GET', exactly('/system-config'), (req) => {
+      attempts += 1;
+      if (attempts === 1) {
+        req.reply({ statusCode: 500, body: { statusCode: 500, message: 'Configuration is unavailable' } });
+      } else {
+        req.reply({ body: buildSystemConfig({ announcement: 'Back at 10:00' }) });
+      }
     });
 
     cy.visit('/system-settings');
 
     cy.contains('Configuration is unavailable').should('be.visible');
+    cy.get('[data-testid="system-load-error"]').should('be.visible');
+    cy.get('[data-testid="system-save"]').should('not.exist');
+    cy.checkSeriousA11y();
+
+    cy.contains('button', 'Retry').click();
+
+    cy.get('[data-testid="system-announcement"]').should('have.value', 'Back at 10:00');
+    cy.get('[data-testid="system-save"]').should('be.enabled');
   });
 });

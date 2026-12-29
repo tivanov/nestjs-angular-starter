@@ -215,4 +215,29 @@ describe('User access (UI)', () => {
     cy.wait('@unblock');
     cy.get('[data-testid="user-block-status"]').should('contain', 'Active');
   });
+
+  it('offers a retry, not a create form, when the user cannot be read', () => {
+    const item = buildUser(UserRoleEnum.Manager, { firstName: 'Retried' });
+    let attempts = 0;
+    cy.intercept('GET', exactly(`/users/${item.id}`), (req) => {
+      attempts += 1;
+      if (attempts === 1) {
+        req.reply({ statusCode: 500, body: { statusCode: 500, message: 'Read failed' } });
+      } else {
+        req.reply({ body: item });
+      }
+    });
+    cy.intercept('GET', exactly('/login-records'), { body: buildPagedList([]) });
+
+    cy.visit(`/users/${item.id}`);
+
+    cy.get('[data-testid="user-load-error"]').should('be.visible');
+    cy.get('[data-testid="user-save"]').should('not.exist');
+    cy.checkSeriousA11y();
+
+    cy.contains('button', 'Retry').click();
+
+    cy.get('[data-testid="user-firstname"]').should('have.value', 'Retried');
+    cy.get('[data-testid="user-save"]').should('contain', 'Save');
+  });
 });

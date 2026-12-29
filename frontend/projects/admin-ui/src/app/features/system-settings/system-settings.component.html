@@ -1,34 +1,43 @@
 <app-card titleText="System Settings">
-  <form [formGroup]="this.form" class="flex flex-row w-full flex-wrap mb-4">
-    <div class="w-full p-2">
-      <mat-slide-toggle
-        formControlName="maintenanceMode"
-        data-testid="system-maintenance-mode">
-        Maintenance mode
-      </mat-slide-toggle>
-    </div>
+  @if (!this.dataLoaded()) {
+    <app-spinner data-testid="system-loading" />
+  } @else if (!this.entity) {
+    <app-load-error
+      data-testid="system-load-error"
+      message="The settings could not be loaded."
+      (retry)="this.load()" />
+  } @else {
+    <form [formGroup]="this.form" class="flex flex-row w-full flex-wrap mb-4">
+      <div class="w-full p-2">
+        <mat-slide-toggle
+          formControlName="maintenanceMode"
+          data-testid="system-maintenance-mode">
+          Maintenance mode
+        </mat-slide-toggle>
+      </div>
 
-    <mat-form-field class="w-full p-2">
-      <mat-label>Announcement</mat-label>
-      <textarea
-        matInput
-        rows="3"
-        formControlName="announcement"
-        data-testid="system-announcement"></textarea>
-      <mat-error *hasError="'maxlength'">Maximum 500 characters</mat-error>
-    </mat-form-field>
+      <mat-form-field class="w-full p-2">
+        <mat-label>Announcement</mat-label>
+        <textarea
+          matInput
+          rows="3"
+          formControlName="announcement"
+          data-testid="system-announcement"></textarea>
+        <mat-error *hasError="'maxlength'">Maximum 500 characters</mat-error>
+      </mat-form-field>
 
-    <div class="w-full flex flex-row-reverse p-2">
-      <button
-        type="button"
-        matButton="filled"
-        color="primary"
-        class="ml-2 font-bold rounded"
-        data-testid="system-save"
-        [disabled]="this.form.invalid"
-        (click)="this.save()">
-        Save
-      </button>
-    </div>
-  </form>
+      <div class="w-full flex flex-row-reverse p-2">
+        <button
+          type="button"
+          matButton="filled"
+          color="primary"
+          class="ml-2 font-bold rounded"
+          data-testid="system-save"
+          [disabled]="this.form.invalid"
+          (click)="this.save()">
+          Save
+        </button>
+      </div>
+    </form>
+  }
 </app-card>

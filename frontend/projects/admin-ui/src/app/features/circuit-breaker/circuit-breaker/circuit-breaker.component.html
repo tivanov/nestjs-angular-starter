@@ -1,5 +1,10 @@
 @if (!this.dataLoaded()) {
   <app-spinner />
+} @else if (!this.entity) {
+  <app-load-error
+    data-testid="circuit-breaker-load-error"
+    message="The circuit breaker could not be loaded."
+    (retry)="this.load(this.entityId)" />
 }
 @if (this.entity) {
   <app-card titleText="Actions">

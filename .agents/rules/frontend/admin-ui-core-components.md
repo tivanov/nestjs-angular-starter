@@ -5,7 +5,7 @@ paths:
 
 # admin-ui Core Components
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 Reusable UI lives in `frontend/projects/admin-ui/src/app/core/components/`. **Use these before `mat-card`, raw `<p>`/`<span>`, or new wrapper components.**
 
@@ -78,6 +78,7 @@ Omit `type` for plain strings. Shows `N/A` when value is null/undefined.
 |-----------|----------|---------|
 | `SpinnerComponent` | `app-spinner` | Inline or backdrop loading indicator. See [loading rules](common-ui-reuse.md#loading-indicators). |
 | `SectionDividerComponent` | `app-section-divider` | Titled subsection inside a card |
+| `LoadErrorComponent` | `app-load-error` | A page or section whose load failed: message and Retry, in place of the form |
 | `ValidationErrorComponent` | `app-validation-error` | Form validation messages |
 
 ## Reference screens

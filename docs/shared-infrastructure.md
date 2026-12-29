@@ -111,6 +111,7 @@ New migrations go in `backend/src/migrations/scripts/` via the generator. See [m
 | `BaseApiService` | `frontend/projects/common-ui/base/base-api.service.ts` | HTTP services: `HttpClient`, `queryToParams()` |
 | `BaseListComponent<T>` | `frontend/projects/common-ui/base/base-list.component.ts` | Admin list pages: paging, filters, MatTable |
 | `BaseEditComponent<T>` | `frontend/projects/common-ui/base/base-edit.component.ts` | Admin create/edit/detail pages |
+| `LoadErrorComponent` (`app-load-error`) | `frontend/projects/admin-ui/src/app/core/components/load-error/` | Failed-load message with Retry, shown instead of the form so defaults cannot be saved over stored data |
 | `BasePickerComponent<T>` | `frontend/projects/common-ui/base/base-picker.component.ts` | Entity picker controls (no concrete pickers yet) |
 | `BaseInputComponent` | `frontend/projects/common-ui/base/base-input.component.ts` | Reusable form input (no concrete inputs yet) |
 | `BaseButtonComponent` | `frontend/projects/common-ui/base/base-button.component.ts` | Reusable button (no concrete buttons yet) |

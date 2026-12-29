@@ -32,6 +32,11 @@ export abstract class BaseEditComponent<T>
 
   protected readonly dialog = inject(MatDialog);
 
+  /** The ID in the URL, or null on a create page. */
+  get entityId(): string | null {
+    return this.route.snapshot.paramMap.get('id');
+  }
+
   ngOnInit() {
     this.buildForm();
   }

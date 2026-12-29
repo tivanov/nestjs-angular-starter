@@ -10,12 +10,16 @@ import { HasErrorRootDirective } from '../../../../../common-ui/directives/has-e
 import { SystemConfigDto } from '@app/contracts';
 import { BaseEditComponent } from '../../../../../common-ui/base/base-edit.component';
 import { CardComponent } from '../../core/components/card/card.component';
+import { LoadErrorComponent } from '../../core/components/load-error/load-error.component';
+import { SpinnerComponent } from '../../core/components/spinner/spinner.component';
 import { SystemConfigService } from '../../../../../common-ui/services/system-config.service';
 
 @Component({
   selector: 'app-system-settings',
   imports: [
     CardComponent,
+    SpinnerComponent,
+    LoadErrorComponent,
     MatFormFieldModule,
     ReactiveFormsModule,
     MatInputModule,
@@ -33,7 +37,8 @@ export class SystemSettingsComponent
 {
   private readonly systemConfigService = inject(SystemConfigService);
 
-  override load(id: string) {
+  override load() {
+    this.dataLoaded.set(false);
     this.systemConfigService.get().subscribe({
       next: this.onEntityLoaded.bind(this),
       error: this.onFetchError.bind(this),
@@ -47,9 +52,9 @@ export class SystemSettingsComponent
     });
   }
 
+  // Not calling super: it marks the page as loaded before the settings arrive.
   override ngAfterViewInit(): void {
-    super.ngAfterViewInit();
-    this.load(null);
+    this.load();
   }
 
   save() {
@@ -69,5 +74,6 @@ export class SystemSettingsComponent
   private onEntityLoaded(response: SystemConfigDto): void {
     this.entity = response;
     this.form.patchValue(response);
+    this.dataLoaded.set(true);
   }
 }

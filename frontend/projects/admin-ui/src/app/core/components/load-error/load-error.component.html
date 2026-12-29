@@ -1,0 +1,6 @@
+<div role="alert" class="flex flex-col items-start gap-2 p-2">
+  <p>{{ this.message() }}</p>
+  <button type="button" matButton="filled" (click)="this.retry.emit()">
+    Retry
+  </button>
+</div>

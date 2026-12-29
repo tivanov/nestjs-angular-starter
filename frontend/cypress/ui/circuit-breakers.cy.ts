@@ -129,4 +129,27 @@ describe('Circuit breakers (UI)', () => {
 
     cy.contains('Reset refused').should('be.visible');
   });
+
+  it('offers a retry instead of an endless spinner when the breaker cannot be read', () => {
+    const item = buildCircuitBreaker({ state: 'open' });
+    let attempts = 0;
+    cy.intercept('GET', exactly(`/circuit-breakers/${item.id}`), (req) => {
+      attempts += 1;
+      if (attempts === 1) {
+        req.reply({ statusCode: 500, body: { statusCode: 500, message: 'Read failed' } });
+      } else {
+        req.reply({ body: item });
+      }
+    });
+
+    cy.visit(`/circuit-breakers/${item.id}`);
+
+    cy.get('[data-testid="circuit-breaker-load-error"]').should('be.visible');
+    cy.get('[data-testid="circuit-breaker-reset"]').should('not.exist');
+    cy.checkSeriousA11y();
+
+    cy.contains('button', 'Retry').click();
+
+    cy.get('[data-testid="circuit-breaker-reset"]').should('be.visible');
+  });
 });

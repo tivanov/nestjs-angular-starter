@@ -91,4 +91,29 @@ describe('Tasks list (UI)', () => {
     cy.wait('@update').its('request.body').should('include', { name: 'After' });
     cy.location('pathname').should('eq', '/tasks/list');
   });
+
+  it('offers a retry, not a create form, when the task cannot be read', () => {
+    const item = buildTask({ name: 'Retried', type: TaskTypeEnum.RunScript });
+    let attempts = 0;
+    cy.intercept('GET', exactly(`/tasks/${item.id}`), (req) => {
+      attempts += 1;
+      if (attempts === 1) {
+        req.reply({ statusCode: 500, body: { statusCode: 500, message: 'Read failed' } });
+      } else {
+        req.reply({ body: item });
+      }
+    });
+    cy.intercept('GET', exactly('/task-logs'), { body: buildPagedList([]) });
+
+    cy.visit(`/tasks/${item.id}`);
+
+    cy.get('[data-testid="task-load-error"]').should('be.visible');
+    cy.get('[data-testid="task-save"]').should('not.exist');
+    cy.checkSeriousA11y();
+
+    cy.contains('button', 'Retry').click();
+
+    cy.get('[data-testid="task-name"]').should('have.value', 'Retried');
+    cy.get('[data-testid="task-save"]').should('contain', 'Save');
+  });
 });

@@ -1,54 +1,64 @@
-<app-card titleText="Task Info">
-  <form class="w-full" [formGroup]="form" (ngSubmit)="onSubmit()">
-    <mat-form-field class="w-full sm:px-2 sm:w-1/2">
-      <mat-label>Type</mat-label>
-      <mat-select
-        formControlName="type"
-        data-testid="task-type"
-        (valueChange)="this.onTypeChange($event)">
-        @for (type of this.types; track type) {
-        <mat-option [value]="type">
-          {{ type | statusEnum }}
-        </mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+@if (this.entityId && !this.entity) {
+  @if (!this.dataLoaded()) {
+    <app-spinner />
+  } @else {
+    <app-load-error
+      data-testid="task-load-error"
+      message="The task could not be loaded."
+      (retry)="this.load(this.entityId)" />
+  }
+} @else {
+  <app-card titleText="Task Info">
+    <form class="w-full" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <mat-form-field class="w-full sm:px-2 sm:w-1/2">
+        <mat-label>Type</mat-label>
+        <mat-select
+          formControlName="type"
+          data-testid="task-type"
+          (valueChange)="this.onTypeChange($event)">
+          @for (type of this.types; track type) {
+          <mat-option [value]="type">
+            {{ type | statusEnum }}
+          </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
 
-    <mat-form-field class="w-full sm:px-2 sm:w-1/2">
-      <mat-label>Name</mat-label>
-      <input matInput formControlName="name" data-testid="task-name" />
-    </mat-form-field>
+      <mat-form-field class="w-full sm:px-2 sm:w-1/2">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" data-testid="task-name" />
+      </mat-form-field>
 
-    <mat-checkbox
-      class="w-full sm:px-2 sm:w-1/2"
-      data-testid="task-active"
-      formControlName="active">
-      Active
-    </mat-checkbox>
-    <mat-checkbox
-      class="w-full sm:px-2 sm:w-1/2"
-      formControlName="runImmediately">
-      Run Immediately
-    </mat-checkbox>
+      <mat-checkbox
+        class="w-full sm:px-2 sm:w-1/2"
+        data-testid="task-active"
+        formControlName="active">
+        Active
+      </mat-checkbox>
+      <mat-checkbox
+        class="w-full sm:px-2 sm:w-1/2"
+        formControlName="runImmediately">
+        Run Immediately
+      </mat-checkbox>
 
-    <mat-checkbox class="w-full sm:px-2 sm:w-1/2" formControlName="runOnce">
-      Run Once
-    </mat-checkbox>
+      <mat-checkbox class="w-full sm:px-2 sm:w-1/2" formControlName="runOnce">
+        Run Once
+      </mat-checkbox>
 
-    <mat-form-field class="w-full sm:px-2 sm:w-1/2">
-      <mat-label>Timeout (miliseconds)</mat-label>
-      <input matInput formControlName="timeout" />
-      <mat-hint>Required for run once tasks</mat-hint>
-    </mat-form-field>
+      <mat-form-field class="w-full sm:px-2 sm:w-1/2">
+        <mat-label>Timeout (miliseconds)</mat-label>
+        <input matInput formControlName="timeout" />
+        <mat-hint>Required for run once tasks</mat-hint>
+      </mat-form-field>
 
-    <mat-form-field class="w-full sm:px-2 sm:w-1/2">
-      <mat-label>Cron String</mat-label>
-      <input matInput formControlName="cronString" data-testid="task-cron" />
-      <mat-hint>Required for recurring tasks</mat-hint>
-    </mat-form-field>
+      <mat-form-field class="w-full sm:px-2 sm:w-1/2">
+        <mat-label>Cron String</mat-label>
+        <input matInput formControlName="cronString" data-testid="task-cron" />
+        <mat-hint>Required for recurring tasks</mat-hint>
+      </mat-form-field>
 
-    <div class="w-full p-2 flex">
-      <pre>
+      <div class="w-full p-2 flex">
+        <pre>
         *    *    *    *    *    *
         ┬    ┬    ┬    ┬    ┬    ┬
         │    │    │    │    │    │
@@ -59,69 +69,70 @@
         │    └──────────────────── minute (0 - 59)
         └───────────────────────── second (0 - 59, OPTIONAL)
         </pre
-      >
-      <div class="ml-4 font-mono">
-        <p>Examples:</p>
-        <p>
-          42 * * * * - Execute when the minute is 42 (e.g. 19:42, 20:42, etc.)
-        </p>
-        <p>* * * * * * - Every second</p>
-        <p>0 */5 * * * * - Execute a cron job every 5 Minutes.</p>
-        <p>0 */10 * * * * - Every 10 minutes</p>
-        <p>0 */30 * * * * - Every 30 minutes</p>
-        <p>0 0-23/1 * * * - Every hour</p>
-        <p>0 01 * * * - Every day at 1 AM</p>
-        <p>0 15 * * * - Every day at 3 PM</p>
+        >
+        <div class="ml-4 font-mono">
+          <p>Examples:</p>
+          <p>
+            42 * * * * - Execute when the minute is 42 (e.g. 19:42, 20:42, etc.)
+          </p>
+          <p>* * * * * * - Every second</p>
+          <p>0 */5 * * * * - Execute a cron job every 5 Minutes.</p>
+          <p>0 */10 * * * * - Every 10 minutes</p>
+          <p>0 */30 * * * * - Every 30 minutes</p>
+          <p>0 0-23/1 * * * - Every hour</p>
+          <p>0 01 * * * - Every day at 1 AM</p>
+          <p>0 15 * * * - Every day at 3 PM</p>
+        </div>
       </div>
-    </div>
 
-    <mat-form-field class="w-full sm:px-2">
-      <mat-label>Parameters (JSON)</mat-label>
-      <textarea matInput formControlName="params"></textarea>
-    </mat-form-field>
+      <mat-form-field class="w-full sm:px-2">
+        <mat-label>Parameters (JSON)</mat-label>
+        <textarea matInput formControlName="params"></textarea>
+      </mat-form-field>
 
-    <mat-form-field class="w-full sm:px-2">
-      <mat-label>Script (JS)</mat-label>
-      <textarea matInput formControlName="script"></textarea>
-      <mat-hint>
-        A `task` variable containing task data and `logger` variable for logging
-        will be available in the context of the script.
-      </mat-hint>
-    </mat-form-field>
+      <mat-form-field class="w-full sm:px-2">
+        <mat-label>Script (JS)</mat-label>
+        <textarea matInput formControlName="script"></textarea>
+        <mat-hint>
+          A `task` variable containing task data and `logger` variable for logging
+          will be available in the context of the script.
+        </mat-hint>
+      </mat-form-field>
 
-    <div class="w-full flex flex-row-reverse">
-      <button
-        matButton="filled"
-        color="primary"
-        class="ml-2 font-bold rounded"
-        type="submit"
-        data-testid="task-save"
-        [disabled]="!form.valid || !dataLoaded()">
-        {{ entity ? 'Save' : 'Create' }}
-      </button>
+      <div class="w-full flex flex-row-reverse">
+        <button
+          matButton="filled"
+          color="primary"
+          class="ml-2 font-bold rounded"
+          type="submit"
+          data-testid="task-save"
+          [disabled]="!form.valid || !dataLoaded()">
+          {{ entity ? 'Save' : 'Create' }}
+        </button>
 
-      <button
-        matButton
-        color="warn"
-        class="ml-2 font-bold rounded"
-        type="button"
-        (click)="reset()">
-        Cancel
-      </button>
+        <button
+          matButton
+          color="warn"
+          class="ml-2 font-bold rounded"
+          type="button"
+          (click)="reset()">
+          Cancel
+        </button>
 
-      <button
-        matButton
-        color="warn"
-        class="ml-2 font-bold rounded"
-        type="button"
-        (click)="exit()">
-        Exit
-      </button>
-    </div>
-  </form>
-</app-card>
-@if (entity) {
-<app-card titleText="Task Logs">
-  <app-task-logs-list [taskId]="entity.id" />
-</app-card>
+        <button
+          matButton
+          color="warn"
+          class="ml-2 font-bold rounded"
+          type="button"
+          (click)="exit()">
+          Exit
+        </button>
+      </div>
+    </form>
+  </app-card>
+  @if (entity) {
+  <app-card titleText="Task Logs">
+    <app-task-logs-list [taskId]="entity.id" />
+  </app-card>
+  }
 }

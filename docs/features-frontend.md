@@ -52,7 +52,7 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 |-------|-----------|-------------|
 | `/tasks/list` | `TasksListComponent` | Task list with start/stop toggles |
 | `/tasks/create` | `TaskComponent` | Create task using `BaseEditComponent`; request body omits entity ID |
-| `/tasks/:id` | `TaskComponent` | Edit task using `BaseEditComponent`, shared reset/error/navigation behavior, embedded task logs; update ID is sent in the URL |
+| `/tasks/:id` | `TaskComponent` | Edit task using `BaseEditComponent`, shared reset/error/navigation behavior, embedded task logs; update ID is sent in the URL. A failed load offers Retry instead of the form (also on `/users/:id` and `/circuit-breakers/:id`) |
 | `/tasks/logs` | `TaskLogsListComponent` | Global task log list |
 | `/tasks/logs/:id` | `TaskLogComponent` | Task log detail |
 
@@ -65,7 +65,7 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 #### System Settings
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/system-settings` | `SystemSettingsComponent` | Maintenance-mode toggle and announcement text, saved with `PUT /system-config` |
+| `/system-settings` | `SystemSettingsComponent` | Maintenance-mode toggle and announcement text, saved with `PUT /system-config`. The form and Save appear only after the settings load; a failed load offers Retry |
 
 #### System Health
 | Route | Component | Description |

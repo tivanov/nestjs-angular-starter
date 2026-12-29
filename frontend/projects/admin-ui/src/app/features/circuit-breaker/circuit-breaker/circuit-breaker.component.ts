@@ -18,6 +18,7 @@ import { CircuitBreakerDto } from '@app/contracts';
 import { BaseEditComponent } from '../../../../../../common-ui/base/base-edit.component';
 import { CircuitBreakersService } from '../../../../../../common-ui/services/circuit-breakers.service';
 import { CardComponent } from '../../../core/components/card/card.component';
+import { LoadErrorComponent } from '../../../core/components/load-error/load-error.component';
 import { SpinnerComponent } from '../../../core/components/spinner/spinner.component';
 import { AppTextComponent } from '../../../core/components/text/text.component';
 
@@ -32,6 +33,7 @@ import { AppTextComponent } from '../../../core/components/text/text.component';
     MatIconModule,
     MatCheckboxModule,
     SpinnerComponent,
+    LoadErrorComponent,
     CardComponent,
     AppTextComponent,
     MatDatepickerModule,
@@ -58,12 +60,7 @@ export class CircuitBreakerComponent
         this.entity = circuitBreaker;
         this.dataLoaded.set(true);
       },
-      error: (error) => {
-        console.error(error);
-        this.snackBar.open(this.extractErrorMessage(error), 'Close', {
-          duration: 5000,
-        });
-      },
+      error: this.onFetchError.bind(this),
     });
   }
 
