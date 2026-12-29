@@ -54,30 +54,27 @@ export class AlertsService extends BaseService<Alert> {
     );
   }
 
-  async info(message: string, jsonData?: string, organisation?: string) {
+  async info(message: string, jsonData?: string) {
     return await this.baseCreate({
       type: AlertTypeEnum.Info,
       message,
       jsonData,
-      organisation,
     });
   }
 
-  async error(message: string, jsonData?: string, organisation?: string) {
+  async error(message: string, jsonData?: string) {
     return await this.baseCreate({
       type: AlertTypeEnum.Error,
       message,
       jsonData,
-      organisation,
     });
   }
 
-  async debug(message: string, jsonData?: string, organisation?: string) {
+  async debug(message: string, jsonData?: string) {
     return await this.baseCreate({
       type: AlertTypeEnum.Debug,
       message,
       jsonData,
-      organisation,
     });
   }
 
