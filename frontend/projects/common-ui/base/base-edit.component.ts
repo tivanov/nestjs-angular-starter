@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { combineLatest, delay, take, takeUntil } from 'rxjs';
+import { delay, takeUntil } from 'rxjs';
 import { BaseComponent } from './base.component';
 
 @Component({
@@ -39,26 +39,12 @@ export abstract class BaseEditComponent<T>
   ngAfterViewInit(): void {
     this.dataLoaded.set(false);
 
-    combineLatest([this.route.paramMap, this.route.queryParams.pipe(take(1))])
+    this.route.paramMap
       .pipe(delay(0), takeUntil(this.ngUnsubscribe))
-      .subscribe(([params, queryParams]) => {
+      .subscribe((params) => {
         if (params.get('id')) {
           this.load(params.get('id') ?? '');
         } else {
-          setTimeout(() => {
-            const patch: Record<string, string> = {};
-            if (queryParams['organisationId']) {
-              patch['organisation'] = queryParams['organisationId'];
-            }
-
-            if (queryParams['campaignId']) {
-              patch['campaign'] = queryParams['campaignId'];
-            }
-
-            if (Object.keys(patch).length) {
-              this.form.patchValue(patch);
-            }
-          }, 500);
           this.dataLoaded.set(true);
         }
       });
@@ -81,7 +67,6 @@ export abstract class BaseEditComponent<T>
       duration: 5000,
     });
     console.error(error);
-    this.dataLoaded.set(true);
     this.dataLoaded.set(true);
   }
 
