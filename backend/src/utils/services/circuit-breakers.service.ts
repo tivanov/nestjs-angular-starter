@@ -32,9 +32,15 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
       filter.resourceId = query.resourceId;
     }
 
+    const options = this.getPaginationOptions(query);
+    if (!query.sortBy) {
+      // Problems first. Descending by value gives open, half-open, closed.
+      options.sort = { state: -1, lastFailureTime: -1, _id: -1 };
+    }
+
     return await (this.objectModel as PaginateModel<CircuitBreaker>).paginate(
       filter,
-      this.getPaginationOptions(query),
+      options,
     );
   }
 

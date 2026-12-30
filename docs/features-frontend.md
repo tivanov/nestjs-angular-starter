@@ -75,7 +75,7 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 #### Circuit Breakers
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/circuit-breakers/list` | `CircuitBreakersListComponent` | Filterable circuit breaker list |
+| `/circuit-breakers/list` | `CircuitBreakersListComponent` | Filterable circuit breaker list, failing breakers first (order set by the API) |
 | `/circuit-breakers/:id` | `CircuitBreakerComponent` | View breaker; reset (not closed), open (closed), set next attempt time (open) |
 
 #### Migrations

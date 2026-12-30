@@ -59,6 +59,16 @@ export class CircuitBreakersListComponent
     });
   }
 
+  public override populateShapeableQuery($event: {
+    pageIndex: number;
+    pageSize?: number;
+  }) {
+    // No sort: the API lists failing breakers first, newest failure on top.
+    const { sortBy, sortDirection, ...query } =
+      super.populateShapeableQuery($event);
+    return query;
+  }
+
   public override buildForm(): void {
     this.filterForm = this.formBuilder.group({
       operation: [],

@@ -27,6 +27,14 @@ describe('Circuit breakers (UI)', () => {
     cy.checkSeriousA11y();
   });
 
+  it('leaves the order to the API', () => {
+    cy.intercept('GET', exactly('/circuit-breakers'), { body: buildPagedList([]) }).as('breakers');
+
+    cy.visit('/circuit-breakers/list');
+
+    cy.wait('@breakers').its('request.query').should('not.have.any.keys', 'sortBy', 'sortDirection');
+  });
+
   it('shows an empty table and the error of a failed read', () => {
     cy.intercept('GET', exactly('/circuit-breakers'), {
       statusCode: 500,

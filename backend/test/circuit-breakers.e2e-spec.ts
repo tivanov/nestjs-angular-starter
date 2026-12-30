@@ -1,6 +1,13 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { CircuitBreakerOperationEnum } from '@app/contracts';
+import {
+  type CircuitBreakerDto,
+  CircuitBreakerOperationEnum,
+  CircuitBreakerStateEnum,
+} from '@app/contracts';
+import { getModelToken } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
+import { CircuitBreaker } from '../src/utils/model/circuit-breaker.model.js';
 import { closeTestApp, createTestApp } from './support/create-test-app.js';
 import { clearDatabase } from './support/e2e-db.js';
 import { loginAsAdmin, seedAdminUser } from './support/auth.helper.js';
@@ -31,6 +38,46 @@ describe('Circuit breakers (e2e)', () => {
 
   afterAll(async () => {
     await closeTestApp(app);
+  });
+
+  it('lists open, then half-open, then closed, newest failure first', async () => {
+    const model = app.get<Model<CircuitBreaker>>(
+      getModelToken(CircuitBreaker.name),
+    );
+    const breaker = (
+      resourceId: string,
+      state: CircuitBreakerStateEnum,
+      day: number,
+    ) => ({
+      operation: CircuitBreakerOperationEnum.ExternalApi,
+      resourceId,
+      state,
+      lastFailureTime: new Date(Date.UTC(2026, 0, day)),
+    });
+    // Created so that creation order would put a healthy breaker on top.
+    const created = await model.create([
+      breaker('sort-open-old', CircuitBreakerStateEnum.Open, 1),
+      breaker('sort-half-open', CircuitBreakerStateEnum.HalfOpen, 3),
+      breaker('sort-open-new', CircuitBreakerStateEnum.Open, 2),
+      breaker('sort-closed', CircuitBreakerStateEnum.Closed, 4),
+    ]);
+
+    const response = await request(app.getHttpServer())
+      .get('/v1/circuit-breakers')
+      .set({ Authorization: `Bearer ${token}` })
+      .expect(200);
+
+    const listed = response.body.docs
+      .map((doc: CircuitBreakerDto) => doc.resourceId)
+      .filter((resourceId: string) => resourceId.startsWith('sort-'));
+    expect(listed).toEqual([
+      'sort-open-new',
+      'sort-open-old',
+      'sort-half-open',
+      'sort-closed',
+    ]);
+
+    await model.deleteMany({ _id: { $in: created.map((doc) => doc._id) } });
   });
 
   it('open, set-next-attempt-time and reset change the stored state', async () => {

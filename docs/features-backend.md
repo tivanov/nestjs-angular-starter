@@ -100,7 +100,7 @@ also denies access and refresh for live sessions.
 | GET    | `/system-config`              | Admin | Get system configuration (created with defaults on first read) |
 | PUT    | `/system-config`              | Admin | Update `maintenanceMode` / `announcement` (`UpdateSystemConfigCommand`) |
 | GET    | `/health`                     | Admin | Application health check |
-| GET    | `/circuit-breakers`           | Admin | List circuit breakers    |
+| GET    | `/circuit-breakers`           | Admin | List circuit breakers. Without `sortBy`: open, half-open, closed, newest failure first |
 | GET    | `/circuit-breakers/:id`       | Admin | Get circuit breaker      |
 | POST   | `/circuit-breakers/:id/reset` | Admin | Reset circuit breaker    |
 | POST   | `/circuit-breakers/:id/open` | Admin | Force the breaker open for its reset timeout |
