@@ -70,7 +70,7 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 #### System Health
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/system-health` | `SystemHealthComponent` | MongoDB and overall app health via Terminus |
+| `/system-health` | `SystemHealthComponent` | MongoDB and overall app health via Terminus. A 503 with health details is shown as an unhealthy result; any other failure replaces the result with Retry |
 
 #### Circuit Breakers
 | Route | Component | Description |

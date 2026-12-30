@@ -1,5 +1,10 @@
 @if (!this.dataLoaded()) {
   <app-spinner />
+} @else if (!this.result()) {
+  <app-load-error
+    data-testid="system-health-load-error"
+    message="The health check could not be run."
+    (retry)="this.load()" />
 }
 @if (this.result(); as health) {
   <app-card titleText="System Health">
@@ -21,6 +26,7 @@
         matButton="filled"
         color="primary"
         class="font-bold rounded"
+        [disabled]="!this.dataLoaded()"
         (click)="this.load()">
         Refresh
       </button>
