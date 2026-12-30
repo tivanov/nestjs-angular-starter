@@ -13,6 +13,9 @@ import {
   MigrateCommand,
   MigrationRunSourceEnum,
   UserRoleEnum,
+  MigrationDto,
+  MigrationPlanDto,
+  MigrationRunResultDto,
 } from '@app/contracts';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import { JwtGuard } from '../../auth/guards/jwt.guard.js';
@@ -31,12 +34,12 @@ export class MigrationsController {
   ) {}
 
   @Get()
-  async get() {
+  async get(): Promise<MigrationDto[]> {
     return MigrationMappers.toDtos(await this.migrationRunnerService.status());
   }
 
   @Get('plan')
-  async plan(@Query() query: GetMigrationPlanQuery) {
+  async plan(@Query() query: GetMigrationPlanQuery): Promise<MigrationPlanDto> {
     return MigrationMappers.toPlanDto(
       await this.migrationRunnerService.plan(query.target),
     );
@@ -45,7 +48,10 @@ export class MigrationsController {
   /** Responds 200 even when a step failed; `success` in the body says so. */
   @Post('migrate')
   @HttpCode(HttpStatus.OK)
-  async migrate(@Body() command: MigrateCommand, @LoggedInUser() user: User) {
+  async migrate(
+    @Body() command: MigrateCommand,
+    @LoggedInUser() user: User,
+  ): Promise<MigrationRunResultDto> {
     return MigrationMappers.toRunResultDto(
       await this.migrationRunnerService.migrate(
         command.target,

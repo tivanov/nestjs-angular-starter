@@ -18,6 +18,7 @@ import {
   UpdateTaskCommand,
 } from '@app/contracts';
 import { AppBadRequestException } from 'src/shared/exceptions/app-bad-request-exception.js';
+import { DeleteResult } from 'mongodb';
 
 @Injectable()
 export class TasksService extends BaseService<Task> {
@@ -39,7 +40,7 @@ export class TasksService extends BaseService<Task> {
     return await super.baseCreate(command);
   }
 
-  public async update(id: string, command: UpdateTaskCommand) {
+  public async update(id: string, command: UpdateTaskCommand): Promise<Task> {
     const existing = await this.expectEntityExists(
       id,
       ErrorCode.TASK_NOT_FOUND,
@@ -92,7 +93,7 @@ export class TasksService extends BaseService<Task> {
     );
   }
 
-  public async createDefault() {
+  public async createDefault(): Promise<void> {
     await Promise.all(
       TasksDefinition.map(async (command) => {
         return super.baseCreate(command);
@@ -100,7 +101,7 @@ export class TasksService extends BaseService<Task> {
     );
   }
 
-  public async start(id: string) {
+  public async start(id: string): Promise<void> {
     const task = await this.expectEntityExists(id, ErrorCode.TASK_NOT_FOUND);
     if (task.active) {
       throw new AppBadRequestException(ErrorCode.TASK_ALREADY_RUNNING);
@@ -109,7 +110,7 @@ export class TasksService extends BaseService<Task> {
     await this.objectModel.findByIdAndUpdate(id, { active: true }).exec();
   }
 
-  public async stop(id: string) {
+  public async stop(id: string): Promise<Task> {
     return this.objectModel.findByIdAndUpdate(
       id,
       { active: false },
@@ -127,11 +128,11 @@ export class TasksService extends BaseService<Task> {
     );
   }
 
-  public async deactivate(id: string) {
+  public async deactivate(id: string): Promise<Task> {
     return this.objectModel.findByIdAndUpdate(id, { active: false });
   }
 
-  public async afterRun(inputTask: Task) {
+  public async afterRun(inputTask: Task): Promise<void> {
     try {
       await this.setRunning(inputTask, false);
       await this.resetProgress(inputTask._id.toHexString());
@@ -144,7 +145,10 @@ export class TasksService extends BaseService<Task> {
     }
   }
 
-  public async delete(id: string, options?: { session?: ClientSession }) {
+  public async delete(
+    id: string,
+    options?: { session?: ClientSession },
+  ): Promise<Task> {
     const task = await this.expectEntityExists(id, ErrorCode.TASK_NOT_FOUND);
     if (task.active) {
       await this.deactivate(id);
@@ -153,7 +157,7 @@ export class TasksService extends BaseService<Task> {
     return super.baseDelete(id, options?.session);
   }
 
-  public async clean() {
+  public async clean(): Promise<DeleteResult> {
     const aMonthAgo = new Date();
     aMonthAgo.setMonth(aMonthAgo.getMonth() - 1);
 

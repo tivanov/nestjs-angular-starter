@@ -12,6 +12,8 @@ import {
   GetCircuitBreakersQuery,
   SetNextAttemptTimeCommand,
   UserRoleEnum,
+  PagedListDto,
+  CircuitBreakerDto,
 } from '@app/contracts';
 import { Roles } from 'src/auth/decorators/roles.decorator.js';
 import { JwtGuard } from 'src/auth/guards/jwt.guard.js';
@@ -27,21 +29,23 @@ export class CircuitBreakersController {
   ) {}
 
   @Get()
-  async get(@Query() query: GetCircuitBreakersQuery) {
+  async get(
+    @Query() query: GetCircuitBreakersQuery,
+  ): Promise<PagedListDto<CircuitBreakerDto>> {
     return CircuitBreakerMappers.toDtosPaged(
       await this.circuitBreakersService.get(query),
     );
   }
 
   @Get(':id')
-  async getById(@Param('id') id: string) {
+  async getById(@Param('id') id: string): Promise<string | CircuitBreakerDto> {
     return CircuitBreakerMappers.toDto(
       await this.circuitBreakersService.expectEntityExists(id),
     );
   }
 
   @Post(':id/reset')
-  async reset(@Param('id') id: string) {
+  async reset(@Param('id') id: string): Promise<void> {
     const circuitBreaker =
       await this.circuitBreakersService.expectEntityExists(id);
     await this.circuitBreakersService.reset(
@@ -51,7 +55,7 @@ export class CircuitBreakersController {
   }
 
   @Post(':id/open')
-  async open(@Param('id') id: string) {
+  async open(@Param('id') id: string): Promise<string | CircuitBreakerDto> {
     return CircuitBreakerMappers.toDto(
       await this.circuitBreakersService.open(id),
     );
@@ -61,7 +65,7 @@ export class CircuitBreakersController {
   async setNextAttemptTime(
     @Param('id') id: string,
     @Body() command: SetNextAttemptTimeCommand,
-  ) {
+  ): Promise<string | CircuitBreakerDto> {
     return CircuitBreakerMappers.toDto(
       await this.circuitBreakersService.setNextAttemptTime(
         id,

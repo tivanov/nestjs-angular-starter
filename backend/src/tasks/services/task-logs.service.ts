@@ -14,6 +14,7 @@ import {
   TaskLogTypeEnum,
   TaskTypeEnum,
 } from '@app/contracts';
+import { DeleteResult } from 'mongodb';
 
 @Injectable()
 export class TaskLogsService extends BaseService<TaskLog> {
@@ -60,7 +61,7 @@ export class TaskLogsService extends BaseService<TaskLog> {
     message: string,
     errorObject?: any,
     taskId?: string,
-  ) {
+  ): Promise<TaskLog> {
     return this.log(
       TaskLogTypeEnum.Info,
       taskType,
@@ -75,7 +76,7 @@ export class TaskLogsService extends BaseService<TaskLog> {
     message: string,
     errorObject?: any,
     taskId?: string,
-  ) {
+  ): Promise<TaskLog> {
     return this.log(
       TaskLogTypeEnum.Error,
       taskType,
@@ -90,7 +91,7 @@ export class TaskLogsService extends BaseService<TaskLog> {
     message: string,
     errorObject?: any,
     taskId?: string,
-  ) {
+  ): Promise<TaskLog> {
     return this.log(
       TaskLogTypeEnum.Debug,
       taskType,
@@ -106,7 +107,7 @@ export class TaskLogsService extends BaseService<TaskLog> {
     message: string,
     errorObject?: any,
     taskId?: string,
-  ) {
+  ): Promise<TaskLog> {
     let jsonData = '';
 
     try {
@@ -145,7 +146,7 @@ export class TaskLogsService extends BaseService<TaskLog> {
     }
   }
 
-  async clean() {
+  async clean(): Promise<DeleteResult> {
     const olderThan = new Date();
     olderThan.setTime(olderThan.getTime() - 1000 * 60 * 60 * 24 * 30);
 

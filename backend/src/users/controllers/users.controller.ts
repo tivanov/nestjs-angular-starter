@@ -28,6 +28,8 @@ import {
   UpdateUserPasswordCommand,
   UpdateUserRoleCommand,
   UserRoleEnum,
+  UserDto,
+  PagedListDto,
 } from '@app/contracts';
 import { Roles } from 'src/auth/decorators/roles.decorator.js';
 import { RolesGuard } from 'src/auth/guards/roles-guard.js';
@@ -60,7 +62,7 @@ export class UsersController {
   public async create(
     @Body() createUserCommand: CreateUserCommand,
     @LoggedInUser() creator: User,
-  ) {
+  ): Promise<string | UserDto> {
     const createdUser = await this.usersService.create(
       createUserCommand,
       creator._id,
@@ -74,7 +76,7 @@ export class UsersController {
   public async update(
     @Param('id') userId: string,
     @Body() command: UpdateUserDataCommand,
-  ) {
+  ): Promise<string | UserDto> {
     return UserMappers.toDto(
       await this.usersService.updateBasicData(userId, command),
     );
@@ -86,7 +88,7 @@ export class UsersController {
   public async updatePassword(
     @Param('id') userId: string,
     @Body() command: UpdateUserPasswordCommand,
-  ) {
+  ): Promise<string | UserDto> {
     return UserMappers.toDto(
       await this.usersService.updatePassword(userId, command),
     );
@@ -99,7 +101,7 @@ export class UsersController {
     @Param('id') userId: string,
     @Body() command: UpdateUserRoleCommand,
     @Req() req: { user: User },
-  ) {
+  ): Promise<string | UserDto> {
     this.expectNotSelf(req.user, userId);
     return UserMappers.toDto(
       await this.usersService.updateRole(userId, command.role),
@@ -110,7 +112,10 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(UserRoleEnum.Admin)
-  public async block(@Param('id') userId: string, @Req() req: { user: User }) {
+  public async block(
+    @Param('id') userId: string,
+    @Req() req: { user: User },
+  ): Promise<string | UserDto> {
     this.expectNotSelf(req.user, userId);
     return UserMappers.toDto(await this.usersService.setBlocked(userId, true));
   }
@@ -119,14 +124,14 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(UserRoleEnum.Admin)
-  public async unblock(@Param('id') userId: string) {
+  public async unblock(@Param('id') userId: string): Promise<string | UserDto> {
     return UserMappers.toDto(await this.usersService.setBlocked(userId, false));
   }
 
   @Delete(':id')
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(UserRoleEnum.Admin)
-  public async delete(@Param('id') userId: string) {
+  public async delete(@Param('id') userId: string): Promise<string | UserDto> {
     return UserMappers.toDto(await this.usersService.deleteUser(userId));
   }
 
@@ -134,7 +139,9 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(UserRoleEnum.Admin)
-  public async get(@Query() query: GetUsersQuery) {
+  public async get(
+    @Query() query: GetUsersQuery,
+  ): Promise<PagedListDto<UserDto>> {
     return UserMappers.toDtosPaged(await this.usersService.get(query));
   }
 
@@ -142,7 +149,7 @@ export class UsersController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtGuard, RolesGuard)
   @Roles(UserRoleEnum.Admin)
-  public async getOne(@Param('id') id: string) {
+  public async getOne(@Param('id') id: string): Promise<string | UserDto> {
     return UserMappers.toDto(await this.usersService.getOneOrThrow(id));
   }
 
@@ -161,7 +168,7 @@ export class UsersController {
     )
     file: Express.Multer.File,
     @Param('id') id: string,
-  ) {
+  ): Promise<{ avatar: string }> {
     const user = await this.usersService.expectEntityExists(
       id,
       ErrorCode.USER_NOT_FOUND,

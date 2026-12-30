@@ -9,7 +9,7 @@ export class CleanAlertsTask {
 
   private static isRunning = false;
 
-  public static async run(task: Task, moduleRef: ModuleRef) {
+  public static async run(task: Task, moduleRef: ModuleRef): Promise<void> {
     const log = moduleRef.get(TaskLogsService, { strict: false });
     const alerts = moduleRef.get(AlertsService, { strict: false });
 

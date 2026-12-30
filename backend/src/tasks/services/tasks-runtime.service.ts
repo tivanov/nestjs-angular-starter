@@ -45,7 +45,7 @@ export class TasksRuntimeService {
     });
   }
 
-  public run(task: Task) {
+  public run(task: Task): boolean {
     if (!TaskImplementations.get(task.type)) {
       this.logger.error(`Task ${task.name} of type ${task.type} not found`);
       this.tasks

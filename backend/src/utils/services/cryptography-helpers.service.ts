@@ -21,7 +21,7 @@ export class CryptographyHelpersService {
     this.authConfig = config.get<IAuthConfig>('auth');
   }
 
-  encrypt(plaintext: string) {
+  encrypt(plaintext: string): string {
     const iv = randomBytes(16);
     const key = createHash('sha256')
       .update(this.authConfig.encryptionKey)
@@ -37,7 +37,7 @@ export class CryptographyHelpersService {
     return encrypted.toString('base64url');
   }
 
-  decrypt(ivCiphertextB64: string) {
+  decrypt(ivCiphertextB64: string): string {
     const ivCiphertext = Buffer.from(ivCiphertextB64, 'base64url');
     const iv = ivCiphertext.subarray(0, 16);
     const key = createHash('sha256')

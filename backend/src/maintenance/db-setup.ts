@@ -27,7 +27,7 @@ class DbInitializer {
     this.circuitBreakers = context.get(CircuitBreakersService);
   }
 
-  public async initUsers() {
+  public async initUsers(): Promise<void> {
     for (const def of UsersDefinition) {
       // create() consumes the command, so hand it a copy.
       await this.users.create({ ...def });
@@ -36,7 +36,7 @@ class DbInitializer {
   }
 
   /** Stage and production get one administrator with a random password. */
-  public async initAdmin() {
+  public async initAdmin(): Promise<void> {
     const userName = UserRoleEnum.Admin;
     const password = randomBytes(18).toString('base64url');
 
@@ -45,13 +45,13 @@ class DbInitializer {
     console.log('Save the password now, it is not shown again.');
   }
 
-  public async initTasks() {
+  public async initTasks(): Promise<void> {
     for (const def of TasksDefinition) {
       await this.tasks.create(def);
     }
   }
 
-  public async initCircuitBreakers() {
+  public async initCircuitBreakers(): Promise<void> {
     for (const def of CircuitBreakersDefinition) {
       await this.circuitBreakers.baseCreate({
         operation: CircuitBreakerSeedOperation,
@@ -67,7 +67,7 @@ class DbInitializer {
     }
   }
 
-  public async initDb() {
+  public async initDb(): Promise<void> {
     const env = process.env.NODE_ENV;
     // Demo accounts have known passwords, so servers never get them
     if (env === 'stage' || env === 'production') {

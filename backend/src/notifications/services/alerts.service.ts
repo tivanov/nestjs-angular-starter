@@ -4,6 +4,8 @@ import type { PaginateModel, PaginateResult, QueryFilter } from 'mongoose';
 import { BaseService } from '../../shared/base/base-service.js';
 import { AlertTypeEnum, GetAlertsQuery } from '@app/contracts';
 import { Alert } from '../model/alert.model.js';
+import { DeleteResult } from 'mongodb';
+import { UpdateWriteOpResult } from 'mongoose';
 
 @Injectable()
 export class AlertsService extends BaseService<Alert> {
@@ -39,7 +41,7 @@ export class AlertsService extends BaseService<Alert> {
     );
   }
 
-  async dismiss(id: string) {
+  async dismiss(id: string): Promise<Alert> {
     return await this.objectModel.findByIdAndUpdate(
       id,
       { isRead: true },
@@ -47,14 +49,14 @@ export class AlertsService extends BaseService<Alert> {
     );
   }
 
-  async dismissAll() {
+  async dismissAll(): Promise<UpdateWriteOpResult> {
     return await this.objectModel.updateMany(
       { $or: [{ isRead: false }, { isRead: { $exists: false } }] },
       { isRead: true },
     );
   }
 
-  async info(message: string, jsonData?: string) {
+  async info(message: string, jsonData?: string): Promise<Alert> {
     return await this.baseCreate({
       type: AlertTypeEnum.Info,
       message,
@@ -62,7 +64,7 @@ export class AlertsService extends BaseService<Alert> {
     });
   }
 
-  async error(message: string, jsonData?: string) {
+  async error(message: string, jsonData?: string): Promise<Alert> {
     return await this.baseCreate({
       type: AlertTypeEnum.Error,
       message,
@@ -70,7 +72,7 @@ export class AlertsService extends BaseService<Alert> {
     });
   }
 
-  async debug(message: string, jsonData?: string) {
+  async debug(message: string, jsonData?: string): Promise<Alert> {
     return await this.baseCreate({
       type: AlertTypeEnum.Debug,
       message,
@@ -78,7 +80,7 @@ export class AlertsService extends BaseService<Alert> {
     });
   }
 
-  async clean() {
+  async clean(): Promise<DeleteResult> {
     const olderThan = new Date();
     olderThan.setTime(olderThan.getTime() - 1000 * 60 * 60 * 24 * 30); // 30 days
     return await this.objectModel.deleteMany({

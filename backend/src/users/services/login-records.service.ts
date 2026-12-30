@@ -99,7 +99,7 @@ export class LoginRecordsService extends BaseService<LoginRecordDocument> {
     return null;
   }
 
-  public addInBackground(user: User, request: Request) {
+  public addInBackground(user: User, request: Request): void {
     this.addLoginEntry(user, request)
       .then(() => null)
       .catch((err) =>

@@ -4,9 +4,10 @@ import {
   ClientSession,
   PaginateOptions,
   QueryFilter,
+  Require_id,
 } from 'mongoose';
 import { AppBadRequestException } from '../exceptions/app-bad-request-exception.js';
-import { ErrorCode, ShapeableQuery } from '@app/contracts';
+import { ErrorCode } from '@app/contracts';
 import { Logger } from '@nestjs/common';
 import { ApiResponseException } from '../exceptions/app-api-response-exception.js';
 
@@ -21,7 +22,7 @@ export class BaseService<T> {
     id: string,
     errorCode: string = null,
     session?: ClientSession,
-  ) {
+  ): Promise<void> {
     if (!id) {
       this.throwBadRequest(errorCode);
     }
@@ -80,7 +81,10 @@ export class BaseService<T> {
     return entities;
   }
 
-  public async expectNameUnique(name: string, exceptId?: string) {
+  public async expectNameUnique(
+    name: string,
+    exceptId?: string,
+  ): Promise<void> {
     let entities = await this.objectModel.find({ name }).lean();
 
     if (exceptId) {
@@ -100,7 +104,7 @@ export class BaseService<T> {
     return newEntity;
   }
 
-  baseCreateMany(commands: Partial<T>[]) {
+  baseCreateMany(commands: Partial<T>[]): Promise<Require_id<Partial<T>>[]> {
     return this.objectModel.insertMany(commands, { lean: true });
   }
 
@@ -118,7 +122,7 @@ export class BaseService<T> {
     ) as Promise<T>;
   }
 
-  public async bulkCreate(docs: any[], session?: ClientSession) {
+  public async bulkCreate(docs: any[], session?: ClientSession): Promise<void> {
     await this.objectModel.insertMany(docs, { session });
   }
 
@@ -200,7 +204,7 @@ export class BaseService<T> {
     return (await query.lean()) as T[];
   }
 
-  public throwBadRequest(errorCode: string = null) {
+  public throwBadRequest(errorCode: string = null): void {
     throw new AppBadRequestException(errorCode || ErrorCode.OBJECT_NOT_FOUND);
   }
 
@@ -229,22 +233,6 @@ export class BaseService<T> {
     return source?.map((src) => new Types.ObjectId(src));
   }
 
-  protected setProject(queryObj: any, query: ShapeableQuery) {
-    if (query.select?.length ?? null) {
-      queryObj.projection(this.getProjectString(query.select));
-    }
-
-    return queryObj;
-  }
-
-  protected setPopulate(queryObj: any, query: ShapeableQuery) {
-    if (query.include?.length ?? null) {
-      queryObj.populate(this.getPopulateString(query.include));
-    }
-
-    return queryObj;
-  }
-
   protected async existsInSession(
     filter: any,
     session?: ClientSession,
@@ -257,7 +245,10 @@ export class BaseService<T> {
     return false;
   }
 
-  protected getPaginationOptions(query: any, session?: ClientSession) {
+  protected getPaginationOptions(
+    query: any,
+    session?: ClientSession,
+  ): PaginateOptions {
     const options: PaginateOptions = {
       page: query.page && parseInt(query.page),
       limit: query.limit && parseInt(query.limit),
@@ -293,7 +284,7 @@ export class BaseService<T> {
     return options;
   }
 
-  protected logError(logger: Logger, error, additionalData: any = null) {
+  protected logError(logger: Logger, error, additionalData: any = null): void {
     if (!logger) {
       console.error(error);
       return;

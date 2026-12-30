@@ -4,11 +4,11 @@ import { Injectable } from '@nestjs/common';
 export class DateUtilsService {
   constructor() {}
 
-  public getStartOfDay(date: Date) {
+  public getStartOfDay(date: Date): Date {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
   }
 
-  public getEndOfDay(date: Date) {
+  public getEndOfDay(date: Date): Date {
     return new Date(
       date.getFullYear(),
       date.getMonth(),
@@ -25,7 +25,7 @@ export class DateUtilsService {
     a_end: Date,
     b_start: Date,
     b_end: Date,
-  ) {
+  ): boolean {
     // b starts in a
     if (a_start <= b_start && b_start <= a_end) {
       return true;

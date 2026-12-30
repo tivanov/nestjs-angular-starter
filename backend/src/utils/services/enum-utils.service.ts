@@ -15,7 +15,7 @@ export class EnumUtilsService {
 
   safelyConvertEnum<From extends string, To extends string>(
     fromValue: CompatibleEnums<From, To>,
-  ) {
+  ): To {
     return fromValue as any as To;
   }
 }

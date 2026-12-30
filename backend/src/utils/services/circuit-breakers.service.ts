@@ -1,7 +1,7 @@
 // backend/src/system/services/circuit-breaker.service.ts
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, PaginateModel, QueryFilter } from 'mongoose';
+import { Model, PaginateModel, QueryFilter, PaginateResult } from 'mongoose';
 import { CircuitBreaker } from '../model/circuit-breaker.model.js';
 import { BaseService } from 'src/shared/base/base-service.js';
 import {
@@ -21,7 +21,9 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
     super(circuitBreakerModel);
   }
 
-  async get(query: GetCircuitBreakersQuery) {
+  async get(
+    query: GetCircuitBreakersQuery,
+  ): Promise<PaginateResult<CircuitBreaker>> {
     const filter: QueryFilter<CircuitBreaker> = {};
 
     if (query.operation) {

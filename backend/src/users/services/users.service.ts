@@ -4,7 +4,7 @@ import { User, UserDocument } from '../model/user.model.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { IAppConfig, IAuthConfig } from '../../../config/model.js';
 import type { PaginateModel, PaginateResult, QueryFilter } from 'mongoose';
-import { Types } from 'mongoose';
+import { Types, Query } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
 import {
   Constants,
@@ -99,7 +99,7 @@ export class UsersService extends BaseService<User> {
     return user;
   }
 
-  public async expectUserNameNotExists(userName: string) {
+  public async expectUserNameNotExists(userName: string): Promise<void> {
     const user = await this.objectModel.exists({ userName });
     if (user) {
       throw new AppBadRequestException(ErrorCode.USER_NAME_EXISTS);
@@ -153,7 +153,7 @@ export class UsersService extends BaseService<User> {
     return user;
   }
 
-  public verifyIsAllowedToUseSession(user: User) {
+  public verifyIsAllowedToUseSession(user: User): void {
     if (user.blockExpires && user.blockExpires > new Date()) {
       throw new AppUnauthorizedException(ErrorCode.USER_IS_BLOCKED);
     }
@@ -228,19 +228,19 @@ export class UsersService extends BaseService<User> {
     return existing;
   }
 
-  registerActivity(id: string) {
+  registerActivity(id: string): Query<User, User> {
     return this.objectModel.findByIdAndUpdate(id, {
       lastLogin: new Date(),
     });
   }
 
-  setCountry(userId: Types.ObjectId, countryCode: string) {
+  setCountry(userId: Types.ObjectId, countryCode: string): Query<User, User> {
     return this.objectModel.findByIdAndUpdate(userId, {
       country: countryCode,
     });
   }
 
-  getRegisteredTodayCount() {
+  getRegisteredTodayCount(): Query<number, UserDocument> {
     try {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -256,7 +256,7 @@ export class UsersService extends BaseService<User> {
     }
   }
 
-  getInactiveUsersCount() {
+  getInactiveUsersCount(): Query<number, UserDocument> {
     try {
       const threshold = new Date();
       threshold.setTime(threshold.getTime() - 5 * 24 * 60 * 60 * 1000);
@@ -276,7 +276,7 @@ export class UsersService extends BaseService<User> {
     }
   }
 
-  getRegularUsersCount() {
+  getRegularUsersCount(): Query<number, UserDocument> {
     const filter: QueryFilter<UserDocument> = {
       role: UserRoleEnum.Regular,
     };

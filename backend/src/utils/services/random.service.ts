@@ -3,7 +3,7 @@ import * as crypto from 'crypto';
 
 @Injectable()
 export class RandomService {
-  public getFloat(min: number, max: number) {
+  public getFloat(min: number, max: number): number {
     if (min === max) {
       return min;
     }
@@ -16,7 +16,7 @@ export class RandomService {
     );
   }
 
-  public getInt(min: number, max: number) {
+  public getInt(min: number, max: number): number {
     if (min === max) {
       return min;
     }
@@ -24,7 +24,7 @@ export class RandomService {
     return crypto.randomInt(min, max);
   }
 
-  public chance(percentage: number) {
+  public chance(percentage: number): boolean {
     if (!percentage || percentage === 0) {
       return false;
     }

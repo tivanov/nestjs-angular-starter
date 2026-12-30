@@ -4,6 +4,7 @@ import { LoggedInUser } from 'src/shared/decorators/logged-in-user.decorator.js'
 import { UserMappers } from 'src/users/mappers/user.mappers.js';
 import { User } from 'src/users/model/user.model.js';
 import { UsersService } from 'src/users/services/users.service.js';
+import { UserDto } from '@app/contracts';
 
 @Controller('me')
 @UseGuards(JwtGuard)
@@ -13,7 +14,7 @@ export class MeController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  public async get(@LoggedInUser() user: User) {
+  public async get(@LoggedInUser() user: User): Promise<string | UserDto> {
     const res = UserMappers.toDto(user);
 
     if (user.lastLogin) {

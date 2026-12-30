@@ -1,6 +1,11 @@
 import { Controller, UseGuards, Query, Get } from '@nestjs/common';
 import { JwtGuard } from '../../auth/guards/jwt.guard.js';
-import { GetIdentitiesQuery, UserRoleEnum } from '@app/contracts';
+import {
+  GetIdentitiesQuery,
+  UserRoleEnum,
+  PagedListDto,
+  IdentityDto,
+} from '@app/contracts';
 import { RolesGuard } from '../../auth/guards/roles-guard.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import { IdentitiesService } from '../services/identities.service.js';
@@ -17,7 +22,9 @@ export class IdentitiesController {
   ) {}
 
   @Get()
-  public async get(@Query() query: GetIdentitiesQuery) {
+  public async get(
+    @Query() query: GetIdentitiesQuery,
+  ): Promise<PagedListDto<IdentityDto>> {
     return IdentityMappers.toDtosPaged(await this.identities.get(query));
   }
 }

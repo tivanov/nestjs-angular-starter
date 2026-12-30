@@ -3,6 +3,7 @@ import {
   HealthCheck,
   HealthCheckService,
   MongooseHealthIndicator,
+  HealthCheckResult,
 } from '@nestjs/terminus';
 import { UserRoleEnum } from '@app/contracts';
 import { Roles } from 'src/auth/decorators/roles.decorator.js';
@@ -20,7 +21,7 @@ export class HealthController {
 
   @Get()
   @HealthCheck()
-  check() {
+  check(): Promise<HealthCheckResult> {
     return this.health.check([() => this.mongoose.pingCheck('database')]);
   }
 }

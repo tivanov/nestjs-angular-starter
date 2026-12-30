@@ -17,7 +17,7 @@ export class BaseApiService {
     protected readonly alerts: AlertsService,
   ) {}
 
-  protected logError(error, additionalData: object = null) {
+  protected logError(error, additionalData: object = null): void {
     if (error instanceof ApiResponseException) {
       if (error.code === ErrorCode.RATE_LIMIT_EXCEEDED) {
         this.alerts.error(error.message).then(() => {});
@@ -68,7 +68,7 @@ export class BaseApiService {
     }
   }
 
-  protected reportRateLimit(res: AxiosResponse) {
+  protected reportRateLimit(res: AxiosResponse): void {
     const remaining = this.getRateLimitRemaining(res.headers);
     if (remaining && remaining <= 0) {
       throw new ApiResponseException(
@@ -86,7 +86,7 @@ export class BaseApiService {
 
   protected getRateLimitRemaining(
     headers: RawAxiosResponseHeaders | AxiosResponseHeaders,
-  ) {
+  ): number {
     // universal
     let rateLimitRemaining = headers['RateLimit-Remaining'];
     if (!rateLimitRemaining) {
