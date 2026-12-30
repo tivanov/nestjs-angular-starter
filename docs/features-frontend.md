@@ -44,7 +44,7 @@ Widgets: `UserTilesWidgetComponent`, `LoginRecordsByDeviceWidgetComponent`, `Log
 | Route | Component | Description |
 |-------|-----------|-------------|
 | `/users/list` | `UsersListComponent` | Filterable paginated user table |
-| `/users/create` | `UserComponent` | Create user form |
+| `/users/create` | `UserComponent` | Create user form; returns to `/users/list` after creating |
 | `/users/:id` | `UserComponent` | Edit user, change role, block / unblock, change password, login records |
 
 #### Tasks

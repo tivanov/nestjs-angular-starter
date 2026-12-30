@@ -123,6 +123,20 @@ describe('User form (UI)', () => {
     cy.location('pathname').should('eq', '/users/list');
   });
 
+  it('returns to the list after creating from a directly opened form', () => {
+    cy.intercept('GET', exactly('/users'), { body: buildPagedList([]) });
+    cy.intercept('POST', exactly('/users'), { statusCode: 201, body: buildUser(UserRoleEnum.Regular) });
+    cy.visit('/users/create');
+
+    cy.get('[data-testid="user-username"]').type('direct.visit');
+    cy.get('[data-testid="user-password"]').type('secret-pass');
+    cy.get('[data-testid="user-role"]').click();
+    cy.contains('[role="option"]', 'regular').click();
+    cy.get('[data-testid="user-save"]').click();
+
+    cy.location('pathname').should('eq', '/users/list');
+  });
+
   it('shows the server validation error and stays on the form', () => {
     cy.intercept('POST', exactly('/users'), {
       statusCode: 400,

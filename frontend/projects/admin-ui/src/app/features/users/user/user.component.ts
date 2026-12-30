@@ -220,7 +220,7 @@ export class UserComponent extends BaseEditComponent<UserDto> {
       this.usersService.create(val).subscribe({
         next: () => {
           this.snackBar.open('User created', 'Close', { duration: 2000 });
-          this.exit();
+          void this.router.navigate(['/users/list']);
         },
         error: (error) => {
           this.isSaving.set(false);
