@@ -32,33 +32,6 @@ export class IdentitiesService extends BaseService<Identity> {
     );
   }
 
-  getByUid(uid: string, provider: IdentityProviderEnum) {
-    return this.objectModel
-      .findOne({
-        uid,
-        provider,
-      })
-      .lean();
-  }
-
-  getByUserId(userId: string, provider: IdentityProviderEnum) {
-    return this.objectModel
-      .findOne({
-        user: userId,
-        provider,
-      })
-      .lean();
-  }
-
-  getByUserIds(userIds: string[], provider: IdentityProviderEnum) {
-    return this.objectModel
-      .find({
-        user: { $in: userIds },
-        provider,
-      })
-      .lean();
-  }
-
   getValid(
     userId: string,
     provider: IdentityProviderEnum,
