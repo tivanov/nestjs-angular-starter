@@ -83,7 +83,7 @@
           color="accent"
           class="ml-2 font-bold rounded"
           data-testid="user-save"
-          [disabled]="!form.valid"
+          [disabled]="!form.valid || this.isSaving()"
           (click)="this.save()">
           {{ this.entity ? 'Save' : 'Create' }}
         </button>
@@ -221,7 +221,7 @@
                 color="primary"
                 class="ml-2 font-bold rounded"
                 data-testid="user-change-password"
-                [disabled]="this.changePasswordForm.invalid"
+                [disabled]="this.changePasswordForm.invalid || this.isSaving()"
                 (click)="changePassword()">
                 Save
               </button>

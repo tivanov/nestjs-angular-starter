@@ -87,4 +87,24 @@ describe('System settings (UI)', () => {
     cy.get('[data-testid="system-announcement"]').should('have.value', 'Back at 10:00');
     cy.get('[data-testid="system-save"]').should('be.enabled');
   });
+
+  it('saves only once while a save is pending', () => {
+    cy.intercept('GET', exactly('/system-config'), { body: buildSystemConfig() });
+    let calls = 0;
+    let respond: () => void;
+    const held = new Promise<void>((resolve) => (respond = resolve));
+    cy.intercept('PUT', exactly('/system-config'), (req) => {
+      calls += 1;
+      return held.then(() => req.reply({ body: buildSystemConfig() }));
+    }).as('save');
+
+    cy.visit('/system-settings');
+    cy.get('[data-testid="system-save"]').dblclick();
+
+    cy.get('[data-testid="system-save"]').should('be.disabled');
+    cy.then(() => respond());
+    cy.wait('@save');
+    cy.then(() => expect(calls).to.equal(1));
+    cy.get('[data-testid="system-save"]').should('be.enabled');
+  });
 });

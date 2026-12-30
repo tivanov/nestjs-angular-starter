@@ -110,7 +110,7 @@ New migrations go in `backend/src/migrations/scripts/` via the generator. See [m
 | `BaseService` | `frontend/projects/common-ui/base/base.service.ts` | Non-HTTP services: subscription cleanup |
 | `BaseApiService` | `frontend/projects/common-ui/base/base-api.service.ts` | HTTP services: `HttpClient`, `queryToParams()` |
 | `BaseListComponent<T>` | `frontend/projects/common-ui/base/base-list.component.ts` | Admin list pages: paging, filters, MatTable |
-| `BaseEditComponent<T>` | `frontend/projects/common-ui/base/base-edit.component.ts` | Admin create/edit/detail pages |
+| `BaseEditComponent<T>` | `frontend/projects/common-ui/base/base-edit.component.ts` | Admin create/edit/detail pages. Guard saves with its `isSaving` signal: check it in the submit method and disable the button |
 | `LoadErrorComponent` (`app-load-error`) | `frontend/projects/admin-ui/src/app/core/components/load-error/` | Failed-load message with Retry, shown instead of the form so defaults cannot be saved over stored data |
 | `BasePickerComponent<T>` | `frontend/projects/common-ui/base/base-picker.component.ts` | Entity picker controls (no concrete pickers yet) |
 | `BaseInputComponent` | `frontend/projects/common-ui/base/base-input.component.ts` | Reusable form input (no concrete inputs yet) |
@@ -207,4 +207,4 @@ Rules: `.agents/rules/frontend/cypress-tests.md`.
 
 ## Last updated
 
-2026-12-29
+2026-12-30

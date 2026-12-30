@@ -136,4 +136,27 @@ describe('Tasks list (UI)', () => {
 
     cy.get('[data-testid="task-type"]').should('have.attr', 'aria-disabled', 'false');
   });
+
+  it('saves only once while a save is pending, also with Enter', () => {
+    const task = buildTask({ name: 'Once', type: TaskTypeEnum.RunScript });
+    cy.intercept('GET', exactly(`/tasks/${task.id}`), { body: task });
+    cy.intercept('GET', exactly('/task-logs'), { body: buildPagedList([]) });
+    cy.intercept('GET', exactly('/tasks'), { body: buildPagedList([task]) });
+    let calls = 0;
+    let respond: () => void;
+    const held = new Promise<void>((resolve) => (respond = resolve));
+    cy.intercept('PATCH', exactly(`/tasks/${task.id}`), (req) => {
+      calls += 1;
+      return held.then(() => req.reply({ body: task }));
+    }).as('save');
+
+    cy.visit(`/tasks/${task.id}`);
+    cy.get('[data-testid="task-save"]').dblclick();
+    cy.get('[data-testid="task-name"]').type('{enter}');
+
+    cy.get('[data-testid="task-save"]').should('be.disabled');
+    cy.then(() => respond());
+    cy.wait('@save');
+    cy.then(() => expect(calls).to.equal(1));
+  });
 });

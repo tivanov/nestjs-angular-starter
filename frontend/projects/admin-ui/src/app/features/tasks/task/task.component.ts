@@ -74,7 +74,7 @@ export class TaskComponent extends BaseEditComponent<TaskDto> {
   }
 
   onSubmit() {
-    if (!this.form.valid) {
+    if (!this.form.valid || this.isSaving()) {
       return;
     }
 
@@ -86,6 +86,8 @@ export class TaskComponent extends BaseEditComponent<TaskDto> {
       ? this.tasksService.update(this.entity.id, updateCommand satisfies UpdateTaskCommand)
       : this.tasksService.create(command);
 
+    // Stays set after success: the page is navigating away.
+    this.isSaving.set(true);
     request.pipe(takeUntil(this.ngUnsubscribe)).subscribe({
       next: () => {
         this.snackBar.open(isUpdate ? 'Task updated' : 'Task created', 'Close', {
@@ -93,7 +95,10 @@ export class TaskComponent extends BaseEditComponent<TaskDto> {
         });
         this.router.navigate(['/tasks/list']);
       },
-      error: (error) => this.onFetchError(error),
+      error: (error) => {
+        this.isSaving.set(false);
+        this.onFetchError(error);
+      },
     });
   }
 

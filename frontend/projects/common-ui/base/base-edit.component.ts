@@ -1,5 +1,11 @@
 import { Location } from '@angular/common';
-import { AfterViewInit, Component, OnInit, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -19,6 +25,9 @@ export abstract class BaseEditComponent<T>
   entity: T | null = null;
 
   form: FormGroup;
+
+  /** True while a save request is pending; blocks a second submission. */
+  readonly isSaving = signal(false);
 
   protected readonly route = inject(ActivatedRoute);
 

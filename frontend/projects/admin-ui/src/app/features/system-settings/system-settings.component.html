@@ -33,7 +33,7 @@
           color="primary"
           class="ml-2 font-bold rounded"
           data-testid="system-save"
-          [disabled]="this.form.invalid"
+          [disabled]="this.form.invalid || this.isSaving()"
           (click)="this.save()">
           Save
         </button>

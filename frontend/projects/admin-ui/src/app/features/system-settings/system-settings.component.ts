@@ -8,6 +8,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { HasErrorDirective } from '../../../../../common-ui/directives/has-error.directive';
 import { HasErrorRootDirective } from '../../../../../common-ui/directives/has-error-root.directive';
 import { SystemConfigDto } from '@app/contracts';
+import { finalize } from 'rxjs';
 import { BaseEditComponent } from '../../../../../common-ui/base/base-edit.component';
 import { CardComponent } from '../../core/components/card/card.component';
 import { LoadErrorComponent } from '../../core/components/load-error/load-error.component';
@@ -58,17 +59,21 @@ export class SystemSettingsComponent
   }
 
   save() {
-    if (!this.form.valid) {
+    if (!this.form.valid || this.isSaving()) {
       return;
     }
 
-    this.systemConfigService.update(this.form.getRawValue()).subscribe({
-      next: (response) => {
-        this.onEntityLoaded(response);
-        this.snackBar.open('Settings saved', 'Close', { duration: 2000 });
-      },
-      error: this.onFetchError.bind(this),
-    });
+    this.isSaving.set(true);
+    this.systemConfigService
+      .update(this.form.getRawValue())
+      .pipe(finalize(() => this.isSaving.set(false)))
+      .subscribe({
+        next: (response) => {
+          this.onEntityLoaded(response);
+          this.snackBar.open('Settings saved', 'Close', { duration: 2000 });
+        },
+        error: this.onFetchError.bind(this),
+      });
   }
 
   private onEntityLoaded(response: SystemConfigDto): void {

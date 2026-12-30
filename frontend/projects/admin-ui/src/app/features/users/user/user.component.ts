@@ -168,7 +168,7 @@ export class UserComponent extends BaseEditComponent<UserDto> {
   }
 
   changePassword() {
-    if (!this.entity || !this.changePasswordForm.valid) {
+    if (!this.entity || !this.changePasswordForm.valid || this.isSaving()) {
       return;
     }
 
@@ -177,42 +177,55 @@ export class UserComponent extends BaseEditComponent<UserDto> {
     }
 
     const command = this.changePasswordForm.getRawValue();
-    this.usersService.changePassword(this.entity.id, command).subscribe({
-      next: (user) => {
-        this.snackBar.open('Password changed', 'Close', { duration: 2000 });
-        this.onUserLoaded(user);
-      },
-      error: this.onFetchError.bind(this),
-    });
+    this.isSaving.set(true);
+    this.usersService
+      .changePassword(this.entity.id, command)
+      .pipe(finalize(() => this.isSaving.set(false)))
+      .subscribe({
+        next: (user) => {
+          this.snackBar.open('Password changed', 'Close', { duration: 2000 });
+          this.onUserLoaded(user);
+        },
+        error: this.onFetchError.bind(this),
+      });
   }
 
   save() {
-    if (!this.form.valid) {
+    if (!this.form.valid || this.isSaving()) {
       return;
     }
 
     const val = this.form.getRawValue();
 
     if (val.id) {
-      this.usersService.updateBasicData(val.id, val).subscribe({
-        next: () => {
-          this.snackBar.open('User updated', 'Close', { duration: 2000 });
-          this.exit();
-        },
-        error: this.onFetchError.bind(this),
-      });
+      this.isSaving.set(true);
+      this.usersService
+        .updateBasicData(val.id, val)
+        .pipe(finalize(() => this.isSaving.set(false)))
+        .subscribe({
+          next: () => {
+            this.snackBar.open('User updated', 'Close', { duration: 2000 });
+            this.exit();
+          },
+          error: this.onFetchError.bind(this),
+        });
     } else {
       if (!val.password) {
         this.snackBar.open('Password is required', '', { duration: 2000 });
         return;
       }
 
+      // Stays set after success, so the same user cannot be created twice.
+      this.isSaving.set(true);
       this.usersService.create(val).subscribe({
-        next: (responseData) => {
+        next: () => {
           this.snackBar.open('User created', 'Close', { duration: 2000 });
           this.exit();
         },
-        error: this.onFetchError.bind(this),
+        error: (error) => {
+          this.isSaving.set(false);
+          this.onFetchError(error);
+        },
       });
     }
   }

@@ -240,4 +240,50 @@ describe('User access (UI)', () => {
     cy.get('[data-testid="user-firstname"]').should('have.value', 'Retried');
     cy.get('[data-testid="user-save"]').should('contain', 'Save');
   });
+
+  it('creates only once while the request is pending', () => {
+    cy.intercept('GET', exactly('/users'), { body: buildPagedList([]) });
+    let calls = 0;
+    let respond: () => void;
+    const held = new Promise<void>((resolve) => (respond = resolve));
+    cy.intercept('POST', exactly('/users'), (req) => {
+      calls += 1;
+      return held.then(() => req.reply({ statusCode: 201, body: buildUser(UserRoleEnum.Regular) }));
+    }).as('save');
+
+    cy.visit('/users/create');
+    cy.get('[data-testid="user-username"]').type('only.once');
+    cy.get('[data-testid="user-password"]').type('secret-pass');
+    cy.get('[data-testid="user-role"]').click();
+    cy.contains('[role="option"]', 'regular').click();
+    cy.get('[data-testid="user-save"]').dblclick();
+
+    cy.get('[data-testid="user-save"]').should('be.disabled');
+    cy.then(() => respond());
+    cy.wait('@save');
+    cy.then(() => expect(calls).to.equal(1));
+  });
+
+  it('changes the password only once while the request is pending', () => {
+    const user = buildUser(UserRoleEnum.Regular);
+    cy.intercept('GET', exactly(`/users/${user.id}`), { body: user });
+    cy.intercept('GET', exactly('/login-records'), { body: buildPagedList([]) });
+    let calls = 0;
+    let respond: () => void;
+    const held = new Promise<void>((resolve) => (respond = resolve));
+    cy.intercept('PATCH', exactly(`/users/${user.id}/password`), (req) => {
+      calls += 1;
+      return held.then(() => req.reply({ body: user }));
+    }).as('save');
+
+    cy.visit(`/users/${user.id}`);
+    cy.get('[data-testid="user-new-password"]').focus().type('secret-pass');
+    cy.get('[data-testid="user-change-password"]').dblclick();
+
+    cy.get('[data-testid="user-change-password"]').should('be.disabled');
+    cy.get('[data-testid="user-save"]').should('be.disabled');
+    cy.then(() => respond());
+    cy.wait('@save');
+    cy.then(() => expect(calls).to.equal(1));
+  });
 });

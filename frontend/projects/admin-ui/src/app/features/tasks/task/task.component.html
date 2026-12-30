@@ -109,7 +109,7 @@
           class="ml-2 font-bold rounded"
           type="submit"
           data-testid="task-save"
-          [disabled]="!form.valid || !dataLoaded()">
+          [disabled]="!form.valid || !dataLoaded() || isSaving()">
           {{ entity ? 'Save' : 'Create' }}
         </button>
 
