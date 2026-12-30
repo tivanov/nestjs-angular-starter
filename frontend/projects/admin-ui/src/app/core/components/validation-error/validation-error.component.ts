@@ -1,5 +1,5 @@
 
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, inject, input, OnInit } from '@angular/core';
 import { AbstractControl, FormGroupDirective } from '@angular/forms';
 import { MatError } from '@angular/material/form-field';
 import { BaseComponent } from '../../../../../../common-ui/base/base.component';
@@ -11,13 +11,13 @@ import { BaseComponent } from '../../../../../../common-ui/base/base.component';
   styleUrl: './validation-error.component.scss',
 })
 export class ValidationErrorComponent extends BaseComponent implements OnInit {
-  @Input() control: AbstractControl;
+  readonly control = input<AbstractControl>();
 
-  @Input() controlName!: string;
+  readonly controlName = input<string>();
 
-  @Input() messages!: Record<string, string>;
+  readonly messages = input<Record<string, string>>();
 
-  @Input() defaultError = 'Please enter a valid value';
+  readonly defaultError = input('Please enter a valid value');
 
   private formGroupDirective = inject(FormGroupDirective);
 
@@ -48,15 +48,16 @@ export class ValidationErrorComponent extends BaseComponent implements OnInit {
 
     console.log(this._control.errors);
     const errorKey = Object.keys(this._control.errors)[0];
-    return this.messages[errorKey] || this.defaultError;
+    return this.messages()?.[errorKey] || this.defaultError();
   }
 
   ngOnInit(): void {
-    if (this.control) {
-      this._control = this.control;
+    const control = this.control();
+    if (control) {
+      this._control = control;
     } else if (this.formGroupDirective) {
       // Access the corresponding form control
-      this._control = this.formGroupDirective.control.get(this.controlName);
+      this._control = this.formGroupDirective.control.get(this.controlName());
     }
   }
 }

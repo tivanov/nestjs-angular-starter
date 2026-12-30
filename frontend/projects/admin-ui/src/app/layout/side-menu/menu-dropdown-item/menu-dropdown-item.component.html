@@ -1,22 +1,22 @@
 <button
   type="button"
-  (click)="this.item.expanded = !(this.item.expanded || false)"
+  (click)="this.item().expanded = !(this.item().expanded || false)"
   class="p-4 flex w-full md:min-w-60">
   <div class="flex flex-row items-center w-full">
-    <fa-icon [icon]="item.icon" class="mr-2 w-8"></fa-icon>
-    <span>{{ item.label }}</span>
+    <fa-icon [icon]="this.item().icon" class="mr-2 w-8"></fa-icon>
+    <span>{{ this.item().label }}</span>
     <fa-icon
       icon="chevron-down"
-      [flip]="this.item.expanded ? 'vertical' : null"
+      [flip]="this.item().expanded ? 'vertical' : null"
       class="ml-auto px-2"></fa-icon>
   </div>
 </button>
-@for (child of this.item.children; track $index) { @if (!child.type ||
+@for (child of this.item().children; track $index) { @if (!child.type ||
 child.type === MenuItemTypeEnum.Link) {
 <app-menu-link-item
-  [level]="this.level + 1"
+  [level]="this.level() + 1"
   [item]="child"
-  [class.hidden]="!this.item.expanded"></app-menu-link-item>
+  [class.hidden]="!this.item().expanded"></app-menu-link-item>
 } @else if (child.type === MenuItemTypeEnum.Divider) {
-<mat-divider [class.hidden]="!this.item.expanded"></mat-divider>
+<mat-divider [class.hidden]="!this.item().expanded"></mat-divider>
 } }

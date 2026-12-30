@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { MenuLinkItemComponent } from '../menu-link-item/menu-link-item.component';
@@ -17,9 +17,9 @@ import { MenuItem, MenuItemTypeEnum } from '../side-menu.service';
     styleUrls: ['menu-dropdown-item.component.scss']
 })
 export class MenuDropdownItemComponent implements OnInit {
-  @Input() item: MenuItem;
+  readonly item = input.required<MenuItem>();
 
-  @Input() level: number = 0;
+  readonly level = input(0);
 
   MenuItemTypeEnum = MenuItemTypeEnum;
 

@@ -1,6 +1,6 @@
 import { LoginRecordDto, PagedListDto } from '@app/contracts';
 import { RouterModule } from '@angular/router';
-import { AfterViewInit, Component, inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, Component, inject, input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -35,13 +35,13 @@ export class LoginRecordsListComponent
   extends BaseListComponent<LoginRecordDto>
   implements OnInit, AfterViewInit
 {
-  @Input() userId: string;
+  readonly userId = input<string>();
 
   private loginRecordsService = inject(LoginRecordsService);
 
   override ngOnInit(): void {
     super.ngOnInit();
-    this.filterForm.patchValue({ userId: this.userId });
+    this.filterForm.patchValue({ userId: this.userId() });
     this.load({ pageIndex: 0 });
   }
 

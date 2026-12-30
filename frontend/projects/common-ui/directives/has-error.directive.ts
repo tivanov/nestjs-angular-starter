@@ -1,18 +1,18 @@
 import {
   Directive,
   EmbeddedViewRef,
-  Input,
+  input,
   OnDestroy,
   OnInit,
   TemplateRef,
   ViewContainerRef,
 } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import {
   combineLatest,
   distinctUntilChanged,
   EMPTY,
   map,
-  ReplaySubject,
   startWith,
   Subscription,
   switchMap,
@@ -35,12 +35,9 @@ export class HasErrorDirective implements OnInit, OnDestroy {
     return true;
   }
 
-  @Input()
-  set hasError(errorName: string) {
-    this.errorName$.next(errorName);
-  }
+  readonly hasError = input.required<string>();
 
-  private errorName$ = new ReplaySubject<string>(1);
+  private errorName$ = toObservable(this.hasError);
 
   private ctrl$ = this.hasErrorRoot.formControl$;
 

@@ -1,10 +1,11 @@
 import {
   Component,
-  EventEmitter,
+  effect,
   inject,
-  Input,
+  input,
+  model,
   OnInit,
-  Output,
+  untracked,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -21,60 +22,79 @@ export abstract class BasePickerComponent<T extends IdNameDto>
   extends BaseComponent
   implements OnInit
 {
-  @Input() label: string | null;
+  readonly label = input<string | null>(null);
 
-  @Input() selectIfOnlyOne: boolean | null;
+  readonly selectIfOnlyOne = input<boolean | null>(null);
 
-  @Input() protected set disabled(value: boolean) {
-    if (value) {
-      this.control?.disable();
-    } else {
-      this.control?.enable();
-    }
-  }
+  readonly disabled = input<boolean>();
 
-  @Input() required: boolean | null;
+  readonly required = input<boolean | null>(null);
 
-  @Input() placeholder: string | null;
+  readonly placeholder = input<string | null>(null);
 
-  @Input() control: FormControl | null;
+  readonly control = input<FormControl | null>(null);
 
-  @Input() controlName: string | null;
+  readonly controlName = input<string | null>(null);
 
-  @Input() formGroup: FormGroup | null;
+  readonly formGroup = input<FormGroup | null>(null);
 
-  @Input() multiple: boolean | null;
+  readonly multiple = input<boolean | null>(null);
 
-  @Input() hint: string | null;
+  readonly hint = input<string | null>(null);
 
-  @Input() protected set value(value: string | null) {
-    this.control?.setValue(value);
-    this.valueChange.emit(value);
-  }
+  readonly value = model<string | null>();
 
-  @Output() readonly valueChange = new EventEmitter<string | null>();
+  /** The control in use: from the form group, the `control` input, or its own. */
+  activeControl: FormControl | null = null;
 
   options: T[] | null = [];
 
   protected readonly snackBar = inject(MatSnackBar);
 
+  constructor() {
+    super();
+
+    // Both run after ngOnInit, so the control exists. Unbound inputs are left alone.
+    effect(() => {
+      const disabled = this.disabled();
+      if (disabled !== undefined) {
+        untracked(() =>
+          disabled ? this.activeControl?.disable() : this.activeControl?.enable()
+        );
+      }
+    });
+
+    effect(() => {
+      const value = this.value();
+      if (value !== undefined) {
+        untracked(() => {
+          if (this.activeControl && this.activeControl.value !== value) {
+            this.activeControl.setValue(value);
+          }
+        });
+      }
+    });
+  }
+
   protected initControl() {
-    let control: FormControl | null = this.control;
-    if (this.controlName && this.formGroup) {
-      control = this.formGroup.controls[this.controlName] as FormControl;
+    let control: FormControl | null = this.control();
+    const controlName = this.controlName();
+    const formGroup = this.formGroup();
+    if (controlName && formGroup) {
+      control = formGroup.controls[controlName] as FormControl;
       if (!control) {
         throw new Error(
-          `Control with name ${this.controlName} not found in form group `
+          `Control with name ${controlName} not found in form group `
         );
       }
     }
 
-    this.control = control ?? new FormControl('', []);
-    if (this.control) {
-      this.control.valueChanges
+    this.activeControl = control ?? new FormControl('', []);
+    if (this.activeControl) {
+      this.activeControl.valueChanges
         .pipe(takeUntil(this.ngUnsubscribe))
         .subscribe((value) => {
-          this.valueChange.emit(value);
+          this.value.set(value);
         });
     }
   }
@@ -97,17 +117,16 @@ export abstract class BasePickerComponent<T extends IdNameDto>
 
   protected onOptionsLoaded(options: T[]) {
     this.options = options;
-    if (this.selectIfOnlyOne && this.options.length === 1) {
-      this.control?.setValue(this.options[0].id);
-      this.valueChange.emit(this.options[0].id);
-    } else if (this.control?.value) {
-      if (typeof this.control.value === 'string') {
-        if (!this.options.find((c) => c.id === this.control?.value)) {
-          this.value = null;
+    if (this.selectIfOnlyOne() && this.options.length === 1) {
+      this.activeControl?.setValue(this.options[0].id);
+    } else if (this.activeControl?.value) {
+      if (typeof this.activeControl.value === 'string') {
+        if (!this.options.find((c) => c.id === this.activeControl?.value)) {
+          this.activeControl.setValue(null);
         }
-      } else if (Array.isArray(this.control.value)) {
-        if (!this.options.find((c) => this.control?.value.includes(c.id))) {
-          this.value = null;
+      } else if (Array.isArray(this.activeControl.value)) {
+        if (!this.options.find((c) => this.activeControl?.value.includes(c.id))) {
+          this.activeControl.setValue(null);
         }
       }
     }
@@ -118,18 +137,18 @@ export abstract class BasePickerComponent<T extends IdNameDto>
   }
 
   public getSelected(): T | null {
-    if (!this.options || !this.control?.value) {
+    if (!this.options || !this.activeControl?.value) {
       return null;
     }
 
-    return this.options.find((o) => o.id === this.control?.value) ?? null;
+    return this.options.find((o) => o.id === this.activeControl?.value) ?? null;
   }
 
   public hasError(error) {
     return (
-      this.control &&
-      this.control.hasError(error) &&
-      (this.control.dirty || this.control.touched)
+      this.activeControl &&
+      this.activeControl.hasError(error) &&
+      (this.activeControl.dirty || this.activeControl.touched)
     );
   }
 
@@ -139,9 +158,9 @@ export abstract class BasePickerComponent<T extends IdNameDto>
 
   public isInvalid() {
     return (
-      this.control &&
-      this.control.invalid &&
-      (this.control.dirty || this.control.touched)
+      this.activeControl &&
+      this.activeControl.invalid &&
+      (this.activeControl.dirty || this.activeControl.touched)
     );
   }
 

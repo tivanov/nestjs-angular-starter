@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, input, OnInit } from '@angular/core';
 
 import { BaseComponent } from '../../../../../../common-ui/base/base.component';
 import { ShortNumberPipe } from '../../../../../../common-ui/pipes/short-number.pipe';
@@ -10,9 +10,9 @@ import { ShortNumberPipe } from '../../../../../../common-ui/pipes/short-number.
     styleUrl: './number-tile.component.scss'
 })
 export class NumberTileComponent extends BaseComponent implements OnInit {
-  @Input() text: any;
+  readonly text = input<string>();
 
-  @Input() value: number;
+  readonly value = input<number>();
 
   constructor() {
     super();

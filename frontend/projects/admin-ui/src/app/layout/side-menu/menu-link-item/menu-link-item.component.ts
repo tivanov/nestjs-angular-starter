@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, input, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -11,9 +11,9 @@ import { MenuItem } from '../side-menu.service';
     styleUrls: ['menu-link-item.component.scss']
 })
 export class MenuLinkItemComponent implements OnInit {
-  @Input() item: MenuItem;
+  readonly item = input.required<MenuItem>();
 
-  @Input() level: number;
+  readonly level = input(0);
 
   ngOnInit() {}
 }
