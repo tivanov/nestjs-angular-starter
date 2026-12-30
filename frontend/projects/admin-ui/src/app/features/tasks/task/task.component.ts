@@ -51,6 +51,8 @@ export class TaskComponent extends BaseEditComponent<TaskDto> {
       next: (task) => {
         this.entity = task;
         this.form.patchValue(task);
+        // The update command has no type: it is chosen once, at creation.
+        this.form.get('type').disable();
         this.dataLoaded.set(true);
       },
       error: (error) => this.onFetchError(error),

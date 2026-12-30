@@ -22,6 +22,9 @@
           </mat-option>
           }
         </mat-select>
+        @if (entity) {
+          <mat-hint>The type cannot be changed after creation</mat-hint>
+        }
       </mat-form-field>
 
       <mat-form-field class="w-full sm:px-2 sm:w-1/2">

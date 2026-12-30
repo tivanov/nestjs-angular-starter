@@ -116,4 +116,24 @@ describe('Tasks list (UI)', () => {
     cy.get('[data-testid="task-name"]').should('have.value', 'Retried');
     cy.get('[data-testid="task-save"]').should('contain', 'Save');
   });
+
+  it('locks the type of an existing task, also after Cancel', () => {
+    const task = buildTask({ type: TaskTypeEnum.RunScript });
+    cy.intercept('GET', exactly(`/tasks/${task.id}`), { body: task });
+    cy.intercept('GET', exactly('/task-logs'), { body: buildPagedList([]) });
+
+    cy.visit(`/tasks/${task.id}`);
+
+    cy.get('[data-testid="task-type"]').should('have.attr', 'aria-disabled', 'true');
+    cy.contains('The type cannot be changed after creation').should('be.visible');
+    cy.contains('button', 'Cancel').click();
+    cy.get('[data-testid="task-type"]').should('have.attr', 'aria-disabled', 'true');
+    cy.checkSeriousA11y();
+  });
+
+  it('lets a new task choose its type', () => {
+    cy.visit('/tasks/create');
+
+    cy.get('[data-testid="task-type"]').should('have.attr', 'aria-disabled', 'false');
+  });
 });
