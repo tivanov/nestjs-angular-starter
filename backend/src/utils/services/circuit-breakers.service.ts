@@ -2,14 +2,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, PaginateModel, QueryFilter } from 'mongoose';
-import {
-  CircuitBreaker,
-  CircuitBreakerState,
-} from '../model/circuit-breaker.model.js';
+import { CircuitBreaker } from '../model/circuit-breaker.model.js';
 import { BaseService } from 'src/shared/base/base-service.js';
 import {
-  CircuitBreakerOperation,
+  CircuitBreakerOperationEnum,
   GetCircuitBreakersQuery,
+  CircuitBreakerStateEnum,
 } from '@app/contracts';
 
 @Injectable()
@@ -41,7 +39,7 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
   }
 
   async executeWithCircuitBreaker<T>(
-    operation: CircuitBreakerOperation,
+    operation: CircuitBreakerOperationEnum,
     resourceId: string,
     operationFn: () => Promise<T>,
     options?: {
@@ -53,10 +51,10 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
   ): Promise<T | null> {
     let circuitBreaker = await this.getOrCreate(operation, resourceId, options);
 
-    if (circuitBreaker.state === CircuitBreakerState.Open) {
+    if (circuitBreaker.state === CircuitBreakerStateEnum.Open) {
       if (this.shouldAttemptReset(circuitBreaker)) {
         circuitBreaker = await this.baseUpdate(circuitBreaker._id.toString(), {
-          state: CircuitBreakerState.HalfOpen,
+          state: CircuitBreakerStateEnum.HalfOpen,
           failureCount: 0,
           successCount: 0,
         });
@@ -74,7 +72,7 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
       return result;
     } catch (error) {
       const updatedCb = await this.recordFailure(circuitBreaker, error);
-      if (updatedCb.state === CircuitBreakerState.Open) {
+      if (updatedCb.state === CircuitBreakerStateEnum.Open) {
         if (options.onOpen) {
           await options.onOpen();
         }
@@ -85,13 +83,13 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
   }
 
   async reset(
-    operation: CircuitBreakerOperation,
+    operation: CircuitBreakerOperationEnum,
     resourceId: string,
   ): Promise<void> {
     await this.objectModel.updateOne(
       { operation, resourceId },
       {
-        state: CircuitBreakerState.Closed,
+        state: CircuitBreakerStateEnum.Closed,
         failureCount: 0,
         successCount: 0,
         lastFailureTime: undefined,
@@ -105,7 +103,7 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
   async open(id: string): Promise<CircuitBreaker> {
     const circuitBreaker = await this.expectEntityExists(id);
     return await this.baseUpdate(id, {
-      state: CircuitBreakerState.Open,
+      state: CircuitBreakerStateEnum.Open,
       lastFailureTime: new Date(),
       nextAttemptTime: new Date(Date.now() + circuitBreaker.resetTimeoutMs),
     });
@@ -120,7 +118,7 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
   }
 
   private async getOrCreate(
-    operation: CircuitBreakerOperation,
+    operation: CircuitBreakerOperationEnum,
     resourceId: string,
     options?: {
       failureThreshold?: number;
@@ -163,9 +161,9 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
       nextAttemptTime: undefined,
     };
 
-    if (circuitBreaker.state === CircuitBreakerState.HalfOpen) {
+    if (circuitBreaker.state === CircuitBreakerStateEnum.HalfOpen) {
       if (patch.successCount >= circuitBreaker.successThreshold) {
-        patch.state = CircuitBreakerState.Closed;
+        patch.state = CircuitBreakerStateEnum.Closed;
         patch.failureCount = 0;
         patch.successCount = 0;
       }
@@ -186,7 +184,7 @@ export class CircuitBreakersService extends BaseService<CircuitBreaker> {
     };
 
     if (patch.failureCount >= circuitBreaker.failureThreshold) {
-      patch.state = CircuitBreakerState.Open;
+      patch.state = CircuitBreakerStateEnum.Open;
       patch.nextAttemptTime = new Date(
         Date.now() + circuitBreaker.resetTimeoutMs,
       );

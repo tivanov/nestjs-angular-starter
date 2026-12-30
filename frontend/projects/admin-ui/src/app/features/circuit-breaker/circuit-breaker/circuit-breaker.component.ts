@@ -14,7 +14,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { CircuitBreakerDto } from '@app/contracts';
+import {
+  CircuitBreakerDto,
+  CircuitBreakerStateEnum,
+} from '@app/contracts';
 import { BaseEditComponent } from '../../../../../../common-ui/base/base-edit.component';
 import { CircuitBreakersService } from '../../../../../../common-ui/services/circuit-breakers.service';
 import { CardComponent } from '../../../core/components/card/card.component';
@@ -46,6 +49,8 @@ export class CircuitBreakerComponent
   extends BaseEditComponent<CircuitBreakerDto>
   implements OnInit, AfterViewInit
 {
+  readonly CircuitBreakerStateEnum = CircuitBreakerStateEnum;
+
   protected readonly circuitBreakers = inject(CircuitBreakersService);
 
   readonly nextAttemptTime = signal<string>(

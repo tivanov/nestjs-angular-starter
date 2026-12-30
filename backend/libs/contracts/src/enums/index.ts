@@ -6,6 +6,7 @@ export * from './identity-provider.enum.js';
 export * from './contact-request-status.enum.js';
 export * from './contact-type.enum.js';
 export * from './circuit-breaker-operation.enum.js';
+export * from './circuit-breaker-state.enum.js';
 export * from './migration-status.enum.js';
 export * from './migration-run-source.enum.js';
 export * from './migration-direction.enum.js';

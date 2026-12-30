@@ -1,4 +1,4 @@
-import { CircuitBreakerOperation } from '@app/contracts';
+import { CircuitBreakerOperationEnum } from '@app/contracts';
 
 /**
  * Demo breakers, so the admin pages have something to show and the Cypress
@@ -18,4 +18,5 @@ export const CircuitBreakersDefinition: CircuitBreakerSeed[] = [
   { resourceId: 'demo-closed-open', open: false },
 ];
 
-export const CircuitBreakerSeedOperation = CircuitBreakerOperation.ExternalApi;
+export const CircuitBreakerSeedOperation =
+  CircuitBreakerOperationEnum.ExternalApi;

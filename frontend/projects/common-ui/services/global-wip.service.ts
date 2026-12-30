@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 
 // TODO: Add sections here
-export enum WipSection {}
+export enum WipSectionEnum {}
 
 export interface GlobalWipStorage {
   [key: string]: any;
@@ -30,22 +30,22 @@ export class GlobalWipService {
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.wip));
   }
 
-  saveSection<T>(section: WipSection, data: T) {
+  saveSection<T>(section: WipSectionEnum, data: T) {
     this.wip[section] = data;
     this.persist();
   }
 
-  mergeSection<T extends object>(section: WipSection, partialData: Partial<T>) {
+  mergeSection<T extends object>(section: WipSectionEnum, partialData: Partial<T>) {
     const existing = (this.wip[section] as T) ?? ({} as T);
     this.wip[section] = { ...existing, ...partialData };
     this.persist();
   }
 
-  get<T>(section: WipSection): T | null {
+  get<T>(section: WipSectionEnum): T | null {
     return (this.wip[section] as T) ?? null;
   }
 
-  clearSection(section: WipSection) {
+  clearSection(section: WipSectionEnum) {
     delete this.wip[section];
     this.persist();
   }

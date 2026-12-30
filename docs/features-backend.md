@@ -138,7 +138,7 @@ Shared types live in `backend/libs/contracts/src/`. Key exports:
 | Users         | `UserDto`, `UserSettingsDto`, `LoginRecordDto` | `GetUsersQuery`, `GetLoginRecordsQuery`    | `CreateUserCommand`, `UpdateUserDataCommand`, `UpdateUserPasswordCommand`, `UpdateUserRoleCommand`, `CreateUserSettingsCommand` | `UserRoleEnum`                                                 |
 | Tasks         | `TaskDto`, `TaskLogDto`                        | `GetTasksQuery`, `GetTaskLogsQuery`        | `CreateTaskCommand`, `UpdateTaskCommand`                                                               | `TaskTypeEnum`, `TaskLogTypeEnum`                              |
 | Notifications | `AlertDto`, `ContactRequestDto`                | `GetAlertsQuery`, `GetContactRequestQuery` | `ContactRequestCommand`                                                                                | `AlertTypeEnum`, `ContactRequestStatusEnum`, `ContactTypeEnum`, `CryptoNetworkEnum` |
-| Utils         | `CircuitBreakerDto`                            | `GetCircuitBreakersQuery`                  | `SetNextAttemptTimeCommand`                                                                                                    | `CircuitBreakerOperation`                                      |
+| Utils         | `CircuitBreakerDto`                            | `GetCircuitBreakersQuery`                  | `SetNextAttemptTimeCommand`                                                                                                    | `CircuitBreakerOperationEnum`, `CircuitBreakerStateEnum`                                      |
 | System        | `SystemConfigDto`, `HealthCheckResultDto`      | —                                          | `UpdateSystemConfigCommand`                                                                                                    | —                                                              |
 | Dashboard     | `UsersTilesDto`, `LoginRecordsSummaryDto`      | —                                          | —                                                                                                      | —                                                              |
 | Migrations    | `MigrationDto`, `MigrationPlanDto`, `MigrationRunResultDto` | `GetMigrationPlanQuery` (not paged) | `MigrateCommand`                                                  | `MigrationStatusEnum`, `MigrationRunSourceEnum`, `MigrationDirectionEnum` |
@@ -181,4 +181,4 @@ responses, request logging, and URI versioning.
 
 ## Last updated
 
-2026-12-28
+2026-12-30

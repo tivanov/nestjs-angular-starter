@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { CircuitBreakerOperation } from '@app/contracts';
+import { CircuitBreakerOperationEnum } from '@app/contracts';
 import { closeTestApp, createTestApp } from './support/create-test-app.js';
 import { clearDatabase } from './support/e2e-db.js';
 import { loginAsAdmin, seedAdminUser } from './support/auth.helper.js';
@@ -20,7 +20,7 @@ describe('Circuit breakers (e2e)', () => {
     const service = app.get(CircuitBreakersService);
     await service
       .executeWithCircuitBreaker(
-        CircuitBreakerOperation.ExternalApi,
+        CircuitBreakerOperationEnum.ExternalApi,
         'resource-1',
         () => Promise.reject(new Error('boom')),
         { failureThreshold: 1 },

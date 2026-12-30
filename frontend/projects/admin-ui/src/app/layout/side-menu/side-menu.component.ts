@@ -10,7 +10,7 @@ import { MatListModule } from '@angular/material/list';
 import { AuthSignal } from '../../../../../common-ui/auth/auth.signal';
 import { MenuLinkItemComponent } from './menu-link-item/menu-link-item.component';
 import { MenuDropdownItemComponent } from './menu-dropdown-item/menu-dropdown-item.component';
-import { MenuItemType, SideMenuService } from './side-menu.service';
+import { MenuItemTypeEnum, SideMenuService } from './side-menu.service';
 import { EnvironmentService } from '../../../../../common-ui/services/environment.service';
 
 @Component({
@@ -30,7 +30,7 @@ import { EnvironmentService } from '../../../../../common-ui/services/environmen
   ],
 })
 export class SideMenuComponent extends BaseComponent implements OnInit {
-  MenuItemType = MenuItemType;
+  MenuItemTypeEnum = MenuItemTypeEnum;
 
   public readonly menuService = inject(SideMenuService);
 

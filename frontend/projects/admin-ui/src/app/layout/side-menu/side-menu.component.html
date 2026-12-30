@@ -24,13 +24,13 @@
 </div>
 <div class="flex flex-col mt-4">
   @for (item of this.items; track $index) {
-    @if (!item.type || item.type === MenuItemType.Link) {
+    @if (!item.type || item.type === MenuItemTypeEnum.Link) {
       <app-menu-link-item [item]="item"></app-menu-link-item>
-    } @else if (item.type === MenuItemType.Divider) {
+    } @else if (item.type === MenuItemTypeEnum.Divider) {
       <div class="w-full my-2 px-8">
         <mat-divider></mat-divider>
       </div>
-    } @else if (item.type === MenuItemType.Dropdown) {
+    } @else if (item.type === MenuItemTypeEnum.Dropdown) {
       <app-menu-dropdown-item [item]="item"></app-menu-dropdown-item>
     }
   }

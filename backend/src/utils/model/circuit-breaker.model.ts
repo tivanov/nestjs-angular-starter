@@ -2,19 +2,16 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 import { BaseEntity } from '../../shared/base/base-entity.js';
-import { CircuitBreakerOperation } from '@app/contracts';
+import {
+  CircuitBreakerOperationEnum,
+  CircuitBreakerStateEnum,
+} from '@app/contracts';
 import mongoosePaginate from 'mongoose-paginate-v2';
 
 // Default values
 const DEFAULT_RESET_TIMEOUT_MS = 300000;
 const DEFAULT_FAILURE_THRESHOLD = 5;
 const DEFAULT_SUCCESS_THRESHOLD = 3;
-
-export enum CircuitBreakerState {
-  Closed = 'closed', // Normal operation
-  Open = 'open', // Circuit is open, failing fast
-  HalfOpen = 'half-open', // Testing if service is back
-}
 
 export type CircuitBreakerDocument = HydratedDocument<CircuitBreaker>;
 
@@ -24,11 +21,11 @@ export type CircuitBreakerDocument = HydratedDocument<CircuitBreaker>;
 export class CircuitBreaker extends BaseEntity {
   @Prop({
     type: String,
-    enum: CircuitBreakerOperation,
+    enum: CircuitBreakerOperationEnum,
     required: true,
     index: true,
   })
-  operation: CircuitBreakerOperation;
+  operation: CircuitBreakerOperationEnum;
 
   @Prop({
     type: String,
@@ -39,10 +36,10 @@ export class CircuitBreaker extends BaseEntity {
 
   @Prop({
     type: String,
-    enum: CircuitBreakerState,
-    default: CircuitBreakerState.Closed,
+    enum: CircuitBreakerStateEnum,
+    default: CircuitBreakerStateEnum.Closed,
   })
-  state: CircuitBreakerState;
+  state: CircuitBreakerStateEnum;
 
   @Prop({
     type: Number,

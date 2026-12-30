@@ -9,7 +9,7 @@
 @if (this.entity) {
   <app-card titleText="Actions">
     <div class="flex flex-row w-full flex-wrap items-center">
-      @if (this.entity.state !== 'closed') {
+      @if (this.entity.state !== this.CircuitBreakerStateEnum.Closed) {
         <button
           type="button"
           matButton="filled"
@@ -19,7 +19,7 @@
           Reset
         </button>
       }
-      @if (this.entity.state === 'closed') {
+      @if (this.entity.state === this.CircuitBreakerStateEnum.Closed) {
         <button
           type="button"
           matButton="filled"
@@ -29,7 +29,7 @@
           Open
         </button>
       }
-      @if (this.entity.state === 'open') {
+      @if (this.entity.state === this.CircuitBreakerStateEnum.Open) {
         <mat-form-field class="w-full lg:px-2 lg:w-1/6 ml-4">
           <mat-label>Next Attempt Time</mat-label>
           <input

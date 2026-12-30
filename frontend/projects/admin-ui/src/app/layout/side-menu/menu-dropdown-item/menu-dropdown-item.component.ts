@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { MenuLinkItemComponent } from '../menu-link-item/menu-link-item.component';
 import {  MatDividerModule } from '@angular/material/divider';
-import { MenuItem, MenuItemType } from '../side-menu.service';
+import { MenuItem, MenuItemTypeEnum } from '../side-menu.service';
 
 @Component({
     imports: [
@@ -21,7 +21,7 @@ export class MenuDropdownItemComponent implements OnInit {
 
   @Input() level: number = 0;
 
-  MenuItemType = MenuItemType;
+  MenuItemTypeEnum = MenuItemTypeEnum;
 
   public expanded = false;
 

@@ -1,10 +1,13 @@
-import { CircuitBreakerOperation } from '../enums/index.js';
+import {
+  CircuitBreakerOperationEnum,
+  CircuitBreakerStateEnum,
+} from '../enums/index.js';
 import { BaseEntityDto } from './base-entity.dto.js';
 
 export interface CircuitBreakerDto extends BaseEntityDto {
-  operation: CircuitBreakerOperation;
+  operation: CircuitBreakerOperationEnum;
   resourceId: string;
-  state: string;
+  state: CircuitBreakerStateEnum;
   failureCount: number;
   failureThreshold: number;
   lastFailureTime: string;

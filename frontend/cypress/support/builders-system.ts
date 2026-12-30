@@ -1,7 +1,8 @@
 import {
   MigrationDirectionEnum,
   MigrationStatusEnum,
-  CircuitBreakerOperation,
+  CircuitBreakerOperationEnum,
+  CircuitBreakerStateEnum,
   type CircuitBreakerDto,
   type SystemConfigDto,
   type HealthCheckResultDto,
@@ -24,9 +25,9 @@ export function buildHealth(overrides: Partial<HealthCheckResultDto> = {}): Heal
 export function buildCircuitBreaker(overrides: Partial<CircuitBreakerDto> = {}): CircuitBreakerDto {
   return {
     ...buildBaseEntity(),
-    operation: CircuitBreakerOperation.ExternalApi,
+    operation: CircuitBreakerOperationEnum.ExternalApi,
     resourceId: 'payments-api',
-    state: 'closed',
+    state: CircuitBreakerStateEnum.Closed,
     failureCount: 0,
     failureThreshold: 5,
     lastFailureTime: '2026-01-01T00:00:00.000Z',

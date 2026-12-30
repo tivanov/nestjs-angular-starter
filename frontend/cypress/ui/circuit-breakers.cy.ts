@@ -1,4 +1,4 @@
-import { UserRoleEnum } from '@app/contracts';
+import { CircuitBreakerStateEnum, UserRoleEnum } from '@app/contracts';
 import { buildPagedList } from '../support/builders-common';
 import { buildCircuitBreaker } from '../support/builders-system';
 import { exactly } from '../support/ui-shell';
@@ -13,9 +13,9 @@ describe('Circuit breakers (UI)', () => {
   it('lists open, half-open and closed breakers', () => {
     cy.intercept('GET', exactly('/circuit-breakers'), {
       body: buildPagedList([
-        buildCircuitBreaker({ resourceId: 'mail-api', state: 'open', failureCount: 5 }),
-        buildCircuitBreaker({ resourceId: 'sms-api', state: 'half-open' }),
-        buildCircuitBreaker({ resourceId: 'maps-api', state: 'closed' }),
+        buildCircuitBreaker({ resourceId: 'mail-api', state: CircuitBreakerStateEnum.Open, failureCount: 5 }),
+        buildCircuitBreaker({ resourceId: 'sms-api', state: CircuitBreakerStateEnum.HalfOpen }),
+        buildCircuitBreaker({ resourceId: 'maps-api', state: CircuitBreakerStateEnum.Closed }),
       ]),
     });
 
@@ -40,8 +40,8 @@ describe('Circuit breakers (UI)', () => {
   });
 
   it('resets an open breaker and shows the reloaded state', () => {
-    const open = buildCircuitBreaker({ resourceId: 'mail-api', state: 'open', failureCount: 5 });
-    const closed = { ...open, state: 'closed', failureCount: 0 };
+    const open = buildCircuitBreaker({ resourceId: 'mail-api', state: CircuitBreakerStateEnum.Open, failureCount: 5 });
+    const closed = { ...open, state: CircuitBreakerStateEnum.Closed, failureCount: 0 };
     let reset = false;
     cy.intercept('GET', exactly(`/circuit-breakers/${open.id}`), (req) => {
       req.reply({ body: reset ? closed : open });
@@ -63,8 +63,8 @@ describe('Circuit breakers (UI)', () => {
   });
 
   it('opens a closed breaker and shows the reloaded state', () => {
-    const closed = buildCircuitBreaker({ resourceId: 'maps-api', state: 'closed' });
-    const open = { ...closed, state: 'open' };
+    const closed = buildCircuitBreaker({ resourceId: 'maps-api', state: CircuitBreakerStateEnum.Closed });
+    const open = { ...closed, state: CircuitBreakerStateEnum.Open };
     let opened = false;
     cy.intercept('GET', exactly(`/circuit-breakers/${closed.id}`), (req) => {
       req.reply({ body: opened ? open : closed });
@@ -84,7 +84,7 @@ describe('Circuit breakers (UI)', () => {
   });
 
   it('sends the chosen next attempt time of an open breaker', () => {
-    const open = buildCircuitBreaker({ state: 'open' });
+    const open = buildCircuitBreaker({ state: CircuitBreakerStateEnum.Open });
     cy.intercept('GET', exactly(`/circuit-breakers/${open.id}`), { body: open });
     cy.intercept('POST', exactly(`/circuit-breakers/${open.id}/set-next-attempt-time`), {
       statusCode: 201,
@@ -106,7 +106,7 @@ describe('Circuit breakers (UI)', () => {
   });
 
   it('offers no reset for a closed breaker', () => {
-    const breaker = buildCircuitBreaker({ resourceId: 'maps-api', state: 'closed' });
+    const breaker = buildCircuitBreaker({ resourceId: 'maps-api', state: CircuitBreakerStateEnum.Closed });
     cy.intercept('GET', exactly(`/circuit-breakers/${breaker.id}`), { body: breaker });
 
     cy.visit(`/circuit-breakers/${breaker.id}`);
@@ -117,7 +117,7 @@ describe('Circuit breakers (UI)', () => {
   });
 
   it('shows the error when a reset is refused', () => {
-    const breaker = buildCircuitBreaker({ state: 'open' });
+    const breaker = buildCircuitBreaker({ state: CircuitBreakerStateEnum.Open });
     cy.intercept('GET', exactly(`/circuit-breakers/${breaker.id}`), { body: breaker });
     cy.intercept('POST', exactly(`/circuit-breakers/${breaker.id}/reset`), {
       statusCode: 500,
@@ -131,7 +131,7 @@ describe('Circuit breakers (UI)', () => {
   });
 
   it('offers a retry instead of an endless spinner when the breaker cannot be read', () => {
-    const item = buildCircuitBreaker({ state: 'open' });
+    const item = buildCircuitBreaker({ state: CircuitBreakerStateEnum.Open });
     let attempts = 0;
     cy.intercept('GET', exactly(`/circuit-breakers/${item.id}`), (req) => {
       attempts += 1;

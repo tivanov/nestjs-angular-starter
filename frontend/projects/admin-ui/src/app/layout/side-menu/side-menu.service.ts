@@ -2,14 +2,14 @@ import { Injectable } from '@angular/core';
 import { UserRoleEnum } from '@app/contracts';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 
-export enum MenuItemType {
+export enum MenuItemTypeEnum {
   Link = 'link',
   Dropdown = 'dropdown',
   Divider = 'divider',
 }
 
 export interface MenuItem {
-  type?: MenuItemType;
+  type?: MenuItemTypeEnum;
   label?: string;
   link?: string;
   icon?: IconProp;
@@ -34,12 +34,12 @@ export class SideMenuService {
       roles: [UserRoleEnum.Admin],
     },
     {
-      type: MenuItemType.Divider,
+      type: MenuItemTypeEnum.Divider,
     },
     {
       label: 'Users',
       icon: 'user',
-      type: MenuItemType.Dropdown,
+      type: MenuItemTypeEnum.Dropdown,
       children: [
         {
           label: 'Create',
@@ -56,12 +56,12 @@ export class SideMenuService {
       ],
     },
     {
-      type: MenuItemType.Divider,
+      type: MenuItemTypeEnum.Divider,
     },
     {
       label: 'System',
       icon: 'gear',
-      type: MenuItemType.Dropdown,
+      type: MenuItemTypeEnum.Dropdown,
       children: [
         { label: 'Tasks', link: '/tasks/list', icon: 'gears' },
         { label: 'Settings', link: '/system-settings', icon: 'gears' },

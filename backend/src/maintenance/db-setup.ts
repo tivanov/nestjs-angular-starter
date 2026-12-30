@@ -4,7 +4,7 @@ import { UsersService } from '../users/services/users.service.js';
 import { MaintenanceModule } from './maintenance.module.js';
 import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { UserRoleEnum } from '@app/contracts';
+import { UserRoleEnum, CircuitBreakerStateEnum } from '@app/contracts';
 import { TasksService } from 'src/tasks/services/tasks.service.js';
 import { TasksDefinition } from 'src/tasks/definitions.js';
 import { UsersDefinition } from './definitions/users.js';
@@ -13,7 +13,6 @@ import {
   CircuitBreakerSeedOperation,
 } from './definitions/circuit-breakers.js';
 import { CircuitBreakersService } from '../utils/services/circuit-breakers.service.js';
-import { CircuitBreakerState } from '../utils/model/circuit-breaker.model.js';
 
 class DbInitializer {
   private users: UsersService;
@@ -58,7 +57,7 @@ class DbInitializer {
         operation: CircuitBreakerSeedOperation,
         resourceId: def.resourceId,
         ...(def.open && {
-          state: CircuitBreakerState.Open,
+          state: CircuitBreakerStateEnum.Open,
           failureCount: 5,
           lastFailureTime: new Date(),
           nextAttemptTime: new Date(Date.now() + 15 * 60 * 1000),

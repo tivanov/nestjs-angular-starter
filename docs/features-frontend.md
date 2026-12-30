@@ -141,7 +141,7 @@ All extend `BaseApiService` and call `${env.apiUrl}/...`. Located in `frontend/p
 | `BasePickerComponent` | `common-ui/base/base-picker.component.ts` | No concrete subclasses |
 | `BaseInputComponent` | `common-ui/base/base-input.component.ts` | No concrete subclasses |
 | `BaseButtonComponent` | `common-ui/base/base-button.component.ts` | No concrete subclasses |
-| `GlobalWipService` | `common-ui/services/global-wip.service.ts` | `WipSection` enum empty |
+| `GlobalWipService` | `common-ui/services/global-wip.service.ts` | `WipSectionEnum` enum empty |
 
 ## Reference Implementations
 
@@ -175,4 +175,4 @@ See `.agents/rules/frontend/admin-ui-entity-features.md` for detailed patterns.
 
 ## Last updated
 
-2026-12-29
+2026-12-30

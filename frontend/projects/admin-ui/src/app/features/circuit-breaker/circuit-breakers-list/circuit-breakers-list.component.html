@@ -57,11 +57,11 @@
   <ng-container matColumnDef="state">
     <th *matHeaderCellDef mat-header-cell>State</th>
     <td *matCellDef="let element" mat-cell>
-      @if (element.state === 'open') {
+      @if (element.state === this.CircuitBreakerStateEnum.Open) {
         <span class="text-red-500">{{ element.state }}</span>
-      } @else if (element.state === 'closed') {
+      } @else if (element.state === this.CircuitBreakerStateEnum.Closed) {
         <span class="text-green-500">{{ element.state }}</span>
-      } @else if (element.state === 'half-open') {
+      } @else if (element.state === this.CircuitBreakerStateEnum.HalfOpen) {
         <span class="text-yellow-500">{{ element.state }}</span>
       }
     </td>

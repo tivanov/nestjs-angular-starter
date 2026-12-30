@@ -12,11 +12,11 @@
   </div>
 </button>
 @for (child of this.item.children; track $index) { @if (!child.type ||
-child.type === MenuItemType.Link) {
+child.type === MenuItemTypeEnum.Link) {
 <app-menu-link-item
   [level]="this.level + 1"
   [item]="child"
   [class.hidden]="!this.item.expanded"></app-menu-link-item>
-} @else if (child.type === MenuItemType.Divider) {
+} @else if (child.type === MenuItemTypeEnum.Divider) {
 <mat-divider [class.hidden]="!this.item.expanded"></mat-divider>
 } }

@@ -11,7 +11,8 @@ import { MatTableModule } from '@angular/material/table';
 import { RouterModule } from '@angular/router';
 import {
   CircuitBreakerDto,
-  CircuitBreakerOperation,
+  CircuitBreakerOperationEnum,
+  CircuitBreakerStateEnum,
   GetCircuitBreakersQuery,
 } from '@app/contracts';
 import { BaseListComponent } from '../../../../../../common-ui/base/base-list.component';
@@ -42,7 +43,9 @@ export class CircuitBreakersListComponent
 
   private readonly circuitBreakers = inject(CircuitBreakersService);
 
-  public readonly operations = Object.values(CircuitBreakerOperation);
+  readonly CircuitBreakerStateEnum = CircuitBreakerStateEnum;
+
+  public readonly operations = Object.values(CircuitBreakerOperationEnum);
 
   public override load($event: { pageIndex: number; pageSize?: number }) {
     const filter: GetCircuitBreakersQuery = this.populateShapeableQuery($event);
