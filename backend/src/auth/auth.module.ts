@@ -7,6 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { LocalUsernamePasswordStrategy } from './strategies/local-username-password.strategy.js';
 import { UsersModule } from './../users/users.module.js';
+import { UtilsModule } from '../utils/utils.module.js';
 import { Module, forwardRef } from '@nestjs/common';
 import { AuthService } from './services/auth.service.js';
 import { PassportModule } from '@nestjs/passport';
@@ -21,6 +22,7 @@ import { IdentitiesController } from './controllers/identities.controller.js';
 @Module({
   imports: [
     forwardRef(() => UsersModule),
+    UtilsModule,
     PassportModule,
     JwtModule.registerAsync({
       inject: [ConfigService],

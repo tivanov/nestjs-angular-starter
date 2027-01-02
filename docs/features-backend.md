@@ -36,8 +36,12 @@ All routes prefixed `/v1/`. Auth column: **Public**, **Admin**, **Manager**, or 
 | GET    | `/identities`   | Admin  | List identity records   |
 
 Access checks verify the JWT, user and identity without reading refresh tokens.
-Refresh checks verify the presented JWT and its SHA-256 digest. Rotation
-atomically replaces that digest and preserves the original refresh deadline.
+Refresh checks verify the presented JWT, its SHA-256 digest and the browser
+and operating system names reported at login. Version changes alone do not
+invalidate a recognized browser session. A missing `User-Agent` matches only
+a session created without one. Unrecognized clients must send the same user
+agent. Clients control this header, so a match cannot prove device identity.
+Rotation atomically replaces the digest and preserves the original refresh deadline.
 Expired refresh tokens are rejected immediately. MongoDB removes their rows
 through the TTL index on `expiresAt`.
 Failed passwords temporarily block new logins only. An administrator block
@@ -181,4 +185,4 @@ responses, request logging, and URI versioning.
 
 ## Last updated
 
-2026-12-30
+2027-01-02

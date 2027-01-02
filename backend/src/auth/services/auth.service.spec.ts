@@ -9,6 +9,7 @@ import { Types } from 'mongoose';
 import { createMockConfigService } from '../../../test/support/mocks/config.mock.js';
 import { User } from '../../users/model/user.model.js';
 import { UsersService } from '../../users/services/users.service.js';
+import { CryptographyHelpersService } from '../../utils/services/cryptography-helpers.service.js';
 import { Identity } from '../model/identity.model.js';
 import {
   RefreshToken,
@@ -31,18 +32,31 @@ describe('AuthService sessions', () => {
     provider: IdentityProviderEnum.UserName,
     version: 1,
   } as Identity;
-  const inputRequest = {
-    user: inputUser,
-    headers: {},
-    get: (header: string) =>
-      header === 'user-agent' ? 'test browser' : undefined,
-    connection: { remoteAddress: '127.0.0.1' },
-  } as unknown as Request;
+  const chromeOnWindows =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  const firefoxOnWindows =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0';
+  const chromeOnLinux = chromeOnWindows.replace(
+    'Windows NT 10.0; Win64; x64',
+    'X11; Linux x86_64',
+  );
+
+  function requestWithHeaders(headers: Record<string, string> = {}) {
+    return {
+      user: inputUser,
+      headers,
+      get: (header: string) => headers[header.toLowerCase()],
+      connection: { remoteAddress: '127.0.0.1' },
+    } as unknown as Request;
+  }
+
+  const inputRequest = requestWithHeaders({ 'user-agent': chromeOnWindows });
 
   const mockFindLean = vi.fn();
   const mockTokenModel = {
     create: vi.fn(),
-    findOne: vi.fn(() => ({ lean: mockFindLean })),
+    findOne:
+      vi.fn<(filter: { browser: string }) => { lean: typeof mockFindLean }>(),
     updateOne: vi.fn(),
     exists: vi.fn(),
   };
@@ -60,10 +74,10 @@ describe('AuthService sessions', () => {
   });
   let service: AuthService;
   let strategy: JwtStrategy;
-  function refresh(token: string) {
+  function refresh(token: string, browserRequest = inputRequest) {
     const request = {
       get: (header: string) =>
-        header === 'X-Auth-Refresh-Token' ? token : inputRequest.get(header),
+        header === 'X-Auth-Refresh-Token' ? token : browserRequest.get(header),
     } as Request;
     return new AuthController(service).refresh(request);
   }
@@ -75,6 +89,7 @@ describe('AuthService sessions', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.clearAllMocks();
+    mockTokenModel.findOne.mockImplementation(() => ({ lean: mockFindLean }));
     mockUsers.getByIdLean.mockResolvedValue(inputUser);
     mockTokenModel.create.mockImplementation(
       async (session: RefreshToken) => session,
@@ -84,6 +99,7 @@ describe('AuthService sessions', () => {
     const module = await Test.createTestingModule({
       providers: [
         AuthService,
+        CryptographyHelpersService,
         JwtStrategy,
         { provide: getModelToken(RefreshToken.name), useValue: mockTokenModel },
         { provide: UsersService, useValue: mockUsers },
@@ -127,6 +143,87 @@ describe('AuthService sessions', () => {
       user: inputUser._id,
     };
   }
+
+  it.each([
+    ['GB', 'GB'],
+    [undefined, 'XX'],
+  ])(
+    'stores country header %s as %s at login',
+    async (countryHeader, expectedCountry) => {
+      await service.getLoginSuccessResponse(
+        requestWithHeaders(
+          countryHeader ? { 'cf-ipcountry': countryHeader } : {},
+        ),
+        IdentityProviderEnum.UserName,
+      );
+
+      expect(storedSession().country).toBe(expectedCountry);
+    },
+  );
+
+  it('uses the same browser match after a Chrome update', async () => {
+    const login = await service.getLoginSuccessResponse(
+      inputRequest,
+      IdentityProviderEnum.UserName,
+    );
+    const session = storedSession();
+    mockFindLean.mockResolvedValue(session);
+    mockTokenModel.updateOne.mockResolvedValueOnce({ modifiedCount: 1 });
+    const updatedBrowser = requestWithHeaders({
+      'user-agent': chromeOnWindows.replace('131.0.0.0', '132.0.0.0'),
+    });
+
+    await refresh(login.refreshToken, updatedBrowser);
+
+    expect(mockTokenModel.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({ browser: session.browser }),
+    );
+  });
+
+  it.each([
+    ['a different browser family', firefoxOnWindows, chromeOnWindows],
+    ['a different operating system', chromeOnLinux, chromeOnWindows],
+    ['a missing user-agent', undefined, chromeOnWindows],
+    ['an unrecognized user-agent', 'unrecognized browser', undefined],
+    [
+      'a different unrecognized user-agent',
+      'unrecognized browser two',
+      'unrecognized browser one',
+    ],
+  ])(
+    'rejects %s and allows a retry from the original browser',
+    async (_case, otherUserAgent, originalUserAgent) => {
+      const originalBrowser = requestWithHeaders(
+        originalUserAgent ? { 'user-agent': originalUserAgent } : {},
+      );
+      const otherBrowser = requestWithHeaders(
+        otherUserAgent ? { 'user-agent': otherUserAgent } : {},
+      );
+      const login = await service.getLoginSuccessResponse(
+        originalBrowser,
+        IdentityProviderEnum.UserName,
+      );
+      const session = storedSession();
+      mockTokenModel.findOne.mockImplementation(({ browser }) => ({
+        lean: vi
+          .fn()
+          .mockResolvedValue(browser === session.browser ? session : null),
+      }));
+      mockTokenModel.updateOne.mockResolvedValueOnce({ modifiedCount: 1 });
+
+      await expect(
+        refresh(login.refreshToken, otherBrowser),
+      ).rejects.toMatchObject({
+        response: { code: ErrorCode.REFRESH_TOKEN_INVALID },
+      });
+      expect(mockTokenModel.updateOne).not.toHaveBeenCalled();
+      await expect(
+        refresh(login.refreshToken, originalBrowser),
+      ).resolves.toMatchObject({
+        refreshToken: expect.any(String),
+      });
+    },
+  );
 
   it('rotates same-second refreshes with a compare-and-set on the presented digest', async () => {
     const inputLogin = await service.getLoginSuccessResponse(

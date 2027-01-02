@@ -55,7 +55,7 @@
 
 | Service | Path | Role |
 |---------|------|------|
-| `CryptographyHelpersService` | `backend/src/utils/services/cryptography-helpers.service.ts` | AES encrypt/decrypt, HMAC, RSA sign/verify |
+| `CryptographyHelpersService` | `backend/src/utils/services/cryptography-helpers.service.ts` | `sha256(value)` returns a lowercase hex digest. Also supports AES encrypt/decrypt, HMAC and RSA sign/verify |
 | `RandomService` | `backend/src/utils/services/random.service.ts` | Crypto-safe random int/float/string |
 | `StringUtilsService` | `backend/src/utils/services/string-utils.service.ts` | Emoji strip, URL encode, hex |
 | `DateUtilsService` | `backend/src/utils/services/date-utils.service.ts` | Start/end of day, date overlap |
@@ -207,4 +207,4 @@ Rules: `.agents/rules/frontend/cypress-tests.md`.
 
 ## Last updated
 
-2026-12-30
+2027-01-02

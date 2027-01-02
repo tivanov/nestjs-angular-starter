@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { AppUnauthorizedException } from './../../shared/exceptions/app-unauthorized-exception.js';
 import { TokenPayload } from '../model/token-payload.js';
 import { ConfigService } from '@nestjs/config';
@@ -6,10 +6,12 @@ import { RefreshToken } from '../model/refresh-token.model.js';
 import { User } from '../../users/model/user.model.js';
 import { Injectable, Logger } from '@nestjs/common';
 import { UsersService } from '../../users/services/users.service.js';
+import { CryptographyHelpersService } from '../../utils/services/cryptography-helpers.service.js';
 import { JwtService, TokenExpiredError } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Request } from 'express';
+import DeviceDetector from 'device-detector-js';
 import { getClientIp } from 'request-ip';
 import { IAuthConfig } from '../../../config/model.js';
 import {
@@ -28,6 +30,8 @@ import { UserMappers } from '../../users/mappers/user.mappers.js';
 export class AuthService {
   private logger = new Logger(AuthService.name);
 
+  private readonly deviceDetector = new DeviceDetector();
+
   private authConfig: IAuthConfig;
 
   constructor(
@@ -36,6 +40,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly identities: IdentitiesService,
+    private readonly cryptography: CryptographyHelpersService,
     config: ConfigService,
   ) {
     this.authConfig = config.get<IAuthConfig>('auth');
@@ -78,7 +83,7 @@ export class AuthService {
         browser: refreshToken.browser,
         expiresAt: { $gt: now },
       },
-      { $set: { tokenHash: this.hashToken(replacement) } },
+      { $set: { tokenHash: this.cryptography.sha256(replacement) } },
     );
     if (rotation.modifiedCount !== 1) {
       throw new AppUnauthorizedException(ErrorCode.REFRESH_TOKEN_INVALID);
@@ -140,7 +145,7 @@ export class AuthService {
 
     const tokenDoc = await this.refreshTokenModel
       .findOne({
-        tokenHash: this.hashToken(token),
+        tokenHash: this.cryptography.sha256(token),
         isRevoked: false,
         browser: this.getBrowserInfo(req),
         user: payload.sub,
@@ -201,7 +206,7 @@ export class AuthService {
     const expiresAt = new Date(exp * 1000);
 
     const command: CreateRefreshTokenCommand = {
-      tokenHash: this.hashToken(token),
+      tokenHash: this.cryptography.sha256(token),
       ip: this.getIp(req),
       browser: this.getBrowserInfo(req),
       country: this.getCountry(req),
@@ -232,14 +237,20 @@ export class AuthService {
   }
 
   private getBrowserInfo(req: Request): string {
-    return req.get('user-agent') || 'XX';
+    const userAgent = req.get('user-agent');
+    if (!userAgent) {
+      return 'missing-user-agent';
+    }
+
+    const { client, os } = this.deviceDetector.parse(userAgent);
+    if (!client?.name) {
+      return `unknown-user-agent:${this.cryptography.sha256(userAgent)}`;
+    }
+
+    return `${client.name} / ${os?.name || 'Unknown OS'}`;
   }
 
   private getCountry(req: Request): string {
     return req.get('cf-ipcountry') || 'XX';
-  }
-
-  private hashToken(token: string): string {
-    return createHash('sha256').update(token).digest('hex');
   }
 }

@@ -1,6 +1,6 @@
 # Backend Deployment on Ubuntu 26.04
 
-**Last updated:** 2026-12-18
+**Last updated:** 2027-01-02
 
 Deploys the NestJS API to one server: MongoDB, Node, PM2 and nginx with SSL, optionally behind
 Cloudflare.
@@ -16,6 +16,13 @@ Replace these placeholders as you go:
 | `<owner>`      | GitHub user or organization |                        |
 
 The API port is `8200` (`app.port` in `backend/config/<environment>.ts`).
+
+### Upgrading to browser and OS matching
+
+Expect a one-time sign-out when existing sessions next try to refresh. Their
+stored browser value is the full user agent or `XX`, which no longer matches
+the new format. Access tokens remain valid until they expire. Users can sign
+in again immediately. No database migration or manual cleanup is needed.
 
 ## 1. Server prep
 

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { ErrorCode } from '@app/contracts';
 import type { INestApplication } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
 import type { Connection } from 'mongoose';
@@ -24,6 +25,10 @@ describe('Refresh sessions (e2e)', () => {
     request(app.getHttpServer())
       .get('/v1/me')
       .set('Authorization', `Bearer ${token}`);
+  const chromeOnWindows =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  const firefoxOnWindows =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0';
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -72,6 +77,34 @@ describe('Refresh sessions (e2e)', () => {
     await me(rotated.token).expect(200);
     await refresh(rotated.refreshToken).expect(201);
     await refresh(rotated.refreshToken).expect(401);
+  });
+
+  it('refreshes after a browser update and preserves the token when a different browser tries it', async () => {
+    const { body } = await login()
+      .set('User-Agent', chromeOnWindows)
+      .set('CF-IPCountry', 'GB')
+      .expect(201);
+    expect(await sessions().findOne({})).toMatchObject({ country: 'GB' });
+
+    await refresh(body.refreshToken)
+      .set('User-Agent', firefoxOnWindows)
+      .expect(401)
+      .expect(({ body }) => {
+        expect(body.code).toBe(ErrorCode.REFRESH_TOKEN_INVALID);
+      });
+    await refresh(body.refreshToken)
+      .set('User-Agent', chromeOnWindows.replace('131.0.0.0', '132.0.0.0'))
+      .expect(201);
+  });
+
+  it('matches a missing user-agent only with another missing user-agent', async () => {
+    const { body } = await login().expect(201);
+    expect(await sessions().findOne({})).toMatchObject({ country: 'XX' });
+
+    await refresh(body.refreshToken)
+      .set('User-Agent', chromeOnWindows)
+      .expect(401);
+    await refresh(body.refreshToken).expect(201);
   });
 
   it('blocks new logins after ten wrong passwords but keeps access and refresh working', async () => {

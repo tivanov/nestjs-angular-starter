@@ -92,6 +92,10 @@ export class CryptographyHelpersService {
     }
   }
 
+  public sha256(value: string): string {
+    return createHash('sha256').update(value).digest('hex');
+  }
+
   public signHmacSha256(
     payload: string,
     key: string,
